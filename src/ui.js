@@ -1,0 +1,377 @@
+import { CONSUMABLES, ITEMS, RULES, TEAMS, WEAPONS } from './config.js';
+
+const paths = {
+  brick: '<path d="m3 9 13-4 6 4-13 5zM3 9v10l6 4V14m13-5v10L9 23m5-14 5 3"/>',
+  chair: '<path d="M7 15V3h12v12M5 15h16v3H5zM7 18l-2 6m14-6 2 6M10 6v6m3-6v6m3-6v6"/>',
+  firecracker: '<path d="m7 12 8-5 7 11-8 5zM11 9 9 6c-2-4 4-5 3-2M17 3l2-2m1 5 3-1M9 14l7-4m-4 9 7-4"/>',
+  stick: '<path d="m5 24-3-3L17 2l5 4zM6 19l3 2m4-13 4 3"/>',
+  knife: '<path d="m10 16 4 4C25 9 24 2 24 2S16 4 10 16ZM10 16l-7 7 3 3 8-7m-6-5 8 8"/>',
+  pistol: '<path d="M3 6h21v7H13l-3 10H4l3-10H3zM12 13h6v5h-7m-5-9h15m-2-5v2"/>',
+  bottle: '<path d="M11 2h6v7l3 4v11H8V13l3-4zM11 5h6M8 16h12m-9 3h6"/>',
+  tire: '<ellipse cx="14" cy="14" rx="10" ry="12"/><ellipse cx="14" cy="14" rx="4" ry="6"/><path d="m7 5 3 2m-6 4 4 1m-4 6 4-1m0 8 3-3m10-2-3-2m6-4-4-1m2-7-3 3"/>',
+  drum: '<ellipse cx="14" cy="8" rx="10" ry="5"/><path d="M4 8v13c0 6 20 6 20 0V8M5 13l5 11 4-10 5 10 4-11M7 6l14 5m-2-9-7 9"/>',
+  flag: '<path d="M5 26V2m0 1c8-6 11 5 20-1v13c-9 6-12-5-20 1M7 9c7-3 10 5 16 1"/>',
+  barrier: '<path d="M3 9h22v10H3zM7 19l-2 7m16-7 2 7M3 16l7-7m0 10 10-10m-1 10 6-6"/>',
+  choripan: '<path d="M5 20C-2 14 13-1 20 5l5 5c6 7-8 20-14 15zM7 19 20 7M10 22 23 10M4 13l3 3m3-9 3 3m3-6 2 3"/>',
+  bag: '<path d="M8 4h13l-2 5 6 15H3L9 9zM8 4l1-2h11l1 2M9 9h10M9 20l5-7 5 7z"/>',
+  smoke: '<path d="m3 23 19-6 2 5-19 6zM17 19l2 5M21 13c6-4-4-5 1-10M14 14c5-4-3-6 1-11"/>',
+  arrow: '<path d="M4 14h19m-7-7 7 7-7 7"/>',
+  shared: '<path d="M6 22 22 6M9 6h13v13"/>',
+  cursor: '<path d="m5 3 19 12-10 2-3 10z"/>',
+  left: '<path d="m18 5-9 9 9 9M9 14h15"/>',
+  right: '<path d="m10 5 9 9-9 9M19 14H4"/>',
+  jump: '<path d="M4 23h20M14 20V4m-7 7 7-7 7 7"/>',
+  pause: '<path d="M9 5v18m10-18v18"/>',
+  play: '<path d="m9 4 16 10L9 24z"/>',
+  plus: '<path d="M14 5v18M5 14h18"/>',
+  minus: '<path d="M5 14h18"/>',
+  overview: '<path d="M4 11V4h7m6 0h7v7M4 17v7h7m6 0h7v-7M9 14h10m-5-5v10"/>',
+  shield: '<path d="M4 4h20v10c0 6-10 12-10 12S4 20 4 14zM9 14l4 4 7-8"/>',
+  people: '<circle cx="10" cy="8" r="4"/><path d="M2 25v-4c0-8 16-8 16 0v4M19 5a4 4 0 0 1 0 8m2 4c4 0 6 3 6 7"/>',
+  package: '<path d="m3 8 11-5 11 5-11 6zM3 8v14l11 5 11-5V8M14 14v13M8 5l11 5v6"/>',
+  restart: '<path d="M5 9a10 10 0 1 1-1 9M4 2v8h8"/>',
+  help: '<circle cx="14" cy="14" r="11"/><path d="M10 10c0-5 9-5 9 0 0 3-5 3-5 6m0 4v1"/>',
+};
+
+export function icon(name, className = '') {
+  return `<svg class="icon ${className}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.package}</svg>`;
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function countLabel(count) {
+  return count === Infinity || count === '∞' ? '∞' : String(Math.max(0, Number(count) || 0));
+}
+
+function percent(value) {
+  const n = Number(value) || 0;
+  return Math.round(Math.abs(n) <= 1 ? n * 100 : n);
+}
+
+function text(element, value) {
+  const next = String(value ?? '');
+  if (element.textContent !== next) element.textContent = next;
+}
+
+const helpMarkup = `
+  <div class="help-grid">
+    <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><span>Moverte</span></div>
+    <div><kbd>ESPACIO</kbd><span>Saltar</span></div>
+    <div><span class="mouse-symbol">${icon('cursor')}</span><span>Clic en la cancha para apuntar</span></div>
+    <div><kbd>ENTER</kbd><span>Lanzar o usar el objeto</span></div>
+  </div>
+  <p class="help-note">Elegí un personaje de tu barra, acercate a tus aliados para compartir objetos y aprovechá el terreno. Los consumibles se usan antes de moverte.</p>
+`;
+
+export class GameUI {
+  constructor(callbacks) {
+    this.callbacks = callbacks;
+    this.ready = false;
+    this.state = null;
+    this.rosterUnits = [];
+    this.selectedTeamCount = 3;
+    this.app = document.getElementById('app');
+    this.app.innerHTML = `
+      <div class="game-shell" data-phase="menu">
+        <div id="game-canvas-container" class="viewport" aria-label="Campo de juego"></div>
+        <div class="scene-vignette" aria-hidden="true"></div>
+
+        <header class="topbar">
+          <div class="brand"><span class="brand-shield">${icon('chair')}</span><span>GUERRAS<br><b>BRAVAS</b></span></div>
+          <div class="round-display" hidden><span>RONDA</span><strong id="round-number">01</strong></div>
+          <div class="scoreboard" aria-label="Equipos" hidden>
+            ${TEAMS.map(team => `<div class="team-card" data-team="${team.id}" style="--team-color:${team.color};--team-accent:${team.accent}">
+              <span class="team-crest" data-pattern="${team.pattern}" aria-hidden="true"></span>
+              <div class="team-info"><div class="team-line"><strong class="team-name">${team.name}</strong><strong class="team-short">${team.short}</strong><span class="team-alive">4</span></div><div class="team-health"><span></span></div></div>
+            </div>`).join('')}
+          </div>
+          <div class="top-actions" hidden><button id="pause-button" class="icon-button" aria-label="Pausar y ver controles" title="Pausar y ver controles">${icon('pause')}</button></div>
+          <div class="menu-location"><span class="status-dot"></span> LA ESQUINA DE LA CANCHA</div>
+        </header>
+
+        <section class="menu-panel" aria-labelledby="game-title">
+          <p class="eyebrow"><span></span> PARTIDA LOCAL · POR TURNOS</p>
+          <h1 id="game-title">GUERRAS<br><span>BRAVAS</span></h1>
+          <p class="menu-tagline">La cancha queda chica.</p>
+          <p class="menu-copy">Juntá a tu barra. Elegí tu jugada.<br>Hacé volar todo lo demás.</p>
+          <fieldset class="team-picker"><legend>¿CUÁNTAS BARRAS JUEGAN?</legend>
+            ${[2, 3, 4].map(n => `<label class="team-option"><input type="radio" name="team-count" value="${n}" ${n === 3 ? 'checked' : ''}><span><strong>${n}</strong><small>${n * RULES.unitsPerTeam} personajes</small></span></label>`).join('')}
+          </fieldset>
+          <button id="play-button" class="play-button" disabled aria-label="Jugar"><span>PREPARANDO CANCHA…</span>${icon('arrow')}</button>
+          <p class="ready-note"><span class="loading-dot"></span><span id="ready-note">Un momento: acomodando las sillas.</span></p>
+          <div class="menu-controls"><span><kbd>A</kbd><kbd>D</kbd> moverte</span><span><kbd>ESPACIO</kbd> saltar</span><span><kbd>ENTER</kbd> lanzar</span></div>
+          <p class="menu-footnote">Mismo dispositivo. Mucho aguante.</p>
+        </section>
+
+        <div class="match-hud" hidden>
+          <aside class="unit-panel" aria-label="Personaje activo">
+            <div class="unit-heading"><span class="eyebrow">TU TURNO</span><div class="timer" aria-label="Tiempo restante"><strong id="turn-seconds">25</strong><span>s</span></div></div>
+            <h2 id="unit-name">Elegí un personaje</h2>
+            <div class="unit-stats"><div><span>VIDA <b id="unit-health">100</b><em id="unit-shield" hidden></em></span><div class="stat-track health-track"><i></i></div></div><div><span>MOVIMIENTO <b id="movement-value">100%</b></span><div class="stat-track movement-track"><i></i></div></div></div>
+            <div class="roster" aria-label="Elegir personaje">${Array.from({ length: RULES.unitsPerTeam }, (_, i) => `<button class="roster-button" data-roster-index="${i}" aria-label="Personaje ${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span><i></i></button>`).join('')}</div>
+            <div class="formation-label">${icon('people')}<span id="formation-label">Buscá a tu barra</span></div>
+            <div class="effect-label" hidden></div>
+          </aside>
+
+          <div class="turn-notice" role="status" aria-live="polite"><span id="turn-message">Elegí tu jugada</span></div>
+          <div class="delivery-notice" hidden>${icon('package')}<span></span></div>
+
+          <div class="camera-controls" aria-label="Cámara"><button class="icon-button" data-camera="in" aria-label="Acercar cámara" title="Acercar">${icon('plus')}</button><button class="icon-button" data-camera="out" aria-label="Alejar cámara" title="Alejar">${icon('minus')}</button><button class="icon-button" data-camera="overview" aria-label="Ver todo el mapa" title="Vista general">${icon('overview')}</button></div>
+          <p class="rotate-hint">Mejor en horizontal</p>
+
+          <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
+          <div class="keyboard-hint"><span><kbd>A</kbd><kbd>D</kbd> mover</span><span><kbd>ESPACIO</kbd> saltar</span><span>Clic para apuntar</span></div>
+
+          <section class="bottom-dock" aria-label="Inventario y puntería">
+            <div class="arsenal-panel">
+              <div class="arsenal-heading"><div><span class="eyebrow">TU JUGADA</span><strong id="weapon-name">Ladrillo</strong><span id="weapon-tag">PUNTERÍA</span></div><p id="weapon-description">Un tiro preciso. Munición ilimitada.</p></div>
+              <div class="weapon-strip" aria-label="Armas y herramientas">${WEAPONS.map(item => `<button class="weapon-button" data-weapon="${item.id}" aria-label="${item.name}" title="${escapeHTML(item.description)}"><span class="weapon-count">0</span>${icon(item.id)}<span class="weapon-label">${item.name}</span><span class="borrowed-marker" title="Objeto de un aliado cercano" aria-hidden="true">${icon('shared')}</span></button>`).join('')}</div>
+              <div class="consumable-bar"><span class="consumable-caption">ANTES DE<br>MOVERTE</span>${CONSUMABLES.map(item => `<button class="consumable-button" data-consume="${item.id}" aria-label="Usar ${item.name}" title="${escapeHTML(item.description)}">${icon(item.id)}<span><b>${item.name}</b><small>${item.label}</small></span><strong class="consumable-count">0</strong></button>`).join('')}</div>
+            </div>
+            <div class="aim-panel">
+              <div class="aim-controls"><label class="aim-row" for="angle"><span>ÁNGULO</span><input id="angle" type="range" min="-90" max="270" value="42" step="1" aria-label="Ángulo de lanzamiento"><output for="angle" id="angle-value">42°</output></label><label class="aim-row" for="power"><span>POTENCIA</span><input id="power" type="range" min="15" max="100" value="65" step="1" aria-label="Potencia de lanzamiento"><output for="power" id="power-value">65%</output></label></div>
+              <div class="action-row"><button id="fire-button" class="fire-button"><span>LANZAR</span><kbd>ENTER</kbd>${icon('arrow')}</button><button id="skip-button" class="skip-button">Pasar turno <span>→</span></button></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="modal-layer pause-layer" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="modal-card"><p class="eyebrow">TIEMPO MUERTO</p><h2 id="pause-title">LA PREVIA</h2><p class="modal-subtitle">Tomate un segundo. La cancha espera.</p>${helpMarkup}<div class="modal-actions"><button id="resume-button" class="play-button"><span>VOLVER A LA CANCHA</span>${icon('play')}</button><button id="new-game-button" class="text-button">Nueva partida</button></div></div></section>
+        <section class="modal-layer victory-layer" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden><div class="modal-card victory-card"><span class="victory-symbol">${icon('flag')}</span><p class="eyebrow">SE TERMINÓ LA DISCUSIÓN</p><h2 id="victory-title"><span id="winner-intro">GANÓ</span><br><span id="winner-name">LA BARRA</span></h2><p id="victory-subtitle" class="modal-subtitle">La cancha tiene dueño. Por ahora.</p><button id="restart-button" class="play-button"><span>OTRA PARTIDA</span>${icon('restart')}</button></div></section>
+        <div class="toast" role="status" aria-live="polite" hidden></div>
+        <section class="error-panel" role="alert" hidden><strong>No pudimos preparar la cancha.</strong><p></p><button id="reload-button" class="play-button"><span>REINTENTAR</span>${icon('restart')}</button></section>
+      </div>`;
+
+    this.shell = this.app.querySelector('.game-shell');
+    this.viewport = this.app.querySelector('.viewport');
+    this.elements = Object.fromEntries([...this.app.querySelectorAll('[id]')].map(el => [el.id, el]));
+    this.menu = this.app.querySelector('.menu-panel');
+    this.hud = this.app.querySelector('.match-hud');
+    this.pauseLayer = this.app.querySelector('.pause-layer');
+    this.victoryLayer = this.app.querySelector('.victory-layer');
+    this.toastElement = this.app.querySelector('.toast');
+    this.teamCards = [...this.app.querySelectorAll('.team-card')];
+    this.rosterButtons = [...this.app.querySelectorAll('.roster-button')];
+    this.weaponButtons = [...this.app.querySelectorAll('[data-weapon]')];
+    this.consumableButtons = [...this.app.querySelectorAll('[data-consume]')];
+    this.bindEvents();
+    this.dockObserver = new ResizeObserver(([entry]) => {
+      this.shell.style.setProperty('--dock-height', `${Math.ceil(entry.target.getBoundingClientRect().height)}px`);
+    });
+    this.dockObserver.observe(this.app.querySelector('.bottom-dock'));
+  }
+
+  bindEvents() {
+    const c = this.callbacks;
+    this.elements['play-button'].addEventListener('click', () => c.onStart?.(this.selectedTeamCount));
+    this.app.querySelectorAll('[name="team-count"]').forEach(input => input.addEventListener('change', () => { this.selectedTeamCount = Number(input.value); }));
+    this.elements['fire-button'].addEventListener('click', () => c.onFire?.());
+    this.elements['skip-button'].addEventListener('click', () => c.onSkip?.());
+    this.elements['pause-button'].addEventListener('click', () => c.onPause?.());
+    this.elements['resume-button'].addEventListener('click', () => c.onPause?.());
+    this.elements['new-game-button'].addEventListener('click', () => c.onRestart?.());
+    this.elements['restart-button'].addEventListener('click', () => c.onRestart?.());
+    this.elements['reload-button'].addEventListener('click', () => window.location.reload());
+    this.weaponButtons.forEach(button => button.addEventListener('click', event => {
+      c.onWeapon?.(button.dataset.weapon);
+      if (event.detail) button.blur();
+    }));
+    this.consumableButtons.forEach(button => button.addEventListener('click', event => {
+      c.onConsume?.(button.dataset.consume);
+      if (event.detail) button.blur();
+    }));
+    this.rosterButtons.forEach((button, index) => button.addEventListener('click', event => {
+      if (this.rosterUnits[index]) c.onSelectUnit?.(this.rosterUnits[index].id);
+      if (event.detail) button.blur();
+    }));
+    this.elements.angle.addEventListener('input', event => {
+      text(this.elements['angle-value'], `${event.target.value}°`);
+      c.onAim?.(Number(event.target.value));
+    });
+    this.elements.power.addEventListener('input', event => {
+      text(this.elements['power-value'], `${event.target.value}%`);
+      c.onPower?.(Number(event.target.value));
+    });
+    this.app.querySelector('[data-camera="in"]').addEventListener('click', () => c.onZoom?.(0.15));
+    this.app.querySelector('[data-camera="out"]').addEventListener('click', () => c.onZoom?.(-0.15));
+    this.app.querySelector('[data-camera="overview"]').addEventListener('click', () => c.onOverview?.());
+    this.app.querySelector('.jump-button').addEventListener('pointerdown', event => {
+      event.preventDefault();
+      c.onJump?.();
+    });
+    this.app.querySelectorAll('[data-move]').forEach(button => {
+      button.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        c.onMove?.(Number(button.dataset.move));
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, () => c.onMove?.(0)));
+    });
+    window.addEventListener('blur', () => c.onMove?.(0));
+    this.app.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return;
+      const modal = !this.pauseLayer.hidden ? this.pauseLayer : !this.victoryLayer.hidden ? this.victoryLayer : null;
+      if (!modal) return;
+      const buttons = [...modal.querySelectorAll('button:not(:disabled)')];
+      const first = buttons[0], last = buttons.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+  }
+
+  setReady() {
+    this.ready = true;
+    this.elements['play-button'].disabled = false;
+    text(this.elements['play-button'].querySelector('span'), 'JUGAR');
+    text(this.elements['ready-note'], 'Todo listo. Se juega por turnos en este dispositivo.');
+    this.app.querySelector('.ready-note').classList.add('is-ready');
+  }
+
+  showError(message) {
+    const panel = this.app.querySelector('.error-panel');
+    text(panel.querySelector('p'), message);
+    panel.hidden = false;
+    this.menu.hidden = true;
+    this.hud.hidden = true;
+    this.elements['play-button'].disabled = true;
+  }
+
+  toast(message) {
+    window.clearTimeout(this.toastTimeout);
+    text(this.toastElement, message);
+    this.toastElement.hidden = false;
+    this.toastTimeout = window.setTimeout(() => { this.toastElement.hidden = true; }, 3100);
+  }
+
+  render(state) {
+    const previousPhase = this.state?.phase;
+    this.state = state;
+    const playing = state.phase !== 'menu';
+    const aiming = state.phase === 'aiming';
+    const active = state.active;
+    this.shell.dataset.phase = state.phase;
+    this.menu.hidden = playing;
+    this.hud.hidden = !playing;
+    this.pauseLayer.hidden = state.phase !== 'paused';
+    this.victoryLayer.hidden = state.phase !== 'victory';
+    this.app.querySelector('.round-display').hidden = !playing;
+    this.app.querySelector('.scoreboard').hidden = !playing;
+    this.app.querySelector('.top-actions').hidden = !playing || state.phase === 'victory';
+    this.app.querySelector('.menu-location').hidden = playing;
+    if (previousPhase === 'aiming' && !aiming) this.callbacks.onMove?.(0);
+    if (state.phase !== previousPhase) {
+      if (state.phase === 'paused') this.elements['resume-button'].focus();
+      if (state.phase === 'victory') this.elements['restart-button'].focus();
+    }
+
+    text(this.elements['round-number'], String(state.round || 1).padStart(2, '0'));
+    const teams = state.teams || [];
+    const currentTeam = active?.teamId ?? teams[state.teamIndex]?.id;
+    this.teamCards.forEach(card => {
+      const team = teams.find(value => value.id === Number(card.dataset.team));
+      card.hidden = !team;
+      if (!team) return;
+      card.classList.toggle('is-current', team.id === currentTeam);
+      card.classList.toggle('is-eliminated', team.alive === 0);
+      text(card.querySelector('.team-name'), team.name);
+      text(card.querySelector('.team-short'), team.short);
+      text(card.querySelector('.team-alive'), team.alive);
+      card.querySelector('.team-health span').style.width = `${Math.max(0, Math.min(100, team.totalHealth / (RULES.unitsPerTeam * RULES.maxHealth) * 100))}%`;
+      card.setAttribute('aria-label', `${team.name}: ${team.alive} personajes, ${Math.ceil(team.totalHealth)} de vida`);
+    });
+
+    const timeLeft = Math.max(0, Math.ceil(state.timeLeft ?? RULES.turnSeconds));
+    text(this.elements['turn-seconds'], timeLeft);
+    this.app.querySelector('.timer').classList.toggle('is-urgent', aiming && timeLeft <= 5);
+    text(this.elements['unit-name'], active?.name || 'Cambio de turno');
+    text(this.elements['unit-health'], Math.max(0, Math.ceil(active?.health || 0)));
+    this.elements['unit-shield'].hidden = !active?.shield;
+    text(this.elements['unit-shield'], active?.shield ? `+${Math.ceil(active.shield)}` : '');
+    const healthPercent = Math.max(0, Math.min(100, (active?.health || 0) / RULES.maxHealth * 100));
+    const movementPercent = Math.max(0, Math.min(100, (active?.movement || 0) / (active?.maxMovement || RULES.movement) * 100));
+    this.app.querySelector('.health-track i').style.width = `${healthPercent}%`;
+    this.app.querySelector('.movement-track i').style.width = `${movementPercent}%`;
+    text(this.elements['movement-value'], `${Math.round(movementPercent)}%`);
+
+    this.rosterUnits = (state.units || []).filter(unit => unit.teamId === currentTeam);
+    this.rosterButtons.forEach((button, index) => {
+      const unit = this.rosterUnits[index];
+      button.hidden = !unit;
+      if (!unit) return;
+      button.dataset.unitId = unit.id;
+      button.disabled = !aiming || unit.health <= 0 || !unit.selectable;
+      button.classList.toggle('is-active', unit.active || unit.id === active?.id);
+      button.classList.toggle('is-out', unit.health <= 0);
+      button.setAttribute('aria-pressed', String(unit.id === active?.id));
+      button.setAttribute('aria-label', `${unit.name}: ${Math.max(0, Math.ceil(unit.health))} de vida`);
+      button.title = unit.name;
+      button.querySelector('i').style.width = `${Math.max(0, Math.min(100, unit.health / RULES.maxHealth * 100))}%`;
+    });
+
+    const neighbors = Array.isArray(active?.buff?.neighbors) ? active.buff.neighbors.length : Number(active?.buff?.neighbors) || 0;
+    text(this.elements['formation-label'], neighbors ? `AGUANTE +${percent(active.buff.attack)}% ATQ · +${percent(active.buff.defense)}% DEF` : 'Buscá a tu barra');
+    this.app.querySelector('.formation-label').classList.toggle('is-buffed', neighbors > 0);
+    const effectLabel = this.app.querySelector('.effect-label');
+    const effect = active?.effect;
+    effectLabel.hidden = !effect;
+    text(effectLabel, effect === 'bag' ? 'PASADO DE VUELTAS · +40% MOV.' : effect === 'smoke' ? 'EN LA SUYA · +PUNTERÍA' : effect || '');
+
+    const selected = ITEMS[state.selectedWeapon] || WEAPONS[0];
+    text(this.elements['weapon-name'], selected.name);
+    text(this.elements['weapon-tag'], selected.tag);
+    text(this.elements['weapon-description'], selected.description);
+    const inventory = state.inventory || [];
+    this.weaponButtons.forEach(button => {
+      const item = inventory.find(value => value.id === button.dataset.weapon);
+      const count = item?.count || 0;
+      const borrowed = Array.isArray(item?.borrowed) ? item.borrowed.length > 0 : Boolean(item?.borrowed);
+      button.disabled = !aiming || !active || !(item?.available ?? count > 0);
+      button.classList.toggle('is-selected', button.dataset.weapon === state.selectedWeapon);
+      button.classList.toggle('is-borrowed', borrowed);
+      button.setAttribute('aria-pressed', String(button.dataset.weapon === state.selectedWeapon));
+      text(button.querySelector('.weapon-count'), countLabel(count));
+      const description = item?.description || ITEMS[button.dataset.weapon].description;
+      button.title = `${description}${borrowed ? ' Incluye objetos de aliados cercanos.' : ''}`;
+    });
+
+    this.consumableButtons.forEach(button => {
+      const item = (state.consumables || []).find(value => value.id === button.dataset.consume);
+      const count = item?.count || 0;
+      button.disabled = !aiming || !active || Boolean(active.consumed) || Boolean(active.moved) || !(item?.available ?? count > 0) || (button.dataset.consume === 'choripan' && active.health >= RULES.maxHealth);
+      text(button.querySelector('.consumable-count'), countLabel(count));
+      button.classList.toggle('is-used', active?.consumed && active.effect === button.dataset.consume);
+    });
+    this.app.querySelector('.consumable-caption').classList.toggle('is-locked', Boolean(active?.moved || active?.consumed));
+
+    this.syncRange('angle', state.angle ?? 42, '°', !aiming);
+    this.syncRange('power', state.power ?? 65, '%', !aiming || !['projectile', 'mobility'].includes(selected.type));
+    const selectedInventory = inventory.find(item => item.id === selected.id);
+    this.elements['fire-button'].disabled = !aiming || !active || !(selectedInventory?.available ?? (selectedInventory?.count || 0) > 0);
+    const fireLabel = selected.type === 'melee' ? 'GOLPEAR' : selected.type === 'ray' ? 'DISPARAR' : selected.type === 'mobility' ? 'SALTAR' : selected.type === 'barrier' ? 'COLOCAR' : 'LANZAR';
+    text(this.elements['fire-button'].querySelector('span'), state.phase === 'resolving' ? 'EN JUEGO…' : fireLabel);
+    this.elements['skip-button'].disabled = !aiming;
+    this.app.querySelectorAll('[data-move], .jump-button').forEach(button => { button.disabled = !aiming || !active || active.movement <= 0; });
+    this.elements['pause-button'].setAttribute('aria-label', state.phase === 'paused' ? 'Reanudar partida' : 'Pausar y ver controles');
+    text(this.elements['turn-message'], state.turnMessage || (state.phase === 'resolving' ? 'La jugada está en marcha' : 'Elegí tu jugada'));
+    const delivery = this.app.querySelector('.delivery-notice');
+    delivery.hidden = !state.announcement;
+    text(delivery.querySelector('span'), state.announcement || '');
+
+    if (state.phase === 'victory') {
+      text(this.elements['winner-intro'], state.winner ? 'GANÓ' : 'EMPATE');
+      text(this.elements['winner-name'], state.winner?.name || 'TODOS AL VESTUARIO');
+      text(this.elements['victory-subtitle'], state.winner ? 'La cancha tiene dueño. Por ahora.' : 'Esta vez no quedó nadie para festejar.');
+      this.victoryLayer.style.setProperty('--winner-color', state.winner?.color || '#ffce47');
+    }
+  }
+
+  syncRange(id, value, suffix, disabled) {
+    const input = this.elements[id];
+    input.disabled = disabled;
+    if (document.activeElement !== input) input.value = Math.round(value);
+    text(this.elements[`${id}-value`], `${input.value}${suffix}`);
+    const fill = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100;
+    input.style.setProperty('--range-fill', `${fill}%`);
+  }
+}

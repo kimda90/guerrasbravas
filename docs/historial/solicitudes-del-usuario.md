@@ -55,3 +55,9 @@ Resultado: [formaciones e inventario](../diseno/formaciones-e-inventario.md), [p
 > https://github.com/kimda90/guerrasbravas agregá toda la información que produjimos en este repositorio.
 
 La documentación diferencia estos pedidos de las propuestas añadidas para concretarlos. Los números de balance y los efectos exactos no fueron confirmados individualmente.
+
+## POC y publicación
+
+> build the POC using threejs and rapier, setup an action to automatically publish on commit.
+
+Resultado: [POC de navegador con Three.js y Rapier](../implementacion/poc.md), pruebas y workflow de publicación automática en GitHub Pages al subir commits a `main`.

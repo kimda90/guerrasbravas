@@ -1,0 +1,151 @@
+# POC jugable: Three.js + Rapier 2D
+
+**Fecha:** 2026-12-02. **Estado:** primera implementación jugable; balance provisional.
+
+[Jugar](https://kimda90.github.io/guerrasbravas/) · [Código](../../src/) · [Workflow](../../.github/workflows/publish.yml)
+
+## Alcance
+
+El POC permite jugar una partida local, compartiendo navegador y dispositivo entre 2–4 equipos. Cada equipo tiene cuatro unidades. El menú inicia con tres equipos y permite elegir la cantidad. «La esquina de la cancha» combina tres masas de terreno, plataformas, cavidades y huecos sobre el agua.
+
+La representación es low poly 2.5D: personajes, objetos y terreno tienen volumen, pero las posiciones y colisiones jugables están en un plano 2D. Los recursos visuales se generan con geometría y materiales de Three.js; no requieren servicios externos, imágenes remotas ni fuentes web.
+
+### Sistemas disponibles
+
+| Sistema | Comportamiento actual |
+|---|---|
+| Partida | 2–4 equipos, cuatro unidades cada uno, 100 puntos de vida por unidad. |
+| Turnos | 25 segundos; elegir unidad, consumir opcionalmente, moverse y ejecutar una acción. No repetir la unidad anterior si queda otra disponible. |
+| Movimiento | Caminar y saltar; presupuesto horizontal de 5,4 unidades de mundo y costo de 0,6 por salto. |
+| Artillería | Ángulo de −90° a 270° y potencia de 15 a 100; proyectiles con gravedad, colisiones y empuje. |
+| Destrucción | El petardo resta un área circular al terreno y reconstruye sus mallas y colisiones. Las unidades pierden el apoyo si el suelo desaparece. |
+| Daño | Impactos, explosiones, caídas, zonas de botella rota y agua. Hay fuego amigo. |
+| Formaciones | Un aliado cercano aporta +10 % de ataque y defensa; dos o más aportan +15 %. |
+| Inventario | Pertenece a cada unidad; el personaje activo puede usar objetos de sus vecinos aliados directos. |
+| Entregas | Una entrega cada dos rondas, anunciada la ronda anterior, hasta tres simultáneas. |
+| Cierre | El agua empieza a subir en la ronda 11 y avanza 1,7 unidades por ronda. |
+| Victoria | Gana el último equipo con unidades, después de resolver impactos y caídas. Puede haber empate. |
+| Interfaz | Español, menú, HUD, inventario, ayuda, pausa, reinicio, zoom y controles táctiles. |
+
+## Armas y herramientas
+
+Los valores numéricos viven en [`src/config.js`](../../src/config.js). Son parámetros de prueba, no un balance final.
+
+| Objeto | Función implementada |
+|---|---|
+| Ladrillo | Proyectil de precisión, munición ilimitada. |
+| Silla | Proyectil con mucho empuje. |
+| Petardo | Explosión y cráter de radio 2,7. |
+| Palo | Golpe cercano que empuja; usos ilimitados. |
+| Cuchillo | Ataque cercano de daño alto. |
+| Pistola | Rayo recto que se detiene en la primera colisión. |
+| Botella | Impacto y pequeña zona de peligro hasta la ronda siguiente. Cada unidad recibe daño de esa zona una sola vez. |
+| Cubierta | Proyectil con rebote; admite tres rebotes en el terreno antes de resolver el impacto. |
+| Bombo | Ataque cercano que empuja a varios personajes dentro del alcance y delante del usuario. |
+| Bandera | Salto asistido para cruzar huecos; consume la acción principal. |
+| Valla | Cobertura fija con 45 puntos de resistencia, colocada sobre suelo libre. |
+
+Los proyectiles tienen una duración máxima de siete segundos. La partida deja un intervalo de resolución después de la acción y espera que todas las unidades vivas estén apoyadas y con velocidad menor a 0,35 unidades por segundo, durante un máximo de tres segundos adicionales. Así se resuelven las caídas antes de declarar la victoria sin bloquear indefinidamente el turno.
+
+## Formación, préstamo y consumibles
+
+El radio de proximidad es **3,6 unidades de mundo**. El aliado debe estar vivo, ser del mismo equipo y tener un segmento libre de terreno o vallas hasta la unidad activa. La bonificación se calcula por vecinos directos: la cadena A–B–C no permite a A usar el inventario de C si C está fuera de su radio.
+
+Al usar un objeto, se consume primero una existencia propia. Si se presta un objeto, se descuenta del aliado que lo poseía. Se vuelve a comprobar la disponibilidad al ejecutar la acción; alejarse puede hacer desaparecer una opción del inventario accesible. El equipo no hereda los objetos de una unidad eliminada.
+
+Solo se puede usar **un consumible por activación, antes del primer movimiento**. Consumir fija la unidad elegida, pero conserva el ataque o herramienta.
+
+| Consumible | Efecto del POC |
+|---|---|
+| Choripán | Recupera 25 puntos de vida, con máximo de 100; no se puede gastar con vida completa. |
+| Bolsita blanca | +40 % de presupuesto de movimiento; +20 % de daño de combate recibido hasta el próximo turno del equipo. |
+| Cigarros locos | Extiende la previsualización de trayectoria hasta la primera colisión o el límite del cálculo; −30 % de presupuesto de movimiento. |
+
+La previsualización es una ayuda balística. No predice rebotes, movimientos futuros de otras unidades ni cambios posteriores del terreno.
+
+El daño de combate combina los factores de forma multiplicativa y redondea antes de aplicar protección:
+
+```text
+daño entrante = redondear(daño base × (1 + ataque) × (1 − defensa) × vulnerabilidad)
+daño a la vida = máximo(0, daño entrante − protección disponible)
+```
+
+La vulnerabilidad vale 1,2 con bolsita y 1 en los demás casos. El daño ambiental omite las bonificaciones de formación y la vulnerabilidad. Una entrega de protección aplica hasta 20 puntos de absorción, sin acumular por encima de 20. La protección se gasta al absorber daño. En una explosión se toma la defensa de todos los objetivos antes de modificar el terreno o eliminar vecinos.
+
+## Entregas
+
+Los tipos rotan entre munición, choripán, bolsita, cigarros, herramientas y protección. El sector se anuncia y la caja cae físicamente desde arriba. La primera aparece en la ronda 2; luego en las rondas 4, 6 y siguientes. Las posiciones siguen una secuencia reproducible entre sectores del mapa, con una posición alternativa si falta terreno.
+
+La munición aporta una silla o un petardo; su contenido queda fijado cuando aparece la caja. Herramientas aporta una bandera. Las demás entregas dan una unidad del consumible indicado o aplican la protección al recogerlas. Cualquier unidad viva puede recoger una caja por contacto, incluso durante la resolución física.
+
+Si ya hay tres cajas, se omite la entrega de esa ronda. Las cajas no recogidas caducan después de cuatro rondas; también desaparecen si caen al agua o salen del escenario. No se recuperan cajas inaccesibles mediante teletransporte.
+
+## Arquitectura
+
+| Archivo | Responsabilidad |
+|---|---|
+| [`src/main.js`](../../src/main.js) | Inicialización asíncrona de Rapier, entrada de teclado/puntero y bucle de animación. |
+| [`src/game.js`](../../src/game.js) | Estado de partida, cuerpos físicos, turnos, arsenal, entregas y resolución de acciones. |
+| [`src/terrain.js`](../../src/terrain.js) | Geometría del mapa, resta de cráteres, mallas visibles y colliders. |
+| [`src/view.js`](../../src/view.js) | Three.js: cámara, luces, escenario, unidades, objetos y efectos. |
+| [`src/ui.js`](../../src/ui.js), [`src/styles.css`](../../src/styles.css) | Interfaz HTML adaptable y controles. |
+| [`src/config.js`](../../src/config.js) | Equipos, arsenal, inventarios iniciales y parámetros. |
+| [`src/rules.js`](../../src/rules.js) | Reglas puras de formación, inventario, consumibles y daño. |
+
+La simulación avanza a pasos fijos de 1/60 s. Rapier 2D maneja cuerpos, impulsos, gravedad, rayos y colisiones. Los personajes usan cápsulas con rotación bloqueada y detección continua; los proyectiles también usan detección continua.
+
+El terreno se representa como polígonos con posibles huecos. `polygon-clipping` resta el contorno del cráter. La triangulación de ese resultado alimenta tanto la geometría de Three.js como los colliders `trimesh` de Rapier. Después de una modificación se reemplazan las colisiones anteriores y se despiertan los cuerpos. Esto evita tener un cráter visual que conserve un suelo físico invisible.
+
+La estética usa cámaras ortográficas, geometría facetada, materiales mates, sombras y un fondo de cancha/barrio. Los cuatro equipos del POC tienen igual capacidad y patrones de camiseta distintos: franja azul/oro, banda roja, mitades rojinegras y rayas verdiblancas. El relevamiento de clubes permanece disponible en `data/clubes`; todavía no alimenta el selector de equipos.
+
+## Desarrollo y pruebas
+
+Versiones fijadas: Three.js **0.187.0**, Rapier 2D compat **0.21.0**, polygon-clipping **0.15.7**, Vite **8.4.1** y Playwright **1.65.2**. El lockfile permite instalar el mismo árbol de dependencias con `npm ci`.
+
+```bash
+npm ci
+npm run dev
+```
+
+```bash
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+- Las pruebas de Node verifican reglas de proximidad, consumo y daño, además de cráteres, pérdida de apoyo y regresiones de la simulación real de Rapier.
+- Las pruebas de Playwright abren la compilación de producción, arrancan una partida, lanzan un petardo, comprueban la reducción del terreno y el cambio de turno, prueban consumibles/movimiento y revisan los controles móviles y la pausa.
+- El gancho de inspección `window.__GB_TEST__.snapshot()` solo se expone en desarrollo o con `?test=1`; devuelve estado de lectura para las pruebas.
+
+Se puede indicar un Chromium ya instalado con `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. En CI, Playwright instala su navegador y dependencias. La configuración de pruebas habilita WebGL por software en entornos sin GPU.
+
+## Publicación automática
+
+El workflow [`publish.yml`](../../.github/workflows/publish.yml) se ejecuta al subir commits a `main`, al abrir o actualizar pull requests contra `main`, y manualmente desde Actions.
+
+1. Instala dependencias con `npm ci` usando Node.js 24.
+2. Ejecuta las pruebas de Node y compila la aplicación.
+3. Instala Chromium y ejecuta las pruebas de navegador sobre `dist`.
+4. En pushes a `main`, sube `dist` como artefacto de Pages y despliega en el entorno `github-pages`.
+
+Un fallo de compilación o pruebas bloquea la publicación. Los pull requests validan el cambio sin desplegarlo. El workflow concede `pages: write` e `id-token: write` solamente al job de despliegue; el job de construcción tiene acceso de lectura al repositorio. No requiere secretos de despliegue personalizados.
+
+GitHub Pages debe tener **Settings → Pages → Build and deployment → Source: GitHub Actions**. Es una configuración inicial del repositorio; después, cada push a `main` publica automáticamente. Un commit que solo existe en una máquina local no inicia GitHub Actions hasta subirlo al repositorio.
+
+Vite usa `base: './'`, por lo que los recursos funcionan bajo `/guerrasbravas/` y otros subdirectorios. La URL prevista es **https://kimda90.github.io/guerrasbravas/**.
+
+## Límites de esta versión
+
+- Multijugador local; no hay red, cuentas, matchmaking, bots ni guardado de partidas.
+- Una arena y cuatro identidades de equipo procedurales; el resto de las locaciones y clubes sigue en la documentación de diseño.
+- Sin audio ni animaciones de producción. La respuesta visual usa geometría, partículas, textos y movimiento procedural.
+- Terreno con un único comportamiento físico; la mampostería es visual. Las vallas quedan fijas en el punto donde se colocan aunque desaparezca el suelo debajo.
+- El renderizador necesita WebGL. La compilación incluye el WASM de Rapier; la primera carga es mayor que la de una página HTML sencilla.
+- La verificación automatizada cubre el núcleo y regresiones concretas; el balance, la duración real de partidas y el rendimiento en dispositivos de gama baja necesitan pruebas con jugadores.
+
+## Referencias técnicas
+
+- [Instalación de Three.js con npm y Vite](https://threejs.org/manual/pages/installation.html).
+- [Inicialización de Rapier para JavaScript](https://rapier.rs/docs/user_guides/javascript/getting_started_js/).
+- [Publicación de GitHub Pages con GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).

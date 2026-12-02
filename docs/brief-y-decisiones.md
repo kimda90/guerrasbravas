@@ -23,10 +23,12 @@ El objetivo creativo propuesto es que apuntar, empujar y romper apoyos sean mane
 | R09 | Dos o más aliados cercanos potencian características y comparten inventario. | [Formaciones](diseno/formaciones-e-inventario.md) |
 | R10 | Agregar bolsita blanca y cigarros locos, además del choripán. | [Consumibles](diseno/power-ups-y-consumibles.md) |
 | R11 | Incorporar toda la información producida al repositorio guerrasbravas. | [Inicio](../README.md) |
+| R12 | Construir el POC usando Three.js y Rapier. | [Implementación](implementacion/poc.md) |
+| R13 | Configurar una acción para publicar automáticamente al subir commits. | [Publicación](implementacion/poc.md#publicación-automática) |
 
 ## Propuestas vigentes para probar
 
-Estas propuestas concretan el brief. Sus valores no fueron confirmados individualmente ni probados en un juego implementado.
+Estas propuestas concretan el brief. El POC implementa una primera versión jugable; sus valores no fueron confirmados individualmente ni validados mediante sesiones de balance con jugadores. Las decisiones concretas del código están registradas en [Implementación del POC](implementacion/poc.md).
 
 | Área | Propuesta actual |
 |---|---|
@@ -51,13 +53,20 @@ El pedido de sinergia por cercanía motivó revisar el inventario global de la p
 
 Las propuestas anteriores se conservan como [reemplazadas](historial/evolucion.md), para evitar que un lector implemente ambas reglas a la vez.
 
-## Decisiones pendientes
+## Decisiones del primer POC
+
+- Three.js para renderizar y Rapier 2D para simular, por pedido explícito del usuario.
+- Navegador, partida local por turnos en el mismo dispositivo y una primera arena como alcance de implementación.
+- GitHub Actions valida cada push a `main` y publica el sitio estático en GitHub Pages.
+- Los parámetros actuales, la combinación de daño, las entregas y la geometría destructible se detallan en [Implementación del POC](implementacion/poc.md). Son una base ejecutable para probar las hipótesis siguientes.
+
+## Decisiones para futuras iteraciones
 
 ### Producto y partida
 
 - Confirmar la cantidad final de jugadores y unidades, y el control de una barra por jugador.
-- Definir si la primera entrega jugable será local, online o ambas.
-- Elegir motor, stack y plataformas. No se eligieron durante esta conversación.
+- Evaluar multijugador online después de validar la partida local del POC.
+- Definir plataformas adicionales al navegador, si fueran necesarias.
 - Determinar modos adicionales, si fueran necesarios después del núcleo.
 
 ### Movimiento, combate y ritmo
@@ -80,7 +89,7 @@ Las propuestas anteriores se conservan como [reemplazadas](historial/evolucion.m
 - Definir el algoritmo de posiciones, la rotación del momento de entrega y la cantidad por tipo.
 - Afinar la previsualización de trayectoria de los cigarros frente a rebotes y superficies cambiantes.
 
-Estas preguntas no bloquean el registro del diseño; marcan las precisiones que habrá que cerrar antes de implementar cada sistema.
+El POC toma decisiones iniciales para estos puntos, documentadas junto con el código. Esta lista conserva las preguntas de diseño que deben revisarse al evaluar el balance y la calidad de la experiencia; no significa que los sistemas jugables carezcan de valores definidos.
 
 ## Criterio para seguir
 

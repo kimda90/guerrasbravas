@@ -1,0 +1,122 @@
+import { test, expect } from '@playwright/test';
+
+async function snapshot(page) {
+  return page.evaluate(() => window.__GB_TEST__.snapshot());
+}
+
+async function startMatch(page, teams = 2) {
+  await page.goto('/?test=1');
+  await expect(page.getByRole('button', { name: 'Jugar', exact: true })).toBeEnabled();
+  await page.locator('.team-option').filter({ has: page.locator(`input[value="${teams}"]`) }).click();
+  await page.getByRole('button', { name: 'Jugar', exact: true }).click();
+  await expect.poll(async () => (await snapshot(page)).phase).toBe('aiming');
+}
+
+async function setSlider(page, selector, value) {
+  await page.locator(selector).evaluate((input, nextValue) => {
+    input.value = String(nextValue);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, value);
+}
+
+function captureErrors(page) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  return errors;
+}
+
+test('the production build starts a rendered match with a running Rapier world', async ({ page }) => {
+  const errors = captureErrors(page);
+  await startMatch(page, 3);
+  await expect(page.locator('.viewport canvas')).toBeVisible();
+  await expect(page.locator('.scoreboard [data-team]:visible')).toHaveCount(3);
+  await expect.poll(async () => (await snapshot(page)).physicsSteps).toBeGreaterThan(10);
+  const state = await snapshot(page);
+  expect(state.units).toHaveLength(12);
+  expect(state.units.every(unit => Number.isFinite(unit.x) && Number.isFinite(unit.y))).toBe(true);
+  expect(state.terrainArea).toBeGreaterThan(500);
+  const image = await page.locator('.viewport canvas').screenshot();
+  expect(image.byteLength).toBeGreaterThan(20_000);
+  expect(errors).toEqual([]);
+});
+
+test('a launched firecracker removes terrain and hands the turn to the next team', async ({ page }) => {
+  const errors = captureErrors(page);
+  await startMatch(page);
+  const before = await snapshot(page);
+  await page.locator('[data-weapon="firecracker"]').click();
+  await setSlider(page, '#angle', 90);
+  await setSlider(page, '#power', 20);
+  await page.locator('#fire-button').click();
+  await expect.poll(async () => (await snapshot(page)).terrainArea, { timeout: 15_000 })
+    .toBeLessThan(before.terrainArea - 0.5);
+  await expect.poll(async () => {
+    const state = await snapshot(page);
+    return state.phase === 'aiming' && state.active?.teamId !== before.active.teamId;
+  }, { timeout: 15_000 }).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('consumables change movement and are locked after consuming or moving', async ({ page }) => {
+  const errors = captureErrors(page);
+  await startMatch(page);
+  const before = await snapshot(page);
+  await expect(page.locator('[data-consume="bag"]')).toBeEnabled();
+  await page.locator('[data-consume="bag"]').click();
+  await expect.poll(async () => (await snapshot(page)).active.effect).toBe('bag');
+  const boosted = await snapshot(page);
+  expect(boosted.active.maxMovement).toBeGreaterThan(before.active.maxMovement * 1.39);
+  await expect(page.locator('[data-consume="smoke"]')).toBeDisabled();
+  await page.locator('#skip-button').click();
+  await expect.poll(async () => {
+    const state = await snapshot(page);
+    return state.phase === 'aiming' && state.active?.teamId !== before.active.teamId;
+  }).toBe(true);
+  await expect(page.locator('[data-consume="bag"]')).toBeEnabled();
+  const next = await snapshot(page);
+  await page.keyboard.down('d');
+  await expect.poll(async () => (await snapshot(page)).active.moved).toBe(true);
+  await page.keyboard.up('d');
+  const moved = await snapshot(page);
+  expect(moved.active.movement).toBeLessThan(next.active.movement);
+  await expect(page.locator('[data-consume="bag"]')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test('mobile menu and match controls fit the viewport and remain usable', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4173', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const errors = captureErrors(page);
+  try {
+    await page.goto('/?test=1');
+    const play = page.getByRole('button', { name: 'Jugar', exact: true });
+    await expect(play).toBeEnabled();
+    const menuBounds = await play.boundingBox();
+    expect(menuBounds.x).toBeGreaterThanOrEqual(0);
+    expect(menuBounds.x + menuBounds.width).toBeLessThanOrEqual(391);
+    expect(menuBounds.y + menuBounds.height).toBeLessThanOrEqual(845);
+    await page.locator('.team-option').filter({ has: page.locator('input[value="2"]') }).tap();
+    await play.tap();
+    await expect.poll(async () => (await snapshot(page)).phase).toBe('aiming');
+    const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    expect(fits).toBe(true);
+    for (const selector of ['#fire-button', '#skip-button', '[data-move="-1"]', '[data-move="1"]', '.jump-button']) {
+      const button = page.locator(selector);
+      await expect(button).toBeVisible();
+      const bounds = await button.boundingBox();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(391);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(845);
+    }
+    await page.locator('#pause-button').tap();
+    await expect(page.locator('.pause-layer')).toBeVisible();
+    await page.locator('#resume-button').tap();
+    await expect(page.locator('.pause-layer')).toBeHidden();
+    await expect.poll(async () => (await snapshot(page)).phase).toBe('aiming');
+    expect(errors).toEqual([]);
+  } finally { await context.close(); }
+});

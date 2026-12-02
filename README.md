@@ -2,24 +2,71 @@
 
 Juego de artillería por turnos inspirado en la idea de partida de **Worms / Gunbound**, con barras bravas como unidades, un plano de juego **2D con terreno destructible** y una dirección visual **low poly 2.5D**.
 
-Este repositorio reúne el diseño, las referencias visuales y el relevamiento de clubes producidos durante la conversación inicial. Consolidación: **2 de diciembre de 2026**.
+POC jugable para navegador construido con **Three.js + Rapier 2D**, junto con el diseño, las referencias visuales y el relevamiento de clubes. Última actualización: **2 de diciembre de 2026**.
 
-![Referencia panorámica aprobada para la dirección visual](assets/referencias/partida-panoramica-v03.png)
+[**Jugar en el navegador**](https://kimda90.github.io/guerrasbravas/) · [Implementación y controles](docs/implementacion/poc.md) · [Publicación automática](https://github.com/kimda90/guerrasbravas/actions/workflows/publish.yml)
+
+[![Build, test, and publish](https://github.com/kimda90/guerrasbravas/actions/workflows/publish.yml/badge.svg)](https://github.com/kimda90/guerrasbravas/actions/workflows/publish.yml)
+
+![Captura real del POC jugable con tres equipos](docs/implementacion/poc.png)
 
 ## Estado del proyecto
 
-- **Solicitado por el usuario:** terreno destructible, unidades dispersas, barras bravas, objetos de combate, power-ups durante la partida, bonificaciones e inventario compartido por cercanía, choripán, bolsita blanca y cigarros locos.
+- **POC implementado:** partida local por turnos para 2–4 equipos, 4 unidades por equipo, terreno destructible con colisiones actualizadas, 11 armas/herramientas, tres consumibles, formaciones, préstamo local de objetos y entregas durante la partida.
+- **Stack solicitado:** Three.js para la presentación 2.5D y Rapier 2D para la simulación física. Vite genera el sitio estático.
+- **Publicación:** cada push a `main` ejecuta las pruebas, compila y despliega en GitHub Pages. Los pull requests ejecutan la validación sin desplegar.
 - **Dirección visual aprobada:** low poly 2.5D, cámara lateral y una vista más alejada con muchas unidades.
-- **Propuestas para probar:** reglas precisas, cantidades, estadísticas, arsenal, seis locaciones y secuencia de prototipado. Los valores de balance todavía son hipótesis de diseño.
-- **Por definir:** motor, stack, plataformas, modalidad local/online y decisiones de implementación.
+- **Alcance actual:** una arena, «La esquina de la cancha», y multijugador local en el mismo dispositivo. Las otras cinco locaciones, el juego online y la selección de clubes del relevamiento quedan para futuras versiones.
+- **Propuestas para probar:** los valores de balance están implementados como hipótesis de juego; todavía necesitan partidas de prueba con jugadores.
 
-La mecánica de inventario vigente en el borrador es **individual con acceso a aliados cercanos**. Los consumibles se usan **antes del primer movimiento, una vez por activación, conservando el ataque**. Ambas propuestas reemplazan reglas anteriores; el cambio está registrado en el historial.
+El inventario es **individual con acceso a aliados cercanos**. Los consumibles se usan **antes del primer movimiento, una vez por activación, conservando el ataque**. Ambas reglas están implementadas y reemplazan propuestas anteriores; el cambio está registrado en el historial.
+
+## Ejecutar el POC
+
+Requiere Node.js 22.12 o superior; el workflow usa Node.js 24.
+
+```bash
+npm ci
+npm run dev
+```
+
+Abrir la dirección que muestra Vite. Para probar la compilación de producción:
+
+```bash
+npm test
+npm run build
+npm run preview
+```
+
+Las pruebas de navegador verifican el sitio compilado:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+### Controles
+
+| Acción | Control |
+|---|---|
+| Mover | A / D o flechas izquierda / derecha |
+| Saltar | Espacio o W |
+| Apuntar | Clic en el escenario o deslizador de ángulo |
+| Ajustar ángulo | Flechas arriba / abajo |
+| Potencia | Deslizador de potencia |
+| Usar objeto | Enter o botón de acción |
+| Cambiar unidad | Q / E o botones del plantel, antes de moverse o consumir |
+| Pausa y ayuda | Esc / P o botón de pausa |
+| Cámara | Botones de zoom y vista general |
+
+En dispositivos táctiles hay botones para moverse y saltar. Cada turno permite moverse y usar un arma o herramienta; el reloj dura 25 segundos. El petardo abre cráteres reales y puede quitar el apoyo a cualquier unidad.
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
 | [Índice y guía de lectura](docs/README.md) | Mapa de los documentos y significado de sus estados. |
+| [POC: implementación y publicación](docs/implementacion/poc.md) | Lo que ya se puede jugar, arquitectura, decisiones y límites. |
 | [Brief y decisiones](docs/brief-y-decisiones.md) | Requisitos del usuario, propuestas y preguntas abiertas. |
 | [Mecánicas](docs/diseno/mecanicas.md) | Turnos, movimiento, puntería, daño, destrucción y victoria. |
 | [Armas y herramientas](docs/diseno/armas-y-herramientas.md) | Funciones tácticas del arsenal y sus límites. |
@@ -51,6 +98,8 @@ Estos datos son una fotografía de la investigación consultada el 2026-12-02: l
 ## Material visual
 
 Los PNG originales están en [assets/referencias](assets/referencias/). El [manifiesto](assets/referencias/manifest.json) conserva sus nombres de origen, dimensiones y hashes. La vista panorámica es la referencia elegida para la escala del escenario; la cantidad de personajes dibujada no fija el tamaño final de una partida.
+
+![Referencia panorámica aprobada para la dirección visual](assets/referencias/partida-panoramica-v03.png)
 
 ## Criterio de continuidad
 

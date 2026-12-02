@@ -52,3 +52,13 @@ La cercanía, las entregas y los nuevos objetos son requisitos del usuario. Los 
 El usuario pidió agregar toda la información producida a `kimda90/guerrasbravas`. Se organizó el material por tema, con originales visuales, datos finales, fuentes, historial y una guía de lectura.
 
 El repositorio se encontraba vacío al comenzar la consolidación. No se seleccionó un motor ni se implementó un juego como parte de este pedido.
+
+## 6. POC ejecutable y publicación automática
+
+El usuario pidió: «build the POC using threejs and rapier, setup an action to automatically publish on commit».
+
+Se construyó una aplicación de navegador con Three.js, Rapier 2D y Vite. El alcance inicial usa una arena, 2–4 equipos de cuatro unidades y partida local por turnos. Se implementaron la destrucción del terreno, los once objetos del arsenal, tres consumibles, formaciones, inventario individual con acceso local y entregas periódicas.
+
+El terreno visible y sus colisiones se reconstruyen desde los mismos polígonos tras cada cráter. La documentación técnica registra las decisiones concretas del POC y sus límites. Se agregaron pruebas de reglas, integración física y navegador, junto con un workflow que valida y publica en GitHub Pages al recibir un push a `main`.
+
+La selección del stack es un requisito confirmado. Los números de balance siguen siendo hipótesis para jugar y ajustar. Ver [Implementación del POC](../implementacion/poc.md).

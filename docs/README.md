@@ -1,6 +1,6 @@
 # Documentación de Guerras Bravas
 
-**Estado:** diseño inicial consolidado. **Fecha:** 2026-12-02.
+**Estado:** diseño consolidado y POC jugable con Three.js + Rapier 2D. **Fecha:** 2026-12-02.
 
 ## Cómo leer este material
 
@@ -9,6 +9,7 @@
 3. [Armas](diseno/armas-y-herramientas.md), [formaciones](diseno/formaciones-e-inventario.md) y [power-ups](diseno/power-ups-y-consumibles.md): opciones tácticas y reglas actuales.
 4. [Locaciones](diseno/locaciones.md), [dirección visual](arte/direccion-visual.md) y [galería](arte/referencias.md): escenario y presentación.
 5. [Prototipo](planificacion/prototipo.md): secuencia sugerida para comprobar el núcleo.
+6. [Implementación del POC](implementacion/poc.md): alcance jugable, controles, decisiones técnicas, pruebas y publicación automática.
 
 ## Estados de las decisiones
 
@@ -16,6 +17,7 @@
 |---|---|
 | Requisito del usuario | Pedido explícito que forma parte del alcance. |
 | Dirección visual aprobada | Aspecto que el usuario aceptó al revisar las imágenes. |
+| Implementado en el POC | Comportamiento que ya existe en el código; sus valores de balance siguen sujetos a prueba. |
 | Propuesta para probar | Regla sugerida durante la conversación; puede cambiar al jugar. |
 | Pendiente | Decisión todavía no tomada o precisión que falta resolver. |
 | Reemplazada | Propuesta anterior conservada por trazabilidad; no es la regla vigente. |
@@ -34,4 +36,4 @@ La solicitud de guardar el material en GitHub no convierte automáticamente todo
 
 El contenido entregado durante la conversación está organizado por tema. Se conservan los datos finales y las siete imágenes originales. Las reglas anteriores que cambiaron están identificadas en el historial. Las fuentes del relevamiento siguen dentro de los archivos de datos.
 
-Los PNG son referencias de arte. El repositorio, en esta consolidación inicial, documenta un proyecto en definición; las decisiones de motor y arquitectura permanecen abiertas.
+Los PNG son referencias de arte. Después de la consolidación inicial, el usuario pidió construir el POC con Three.js y Rapier y publicarlo automáticamente con cada commit. La [documentación de implementación](implementacion/poc.md) es la referencia del comportamiento actual; los documentos de diseño conservan el alcance más amplio y las hipótesis de balance.

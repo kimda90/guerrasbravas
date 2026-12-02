@@ -127,4 +127,4 @@ Las imágenes utilizan puntos de vida, un triángulo sobre el personaje activo y
 
 La [galería de referencias](referencias.md) conserva las siete imágenes generadas, incluidas las variantes anteriores. El [manifiesto](../../assets/referencias/manifest.json) registra su origen, rol, dimensiones y suma SHA-256.
 
-Son imágenes raster de concepto. No contienen modelos 3D, rigs, animaciones, colliders, prefabs ni un presupuesto de polígonos aprobado. Esas decisiones de producción, junto con el motor y la escala del mundo, siguen pendientes.
+Son imágenes raster de concepto. No contienen modelos 3D, rigs, animaciones, colliders, prefabs ni un presupuesto de polígonos aprobado. El [POC](../implementacion/poc.md) agrega personajes, objetos y escenario procedurales en Three.js, con física Rapier 2D; esos recursos son una primera interpretación jugable de las referencias. La producción final de arte y su presupuesto de polígonos siguen abiertos.
