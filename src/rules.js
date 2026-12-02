@@ -1,4 +1,4 @@
-import { RULES } from './config.js';
+import { RULES, PLATFORMS } from './config.js';
 
 export const isAlive = unit => unit.health > 0;
 
@@ -35,7 +35,7 @@ export function spendItem(unit, units, lineClear, itemId) {
 }
 
 export function canConsume(unit, itemId) {
-  return isAlive(unit) && !unit.moved && !unit.consumed
+  return isAlive(unit) && !unit.moved && !unit.consumed && !unit.acted
     && (itemId !== 'choripan' || unit.health < RULES.maxHealth);
 }
 
@@ -69,4 +69,31 @@ export function nextLivingTeam(teams, units, current) {
     if (units.some(unit => unit.teamId === teams[index].id && isAlive(unit))) return index;
   }
   return -1;
+}
+
+// Shared local preview and host validation; point is the platform center.
+export function canPlacePlatform(kind, point, unit, units, platforms, solidAt, waterY) {
+  const size = PLATFORMS[kind];
+  if (!size || !unit || !isAlive(unit) || !Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return false;
+  const { x, y } = point, hw = size.width / 2, hh = size.height / 2;
+  if (Math.hypot(x - unit.x, y - unit.y) > RULES.placementRadius
+    || x - hw < 0 || x + hw > RULES.worldWidth || y - hh <= waterY || y + hh > RULES.worldHeight) return false;
+  if (units.some(other => isAlive(other) && Math.abs(x - other.x) < hw + RULES.unitRadius + 0.04
+    && Math.abs(y - other.y) < hh + RULES.unitHalfHeight + 0.04)) return false;
+  if (platforms.some(other => {
+    const extent = PLATFORMS[other.kind] || PLATFORMS.barrier;
+    return Math.abs(x - other.x) < hw + extent.width / 2 && Math.abs(y - other.y) < hh + extent.height / 2;
+  })) return false;
+  const nx = Math.ceil(size.width / 0.15), ny = Math.ceil(size.height / 0.15);
+  for (let ix = 0; ix <= nx; ix++) for (let iy = 0; iy <= ny; iy++) {
+    if (solidAt(x - hw + size.width * ix / nx, y - hh + size.height * iy / ny)) return false;
+  }
+  return true;
+}
+
+// Capsule-versus-crate overlap without physical unit/crate collision impulses.
+export function crateTouchesUnit(position, unit) {
+  const dx = Math.max(0, Math.abs(position.x - unit.x) - 0.4);
+  const dy = Math.max(0, Math.abs(position.y - unit.y) - 0.4 - 0.42);
+  return Math.hypot(dx, dy) <= RULES.unitRadius;
 }

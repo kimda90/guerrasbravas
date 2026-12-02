@@ -13,6 +13,8 @@ export const RULES = Object.freeze({
   unitRadius: 0.34,
   unitHalfHeight: 0.76,
   allyRadius: 3.6,
+  placementRadius: 4.5,
+  maxWind: 2.4,
   suddenDeathRound: 11,
 });
 
@@ -24,17 +26,17 @@ export const TEAMS = [
 ];
 
 export const WEAPONS = [
-  { id: 'brick', name: 'Ladrillo', tag: 'PUNTERÍA', type: 'projectile', damage: 32, push: 3.1, blast: 0.85, crater: 0, description: 'Un tiro preciso. Munición ilimitada.' },
-  { id: 'chair', name: 'Silla', tag: 'EMPUJE', type: 'projectile', damage: 24, push: 8.6, blast: 1.3, crater: 0, description: 'Golpe pesado para sacar rivales de sus apoyos.' },
-  { id: 'firecracker', name: 'Petardo', tag: 'DESTRUCCIÓN', type: 'projectile', damage: 30, push: 7.2, blast: 3.2, crater: 2.7, description: 'Abre un cráter y alcanza a quienes están cerca.' },
-  { id: 'stick', name: 'Palo', tag: 'CONTACTO', type: 'melee', damage: 18, push: 8.5, range: 2.4, description: 'Acercate: un golpe corto con mucho empuje.' },
-  { id: 'knife', name: 'Cuchillo', tag: 'CONTACTO', type: 'melee', damage: 46, push: 1.2, range: 1.8, description: 'Daño concentrado a muy corta distancia.' },
-  { id: 'pistol', name: 'Pistola', tag: 'LÍNEA RECTA', type: 'ray', damage: 23, push: 1.8, range: 70, description: 'Un disparo recto. La primera superficie lo detiene.' },
-  { id: 'bottle', name: 'Botella', tag: 'ZONA', type: 'projectile', damage: 16, push: 2.8, blast: 1.5, crater: 0, description: 'Se rompe y deja una pequeña zona de peligro.' },
-  { id: 'tire', name: 'Cubierta', tag: 'REBOTE', type: 'projectile', damage: 25, push: 6, blast: 1.3, crater: 0, description: 'Rebota y rueda para buscar otro camino.' },
-  { id: 'drum', name: 'Bombo', tag: 'EMPUJE EN ÁREA', type: 'melee', damage: 10, push: 8.3, range: 5.5, description: 'Una onda corta empuja a varios personajes.' },
-  { id: 'flag', name: 'Bandera', tag: 'MOVILIDAD', type: 'mobility', description: 'Usá el asta para cruzar un hueco. Consume la acción.' },
-  { id: 'barrier', name: 'Valla', tag: 'COBERTURA', type: 'barrier', description: 'Colocá una cobertura destructible delante tuyo.' },
+  { id: 'brick', name: 'Ladrillo', tag: 'PUNTERÍA', type: 'projectile', mass: 1.2, damage: 32, push: 3.1, blast: 0.85, crater: 0, description: 'Impacto directo: hasta 32 de daño y poco empuje. No rompe terreno. Ilimitado.' },
+  { id: 'chair', name: 'Silla', tag: 'EMPUJE', type: 'projectile', mass: 2.5, damage: 24, push: 8.6, blast: 1.3, crater: 0, description: 'Hasta 24 de daño y empuje fuerte (8,6). Ideal para tirar rivales de una altura; pesa más y se desvía menos.' },
+  { id: 'firecracker', name: 'Petardo', tag: 'DESTRUCCIÓN', type: 'projectile', mass: 0.45, damage: 30, push: 7.2, blast: 3.2, crater: 2.7, description: 'Hasta 30 de daño en un radio de 3,2. Abre un cráter de radio 2,7 y empuja. Muy sensible al viento.' },
+  { id: 'stick', name: 'Palo', tag: 'CONTACTO', type: 'melee', damage: 18, push: 8.5, range: 2.4, description: 'Golpe de alcance 2,4: hasta 18 de daño y gran empuje. Ilimitado.' },
+  { id: 'knife', name: 'Cuchillo', tag: 'CONTACTO', type: 'melee', damage: 46, push: 1.2, range: 1.8, description: 'Hasta 46 de daño a distancia 1,8, con poco empuje. Solo afecta a un objetivo.' },
+  { id: 'pistol', name: 'Pistola', tag: 'LÍNEA RECTA', type: 'ray', damage: 23, push: 1.8, range: 70, description: 'Hasta 23 de daño en línea recta. La primera superficie detiene el disparo. No lo afecta el viento.' },
+  { id: 'bottle', name: 'Botella', tag: 'ZONA', type: 'projectile', mass: 0.75, damage: 16, push: 2.8, blast: 1.5, crater: 0, description: 'Hasta 16 de daño en un radio de 1,5. Deja una zona que causa 8 de daño una vez por personaje hasta la próxima ronda.' },
+  { id: 'tire', name: 'Cubierta', tag: 'REBOTE', type: 'projectile', mass: 2.8, damage: 25, push: 6, blast: 1.3, crater: 0, description: 'Hasta 25 de daño y empuje. Rebota hasta tres veces antes de estallar al impactar contra terreno; una unidad detona el impacto. Poco sensible al viento.' },
+  { id: 'drum', name: 'Bombo', tag: 'EMPUJE EN ÁREA', type: 'melee', damage: 10, push: 8.3, range: 5.5, description: 'Hasta 10 de daño por objetivo dentro de 5,5 hacia delante. Empuja a varios personajes.' },
+  { id: 'flag', name: 'Bandera', tag: 'PLATAFORMA', type: 'platform', description: 'Plataforma horizontal temporal. Colocala con el mouse a menos de 4,5 unidades. Se rompe si terminás tu turno apoyado sobre ella.' },
+  { id: 'barrier', name: 'Valla', tag: 'COBERTURA', type: 'barrier', description: 'Cobertura sólida y plataforma estable (45 de resistencia). Colocala con el mouse cerca de la unidad; podés terminar el turno encima.' },
 ];
 
 export const CONSUMABLES = [
@@ -53,4 +55,23 @@ export function initialInventory(index) {
     barrier: index === 1 ? 1 : 0, choripan: index === 2 ? 1 : 0,
     bag: index === 0 ? 1 : 0, smoke: index === 1 ? 1 : 0,
   };
+}
+
+// Width and height match the actual solid collider and the placement preview.
+export const PLATFORMS = Object.freeze({
+  flag: { width: 2.8, height: 0.18, health: 20 },
+  barrier: { width: 1.4, height: 1.2, health: 45 },
+});
+
+export function projectileSpeed(weapon, power) {
+  return (8 + power * 0.2) * (weapon.id === 'chair' ? 0.9 : 1);
+}
+
+export function windAcceleration(wind, weapon) {
+  return weapon.type === 'projectile' ? wind / weapon.mass : 0;
+}
+
+export function projectilePoint(origin, direction, speed, wind, weapon, t) {
+  return { x: origin.x + direction.x * speed * t + 0.5 * windAcceleration(wind, weapon) * t * t,
+    y: origin.y + direction.y * speed * t + 0.5 * RULES.gravity * t * t };
 }

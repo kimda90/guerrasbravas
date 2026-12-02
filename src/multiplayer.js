@@ -39,6 +39,9 @@ function commandValue(command) {
       if (!weapons.has(command.weapon)) return null;
       result.weapon = command.weapon;
     }
+  } else if (type === 'place' && ['flag', 'barrier'].includes(command.weapon)
+    && Number.isFinite(command.x) && Number.isFinite(command.y) && Math.abs(command.x) <= 100 && Math.abs(command.y) <= 100) {
+    result.weapon = command.weapon; result.x = command.x; result.y = command.y;
   } else if (type === 'weapon' && weapons.has(command.id)) result.id = command.id;
   else if (type === 'consume' && consumables.has(command.id)) result.id = command.id;
   else if (type === 'unit' && Number.isInteger(command.id) && command.id >= 0 && command.id < 16) result.id = command.id;

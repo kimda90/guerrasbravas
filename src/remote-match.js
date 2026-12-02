@@ -1,4 +1,4 @@
-import { ITEMS, RULES } from './config.js';
+import { ITEMS, RULES, PLATFORMS, projectileSpeed, projectilePoint } from './config.js';
 import { createFramePlayback } from './frame-playback.js';
 
 export class RemoteMatch {
@@ -15,7 +15,7 @@ export class RemoteMatch {
   receive(frame) {
     if (!this.playback.receive(frame)) return false;
     if (this.draft && (this.draft.turn !== frame.turn || this.draft.unit !== frame.ui.active?.id
-      || frame.ui.phase !== 'aiming')) this.draft = null;
+      || frame.ui.phase !== 'aiming' || frame.ui.active?.acted)) this.draft = null;
     this.game.terrain.applySnapshot(frame.terrain.polygons, frame.terrain.revision);
     this.view.setWaterLevel(frame.ui.waterY);
     for (const event of frame.events) {
@@ -36,7 +36,7 @@ export class RemoteMatch {
 
   setAim(angle, power) {
     const state = this.playback.latest?.ui;
-    if (!state || state.phase !== 'aiming') return;
+    if (!state || state.phase !== 'aiming' || state.active?.acted) return;
     this.draft = { angle, power, turn: this.playback.latest.turn, unit: state.active.id };
   }
 
@@ -86,8 +86,8 @@ export class RemoteMatch {
       (model, item) => { model.position.set(item.x, item.y, 2.2); model.rotation.z = item.rotation; });
     for (const item of frame.loot) render(`loot:${item.id}`, item, () => this.view.createPickup(item.kind),
       (model, item) => model.position.set(item.x, item.y, 2));
-    for (const item of frame.barriers) render(`barrier:${item.id}`, item, () => this.view.createProp('barrier'),
-      (model, item) => model.position.set(item.x, item.y - 1.05, 1.4));
+    for (const item of frame.barriers) render(`barrier:${item.id}`, item, () => this.view.createPlatform?.(item.kind || 'barrier', item.color) || this.view.createProp(item.kind || 'barrier'),
+      (model, item) => model.position.set(item.x, item.y, 1.4));
     for (const item of frame.hazards) render(`hazard:${item.id}`, item, () => {
       const model = this.view.createProp('bottle'); model.scale.set(1.7, 0.25, 1); return model;
     }, (model, item) => model.position.set(item.x, item.y - 0.2, 1.2));
@@ -104,15 +104,15 @@ export class RemoteMatch {
     const angle = state.angle * Math.PI / 180, direction = { x: Math.cos(angle), y: Math.sin(angle) };
     const origin = { x: active.x + direction.x * 0.8, y: active.y + 0.25 + direction.y * 0.45 };
     const points = [origin];
-    const speed = (8 + state.power * 0.2) * (weapon.id === 'chair' ? 0.9 : 1);
+    const speed = projectileSpeed(weapon, state.power);
     if (weapon.type === 'projectile' && state.power === 0) points.push({ x: origin.x + direction.x * 3, y: origin.y + direction.y * 3 });
     else for (let i = 1; i <= (weapon.type === 'ray' ? 56 : active.effect === 'smoke' ? 100 : 18); i++) {
       const t = i * 0.065;
       const point = weapon.type === 'ray' ? { x: origin.x + direction.x * i * 0.25, y: origin.y + direction.y * i * 0.25 }
-        : { x: origin.x + direction.x * speed * t, y: origin.y + direction.y * speed * t + 0.5 * RULES.gravity * t * t };
+        : projectilePoint(origin, direction, speed, state.wind ?? 0, weapon, t);
       const prior = points.at(-1);
       points.push(point);
-      if (!this.game.terrain.lineClear(prior, point) || frame.barriers.some(barrier => Math.abs(point.x - barrier.x) < 0.3 && Math.abs(point.y - barrier.y) < 1.1)
+      if (!this.game.terrain.lineClear(prior, point) || frame.barriers.some(barrier => { const size = PLATFORMS[barrier.kind] || PLATFORMS.barrier; return Math.abs(point.x - barrier.x) < size.width / 2 && Math.abs(point.y - barrier.y) < size.height / 2; })
         || frame.units.some(unit => unit.id !== active.id && unit.health > 0 && Math.abs(point.x - unit.x) < 0.34 && Math.abs(point.y - unit.y) < 0.76)
         || point.y < state.waterY || point.x < 0 || point.x > RULES.worldWidth) break;
     }

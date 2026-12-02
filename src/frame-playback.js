@@ -59,7 +59,7 @@ function validFrame(frame) {
     || !finite(frame.projectile.rotation) || !finite(frame.projectile.angvel)
     || !kinds.has(frame.projectile.kind) || !text(frame.projectile.color, 40))) return false;
   if (!rows(frame.loot, 64, item => pose(item) && lootKinds.has(item.kind))
-    || !rows(frame.barriers, 64, item => point(item) && finite(item.health) && item.health >= 0)
+    || !rows(frame.barriers, 64, item => point(item) && finite(item.health) && item.health >= 0 && (item.kind === undefined || ['flag', 'barrier'].includes(item.kind)) && (item.color === undefined || text(item.color, 40)))
     || !rows(frame.hazards, 64, point)) return false;
   if (!object(frame.trajectory) || !Array.isArray(frame.trajectory.points) || frame.trajectory.points.length > 256
     || !frame.trajectory.points.every(point) || !text(frame.trajectory.color, 40)) return false;

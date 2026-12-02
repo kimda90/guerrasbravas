@@ -1,4 +1,4 @@
-import { WEAPONS, CONSUMABLES } from './config.js';
+import { WEAPONS, CONSUMABLES, PLATFORMS } from './config.js';
 
 // Every action is checked against the host's current turn, never the sender's view.
 export function applyPlayerCommand(game, teamId, command) {
@@ -8,11 +8,15 @@ export function applyPlayerCommand(game, teamId, command) {
   if (type === 'move') {
     if (![-1, 0, 1].includes(command.direction)) return false;
     game.move(command.direction);
+  } else if (type === 'place') {
+    if (game.active.acted || !PLATFORMS[command.weapon] || !Number.isFinite(command.x) || !Number.isFinite(command.y)) return false;
+    return game.placePlatform(command.weapon, { x: command.x, y: command.y });
   } else if (type === 'aim' || type === 'fire') {
+    if (game.active.acted) return false;
     if (!Number.isFinite(command.angle) || command.angle < -90 || command.angle > 270
       || !Number.isFinite(command.power) || command.power < 0 || command.power > 100) return false;
     if (type === 'fire') {
-      if (!WEAPONS.some(item => item.id === command.weapon)) return false;
+      if (PLATFORMS[command.weapon] || !WEAPONS.some(item => item.id === command.weapon)) return false;
       game.selectWeapon(command.weapon);
       if (game.selectedWeapon !== command.weapon) return false;
     }
