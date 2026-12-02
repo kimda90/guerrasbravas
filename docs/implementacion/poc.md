@@ -32,8 +32,8 @@ La representación es low poly 2.5D: personajes, objetos y terreno tienen volume
 El ataque usa un gesto continuo sobre el escenario, con el botón izquierdo mantenido:
 
 1. Presionar fija el punto inicial del gesto y empieza una **carga nueva en 0**, independientemente de la potencia anterior.
-2. Tirar horizontalmente hacia atrás carga el tiro según la distancia desde ese punto: hacia la izquierda si el tiro va a la derecha, o hacia la derecha si va a la izquierda. La potencia se limita a **0–100**; volver hacia el punto inicial la reduce.
-3. Arrastrar hacia arriba eleva la trayectoria y hacia abajo la baja, tanto al mirar a la derecha como a la izquierda. Este ajuste vertical es independiente de la carga horizontal; ambos ejes se pueden combinar.
+2. El lado del arrastre horizontal **elige la dirección del tiro**: arrastrar a la izquierda dispara hacia la derecha y arrastrar a la derecha dispara hacia la izquierda, desde cualquier orientación previa. La distancia horizontal absoluta desde el clic carga la potencia entre **0 y 100**. Volver al punto inicial descarga; cruzarlo invierte el tiro sin soltar el botón ni usar deslizadores o teclado.
+3. Arrastrar hacia arriba eleva la trayectoria y hacia abajo la baja. Este ajuste parte de la elevación inicial y es independiente de la carga horizontal; al invertir el lado del tiro se conserva la elevación ajustada. Ambos ejes se pueden combinar.
 4. Soltar con carga ejecuta el arma o herramienta **una sola vez**. Soltar en 0 descarta el gesto sin gastar munición ni terminar el turno.
 5. Esc cancela el gesto sin ejecutar la acción ni gastar el objeto.
 

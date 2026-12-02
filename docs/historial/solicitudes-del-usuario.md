@@ -77,3 +77,9 @@ Resultado: rotación automática de unidades, ataque por arrastre y control manu
 > deberia funcionar como un juego de pool. Clickear, tirar para atras para la potencia, subir y bajar para el angulo, soltar.
 
 La aclaración precisa el gesto anterior: la carga empieza en 0 y depende de tirar horizontalmente hacia atrás desde el clic, en sentido opuesto al tiro. Volver al punto inicial reduce la potencia; el eje vertical ajusta la trayectoria de manera independiente. Soltar con carga ejecuta una vez y soltar en 0 no gasta munición ni termina el turno. Ver [controles con mouse](../implementacion/poc.md#controles-con-mouse).
+
+## Disparo hacia ambos lados
+
+> ahora solo se puede disparar para un lado.
+
+La regla se corrige para que el arrastre elija el lado del tiro desde cualquier orientación previa: izquierda para disparar a la derecha y derecha para disparar a la izquierda. La distancia horizontal carga la potencia; volver al clic descarga y cruzarlo invierte el tiro manteniendo el botón presionado. La elevación ajustada con el eje vertical se conserva al invertir el lado. Ver [controles con mouse](../implementacion/poc.md#controles-con-mouse).

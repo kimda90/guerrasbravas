@@ -41,7 +41,7 @@ Estas propuestas concretan el brief. El POC implementa una primera versión juga
 | Vida y victoria | 100 puntos iniciales; gana el último equipo con unidades. |
 | Ritmo | Objetivo de 10–15 minutos por partida, sujeto a prueba. |
 | Movimiento | Caminar y saltar con presupuesto de distancia, además del reloj. |
-| Control de tiro | Cada clic inicia una carga en 0; tirar en sentido opuesto al tiro aumenta la potencia hasta 100 y volver al punto inicial la reduce. El ajuste vertical del ángulo es independiente. Soltar en 0 no consume munición ni termina el turno. |
+| Control de tiro | Cada clic inicia una carga en 0. El arrastre horizontal elige el lado opuesto para el tiro, desde cualquier orientación previa, y su distancia al clic carga la potencia hasta 100. Volver al punto inicial descarga; cruzarlo invierte el tiro. El ajuste vertical de la elevación es independiente y se conserva al invertir el lado. Soltar en 0 no consume munición ni termina el turno. |
 | Acción principal | Atacar o usar una herramienta termina el turno; después se resuelven impactos, empujes y caídas. |
 | Consumibles | Uno por activación, antes del primer movimiento; conserva la acción principal. |
 | Inventario | Individual, con acceso a inventarios de aliados directamente cercanos. |

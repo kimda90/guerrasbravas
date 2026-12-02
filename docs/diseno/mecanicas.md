@@ -43,7 +43,7 @@ Tener más unidades proporciona más posiciones desde las que actuar, pero no m�
 2. **Consumible opcional.** Usar como máximo uno, antes del primer movimiento. El uso pertenece a la misma activación que el movimiento y el ataque posteriores.
 3. **Reposicionarse.** Caminar y saltar dentro de un presupuesto de desplazamiento.
 4. **Elegir arma o herramienta.** El inventario disponible incluye los objetos propios y los de aliados que estén directamente cerca en ese momento.
-5. **Apuntar.** Mantener el botón izquierdo inicia una carga en 0. Tirar horizontalmente hacia atrás respecto de la dirección del tiro carga la potencia; volver hacia el clic la reduce. Arrastrar arriba o abajo eleva o baja la trayectoria, independientemente de la carga y del lado al que se mire.
+5. **Apuntar.** Mantener el botón izquierdo inicia una carga en 0. El arrastre horizontal elige el lado opuesto para el tiro y la distancia al clic determina la potencia. Volver hacia ese punto reduce la carga; cruzarlo invierte el tiro. Arrastrar arriba o abajo ajusta la elevación independientemente de la carga y conserva ese ajuste al invertir el lado.
 6. **Ejecutar una acción principal.** Soltar el botón izquierdo con carga ejecuta una vez el ataque o herramienta y termina la intervención del jugador. Soltar en 0 no consume munición ni termina el turno. Esc cancela la preparación. Los deslizadores y el botón de acción siguen disponibles.
 7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas; después juega el siguiente equipo.
 
@@ -81,7 +81,7 @@ La propuesta para los objetos arrojadizos incluye:
 
 Los cigarros locos amplían temporalmente la previsualización; su regla figura en [Power-ups y consumibles](power-ups-y-consumibles.md).
 
-El gesto solicitado es similar al pool: para un tiro hacia la derecha se tira el mouse hacia la izquierda; para un tiro hacia la izquierda, hacia la derecha. Cada clic empieza una carga nueva y el movimiento vertical modifica únicamente el ángulo. Ver [controles del POC](../implementacion/poc.md#controles-con-mouse).
+El gesto solicitado es similar al pool: tirar el mouse hacia la izquierda elige un tiro hacia la derecha; tirar hacia la derecha elige un tiro hacia la izquierda, sin depender de la orientación previa. Cada clic empieza una carga nueva y el movimiento vertical modifica únicamente la elevación. Ver [controles del POC](../implementacion/poc.md#controles-con-mouse).
 
 ### Viento
 

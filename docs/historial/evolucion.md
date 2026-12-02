@@ -78,3 +78,7 @@ El usuario precisó que la potencia se carga **tirando hacia atrás** desde el c
 Esta corrección reemplaza la interpretación que partía de la potencia anterior y usaba una dirección horizontal fija para aumentarla. Cada carga empieza en **0** y llega hasta **100** según el retroceso: izquierda para un tiro hacia la derecha, derecha para uno hacia la izquierda. Acercarse al punto inicial reduce la carga. El movimiento vertical eleva o baja la trayectoria en cualquiera de las dos orientaciones y no agrega potencia.
 
 Soltar con carga ejecuta una sola acción; soltar en 0 no gasta munición ni termina el turno. Esc cancela la preparación. La rotación de unidades, el arrastre de cámara con botón central y el zoom con rueda conservan sus reglas.
+
+## 9. Dirección elegida por el arrastre
+
+El usuario [reportó que solo podía disparar hacia un lado](solicitudes-del-usuario.md#disparo-hacia-ambos-lados). El gesto pasa a elegir la dirección sin depender de la orientación previa: arrastrar a la izquierda apunta a la derecha y viceversa. La distancia horizontal absoluta carga la potencia de 0 a 100; volver al clic descarga y cruzarlo invierte el tiro sin soltar. El ajuste vertical conserva la elevación al cambiar de lado, y elegir dirección no requiere deslizadores ni teclado.

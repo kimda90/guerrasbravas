@@ -57,8 +57,8 @@ function text(element, value) {
 
 const helpMarkup = `
   <div class="help-shot">
-    <strong>${icon('cursor')} TIRÁ HACIA ATRÁS PARA CARGAR</strong>
-    <p>Mantené el botón izquierdo. La carga empieza en cero: si apuntás a la derecha, tirá a la izquierda; si apuntás a la izquierda, tirá a la derecha. Arriba aumenta el ángulo; abajo lo reduce. Soltá para lanzar. Sin tirar hacia atrás, no hay disparo.</p>
+    <strong>${icon('cursor')} ELEGÍ EL LADO CON EL ARRASTRE</strong>
+    <p>Mantené el botón izquierdo. Arrastrá a la izquierda para disparar a la derecha, o a la derecha para disparar a la izquierda. Más recorrido horizontal, más carga. Cruzá el punto inicial para invertir el disparo. Arriba y abajo ajustan el ángulo. Soltá para lanzar; en cero no dispara.</p>
     <span><kbd>ESC</kbd> cancela el disparo</span>
   </div>
   <div class="help-grid">
@@ -107,7 +107,7 @@ export class GameUI {
           </fieldset>
           <button id="play-button" class="play-button" disabled aria-label="Jugar"><span>PREPARANDO CANCHA…</span>${icon('arrow')}</button>
           <p class="ready-note"><span class="loading-dot"></span><span id="ready-note">Un momento: acomodando las sillas.</span></p>
-          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené apretado. Tirá hacia atrás para cargar.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Ajustá el ángulo y la potencia. Tocá LANZAR.</span></div>
+          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Ajustá el ángulo y la potencia. Tocá LANZAR.</span></div>
           <p class="menu-footnote">Mismo dispositivo. Los personajes rotan en cada turno.</p>
         </section>
 
@@ -129,8 +129,8 @@ export class GameUI {
           <p class="rotate-hint">Mejor en horizontal</p>
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
-          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Tirá hacia atrás para cargar · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
-          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">Tirá hacia atrás para cargar</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
+          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá: tiro al lado opuesto · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
+          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
           <section class="bottom-dock" aria-label="Inventario y puntería">
             <div class="arsenal-panel">
@@ -260,7 +260,7 @@ export class GameUI {
     this.elements['attack-pullback'].toggleAttribute('hidden', true);
     if (enabled) {
       text(this.elements['pullback-charge'], '0%');
-      text(this.elements['pullback-direction'], 'Tirá hacia atrás para cargar');
+      text(this.elements['pullback-direction'], '← Arrastrá a izquierda o derecha →');
       text(this.elements['pullback-release'], 'Sin carga no hay disparo');
     }
   }
@@ -278,7 +278,9 @@ export class GameUI {
     this.elements['pullback-handle'].setAttribute('cy', y2);
     const charge = Math.round(Math.max(0, Math.min(100, Number(power) || 0)));
     text(this.elements['pullback-charge'], `${charge}%`);
-    text(this.elements['pullback-direction'], `${pullDirection < 0 ? '← ' : ''}Tirá hacia atrás para cargar${pullDirection > 0 ? ' →' : ''}`);
+    const directionLabel = charge > 0 && pullDirection < 0 ? '← Arrastrá: disparo a la derecha'
+      : charge > 0 && pullDirection > 0 ? 'Arrastrá: disparo a la izquierda →' : '← Arrastrá a izquierda o derecha →';
+    text(this.elements['pullback-direction'], directionLabel);
     text(this.elements['pullback-release'], charge > 0 ? 'Soltá para lanzar' : 'Sin carga no hay disparo');
     svg.classList.toggle('is-charged', charge > 0);
     svg.toggleAttribute('hidden', false);

@@ -86,38 +86,43 @@ test('consumables change movement and are locked after consuming or moving', asy
   expect(errors).toEqual([]);
 });
 
-for (const { facing, angle, direction } of [
-  { facing: 'right', angle: 42, direction: 1 },
-  { facing: 'left', angle: 138, direction: -1 },
+for (const { shotDirection, direction } of [
+  { shotDirection: 'right', direction: 1 },
+  { shotDirection: 'left', direction: -1 },
 ]) {
-  test(`pulling back while facing ${facing} charges an independently aimed attack`, async ({ page }) => {
+  test(`mouse pullback can reverse at the anchor and fire ${shotDirection} from the default aim`, async ({ page }) => {
     const errors = captureErrors(page);
     await startMatch(page);
-    await setSlider(page, '#angle', angle);
-    await setSlider(page, '#power', 85);
-    const moveKey = direction > 0 ? 'a' : 'd';
-    await page.keyboard.down(moveKey);
-    await expect.poll(async () => (await snapshot(page)).active.moved).toBe(true);
-    await page.keyboard.up(moveKey);
     const before = await snapshot(page);
-    expect(before.angle).toBe(angle);
+    expect(before.angle).toBe(42);
     await page.mouse.move(700, 460);
     await page.mouse.down();
     await expect(page.locator('#attack-gesture')).toBeVisible();
     const pressed = await snapshot(page);
-    expect(pressed.angle).toBe(angle);
+    expect(pressed.angle).toBe(before.angle);
     expect(pressed.power).toBe(0);
 
     await page.mouse.move(700, 400, { steps: 4 });
     const vertical = await snapshot(page);
-    expect((vertical.angle - angle) * direction).toBeGreaterThan(0);
+    expect(vertical.angle).toBeGreaterThan(before.angle);
     expect(vertical.power).toBe(0);
     expect(vertical.phase).toBe('aiming');
     expect(vertical.projectile).toBe(false);
 
+    await page.mouse.move(700 + direction * 120, 400, { steps: 5 });
+    const opposite = await snapshot(page);
+    expect(Math.cos(opposite.angle * Math.PI / 180) * direction).toBeLessThan(0);
+    expect(opposite.power).toBeCloseTo(60, 0);
+    await page.mouse.move(700, 400, { steps: 4 });
+    const unloaded = await snapshot(page);
+    expect(unloaded.power).toBe(0);
+    expect(unloaded.phase).toBe('aiming');
+    expect(unloaded.projectile).toBe(false);
+
     await page.mouse.move(700 - direction * 120, 400, { steps: 5 });
     const charged = await snapshot(page);
-    expect(charged.angle).toBe(vertical.angle);
+    expect(charged.angle).toBeCloseTo(direction > 0 ? vertical.angle : 180 - vertical.angle, 6);
+    expect(Math.cos(charged.angle * Math.PI / 180) * direction).toBeGreaterThan(0);
     expect(charged.power).toBeCloseTo(60, 0);
     expect(charged.phase).toBe('aiming');
     expect(charged.projectile).toBe(false);
@@ -131,24 +136,25 @@ for (const { facing, angle, direction } of [
     const fired = await snapshot(page);
     expect(fired.phase).toBe('resolving');
     expect(fired.projectile).toBe(true);
+    expect(fired.projectileVelocity).not.toBeNull();
+    expect(fired.projectileVelocity.x * direction).toBeGreaterThan(0);
     expect(fired.inventory.find(item => item.id === 'chair').ownCount)
       .toBe(before.inventory.find(item => item.id === 'chair').ownCount - 1);
     expect(errors).toEqual([]);
   });
 }
 
-test('clicking, pulling forward, and unloading to the anchor release without spending a turn', async ({ page }) => {
+test('clicking, tiny drags, and unloading to the anchor release without spending a turn', async ({ page }) => {
   const errors = captureErrors(page);
   await startMatch(page);
   const before = await snapshot(page);
-  for (const { angle, direction } of [{ angle: 42, direction: 1 }, { angle: 138, direction: -1 }]) {
-    await setSlider(page, '#angle', angle);
-    for (const action of ['click', 'forward', 'unload']) {
+  for (const direction of [1, -1]) {
+    for (const action of ['click', 'deadzone', 'unload']) {
       await setSlider(page, '#power', 85);
       await page.mouse.move(700, 460);
       await page.mouse.down();
       expect((await snapshot(page)).power).toBe(0);
-      if (action === 'forward') await page.mouse.move(700 + direction * 100, 460, { steps: 4 });
+      if (action === 'deadzone') await page.mouse.move(700 + direction * 3, 460);
       if (action === 'unload') {
         await page.mouse.move(700 - direction * 100, 460, { steps: 4 });
         expect((await snapshot(page)).power).toBeGreaterThan(0);

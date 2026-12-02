@@ -41,7 +41,8 @@ try {
   game = new Game(view, ui);
   ui.setReady();
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('test')) {
-    window.__GB_TEST__ = { snapshot: () => ({ ...game.snapshot(), camera: view.getCameraState() }) };
+    window.__GB_TEST__ = { snapshot: () => ({ ...game.snapshot(), camera: view.getCameraState(),
+      projectileVelocity: game.projectile ? { ...game.projectile.body.linvel() } : null }) };
   }
   const canvas = view.renderer.domElement;
   const canUseCamera = () => game.phase === 'aiming' || game.phase === 'resolving';
@@ -49,12 +50,13 @@ try {
     && game.active === gesture.unit && game.active.health > 0 && game.selectedWeapon === gesture.weapon;
   const updateAttack = event => {
     if (!canFinishAttack()) return;
-    const initialPitch = gesture.facing > 0 ? gesture.angle : 180 - gesture.angle;
-    // Keep the firing side fixed while the vertical drag raises or lowers the aim.
-    const pitch = Math.max(-89.9, Math.min(89.9, initialPitch + (gesture.y - event.clientY) * 0.4));
+    const pullback = gesture.x - event.clientX;
+    const distance = Math.abs(pullback);
+    // Pulling either way chooses the opposite firing side; the anchor unloads the shot.
+    if (distance >= 4) gesture.facing = Math.sign(pullback);
+    const pitch = Math.max(-89.9, Math.min(89.9, gesture.pitch + (gesture.y - event.clientY) * 0.4));
     game.aim(gesture.facing > 0 ? pitch : 180 - pitch);
-    const pullback = (gesture.x - event.clientX) * gesture.facing;
-    game.setPower(pullback >= 4 ? pullback / 2 : 0);
+    game.setPower(distance >= 4 ? distance / 2 : 0);
     ui.updateAttackGesture({ startX: gesture.x, startY: gesture.y, x: event.clientX, y: event.clientY,
       power: game.power, pullDirection: -gesture.facing });
   };
@@ -69,9 +71,9 @@ try {
       gesture = { type: 'pan', pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       ui.viewport.classList.add('is-panning');
     } else if (event.button === 0 && game.phase === 'aiming' && game.active.health > 0) {
+      const facing = Math.cos(game.angle * Math.PI / 180) < 0 ? -1 : 1;
       gesture = { type: 'attack', pointerId: event.pointerId, unit: game.active, weapon: game.selectedWeapon,
-        x: event.clientX, y: event.clientY, angle: game.angle,
-        facing: Math.cos(game.angle * Math.PI / 180) < 0 ? -1 : 1 };
+        x: event.clientX, y: event.clientY, facing, pitch: facing > 0 ? game.angle : 180 - game.angle };
       ui.setAttackGesture(true);
       updateAttack(event);
     } else return;

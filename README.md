@@ -54,7 +54,7 @@ npm run test:e2e
 | Preparar ataque | Mantener el botón izquierdo sobre el escenario; cada carga empieza en 0 |
 | Ángulo | Arrastrar verticalmente: arriba eleva la trayectoria y abajo la baja, mirando a cualquier lado |
 | Ajustar ángulo | Flechas arriba / abajo |
-| Potencia | Tirar hacia atrás desde el clic: izquierda si el tiro va a la derecha, derecha si va a la izquierda |
+| Dirección y potencia | Arrastrar a la izquierda elige un tiro a la derecha; arrastrar a la derecha elige un tiro a la izquierda. La distancia desde el clic carga la potencia |
 | Usar objeto | Soltar el botón izquierdo con carga; también Enter o botón de acción |
 | Cancelar arrastre | Esc |
 | Cambiar unidad | Q / E o botones del plantel, antes de moverse o consumir |
@@ -63,7 +63,7 @@ npm run test:e2e
 | Zoom | Rueda arriba / abajo; también botones de cámara |
 | Restablecer cámara | Botón de vista general |
 
-La potencia va de **0 a 100** y depende de la distancia horizontal respecto del clic inicial. Volver hacia ese punto reduce la carga; el arrastre vertical ajusta el ángulo sin sumar potencia. Soltar con carga 0 no gasta munición ni termina el turno.
+La potencia va de **0 a 100** y depende de la distancia horizontal respecto del clic inicial. El arrastre elige el lado del tiro sin depender de la orientación previa. Volver al punto inicial descarga y cruzarlo invierte el tiro sin soltar el botón. El arrastre vertical ajusta la elevación sin sumar potencia y la conserva al invertir el lado. Soltar con carga 0 no gasta munición ni termina el turno.
 
 Cada equipo empieza sus turnos rotando por sus unidades **1 → 2 → 3 → 4 → 1**, salteando las eliminadas. Si elegís otra unidad manualmente, la rotación siguiente continúa después de la que efectivamente jugó.
 
