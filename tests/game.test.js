@@ -24,6 +24,47 @@ function advance(game, frames) {
   for (let i = 0; i < frames; i += 1) game.update(RULES.fixedStep);
 }
 
+function passTurn(game) {
+  game.skip();
+  for (let i = 0; i < 300 && game.phase === 'resolving'; i += 1) game.update(RULES.fixedStep);
+  assert.equal(game.phase, 'aiming');
+}
+
+test('each team automatically rotates through all four units and wraps to the first', t => {
+  const game = fixture(t);
+  const starts = [[], []];
+  for (let turn = 0; turn < 10; turn += 1) {
+    starts[game.teamIndex].push(game.active.index);
+    passTurn(game);
+  }
+  assert.deepEqual(starts, [[0, 1, 2, 3, 0], [0, 1, 2, 3, 0]]);
+});
+
+test('rotation follows the manually played unit and skips eliminated units across wraparound', t => {
+  const game = fixture(t);
+  const roster = game.units.filter(unit => unit.teamId === 0);
+  game.selectUnit(roster[2].id);
+  assert.equal(game.active, roster[2], 'manual selection before movement remains available');
+  passTurn(game);
+  passTurn(game);
+  assert.equal(game.active, roster[3], 'resume after the unit that actually played');
+
+  game.eliminate(roster[0]);
+  passTurn(game);
+  passTurn(game);
+  assert.equal(game.active, roster[1], 'skip an eliminated unit when wrapping to the start');
+
+  game.eliminate(roster[2]);
+  passTurn(game);
+  passTurn(game);
+  assert.equal(game.active, roster[3]);
+
+  game.eliminate(roster[1]);
+  passTurn(game);
+  passTurn(game);
+  assert.equal(game.active, roster[3], 'a sole survivor continues receiving turns');
+});
+
 test('airborne movement uses the remaining budget after releasing the key and stops when exhausted', t => {
   const game = fixture(t);
   const unit = game.active;

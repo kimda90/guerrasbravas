@@ -26,7 +26,7 @@ El humor físico surge de personajes exagerados, sillas volando, caídas y situa
 | Jugadores | De 2 a 4. |
 | Unidades | 4 personajes por jugador: entre 8 y 16 en el mapa. |
 | Turnos | Un turno por jugador, activando un solo personaje. |
-| Elección de unidad | Se elige qué personaje activar; no se repite el del turno anterior mientras haya otro disponible. |
+| Elección de unidad | El turno empieza con la siguiente unidad del equipo en orden circular, salteando eliminadas. Se puede cambiar manualmente antes de moverse o consumir. |
 | Tiempo | 25 segundos para seleccionar, moverse y actuar. |
 | Vida | 100 puntos por personaje. |
 | Victoria | Gana la última barra con personajes en juego. |
@@ -39,12 +39,12 @@ Tener más unidades proporciona más posiciones desde las que actuar, pero no m�
 
 ## 4. Secuencia de una activación
 
-1. **Elegir personaje.** La cámara parte de la vista general y se acerca lo necesario.
+1. **Activar el siguiente personaje.** Cada equipo rota por su plantel; la próxima activación continúa después de la unidad que efectivamente jugó. Se puede cambiar manualmente antes de moverse o consumir.
 2. **Consumible opcional.** Usar como máximo uno, antes del primer movimiento. El uso pertenece a la misma activación que el movimiento y el ataque posteriores.
 3. **Reposicionarse.** Caminar y saltar dentro de un presupuesto de desplazamiento.
 4. **Elegir arma o herramienta.** El inventario disponible incluye los objetos propios y los de aliados que estén directamente cerca en ese momento.
-5. **Apuntar.** En los lanzamientos se ajustan ángulo y potencia.
-6. **Ejecutar una acción principal.** Un ataque o una herramienta consume la acción y termina la intervención del jugador.
+5. **Apuntar.** Mantener el botón izquierdo y arrastrar verticalmente ajusta el ángulo; horizontalmente ajusta la potencia.
+6. **Ejecutar una acción principal.** Soltar el botón izquierdo ejecuta el ataque o herramienta y termina la intervención del jugador. Esc cancela la preparación. Los deslizadores y el botón de acción siguen disponibles.
 7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas; después juega el siguiente equipo.
 
 El consumible conserva la acción principal. La bandera de movilidad y la valla son herramientas que sí consumen esa acción. Recoger una entrega no consume el ataque. Un consumible recogido después de comenzar a moverse queda disponible para una activación posterior.
@@ -124,6 +124,8 @@ El objetivo es evitar finales demasiado largos con unidades escondidas en túnel
 ## 9. Cámara e información
 
 La dirección visual aprobada utiliza una vista amplia con muchas unidades pequeñas distribuidas entre superficies, plataformas y cavidades.
+
+El feedback sobre el POC define el control manual: arrastrar con el botón central para desplazar la cámara y usar la rueda para acercar o alejar. El botón de vista general restablece el encuadre. Estos controles están implementados; los movimientos automáticos siguientes se conservan como propuestas futuras.
 
 Como comportamiento de cámara se propuso:
 

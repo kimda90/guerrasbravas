@@ -649,11 +649,68 @@ export class GameView {
   focus(position) {
     this.targetCenter.set(THREE.MathUtils.clamp(position.x, 12, 76), THREE.MathUtils.clamp(position.y + 3, 6, 24));
     this.targetZoom = 1.8;
+    this.targetCenter.copy(this.clampCameraCenter(this.targetCenter, this.targetZoom));
   }
 
-  zoom(delta) {
-    this.targetZoom = THREE.MathUtils.clamp(this.targetZoom * (delta > 0 ? 1.2 : 1 / 1.2), 0.85, 3.2);
-    if (this.targetZoom < 1.05) this.targetCenter.set(44, 12);
+  clampCameraCenter(center, zoom) {
+    const halfWidth = (this.camera.right - this.camera.left) / (2 * zoom);
+    const halfHeight = (this.camera.top - this.camera.bottom) / (2 * zoom);
+    const left = -12 + halfWidth;
+    const right = RULES.worldWidth + 12 - halfWidth;
+    const bottom = RULES.worldBottom - 10 + halfHeight;
+    const top = RULES.worldHeight + 2 - halfHeight;
+    return new THREE.Vector2(
+      left <= right ? THREE.MathUtils.clamp(center.x, left, right) : RULES.worldWidth / 2,
+      bottom <= top ? THREE.MathUtils.clamp(center.y, bottom, top) : 12,
+    );
+  }
+
+  applyManualCamera(center, zoom = this.camera.zoom) {
+    this.targetCenter.copy(this.clampCameraCenter(center, zoom));
+    this.targetZoom = zoom;
+    this.camera.position.x = this.targetCenter.x;
+    this.camera.position.y = this.targetCenter.y;
+    this.camera.zoom = zoom;
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
+  }
+
+  panByPixels(dx, dy) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const worldPerPixelX = (this.camera.right - this.camera.left) / (this.camera.zoom * rect.width);
+    const worldPerPixelY = (this.camera.top - this.camera.bottom) / (this.camera.zoom * rect.height);
+    this.applyManualCamera(new THREE.Vector2(
+      this.camera.position.x - dx * worldPerPixelX,
+      this.camera.position.y + dy * worldPerPixelY,
+    ));
+  }
+
+  zoom(delta, clientX, clientY) {
+    if (!Number.isFinite(delta) || delta === 0) return;
+    const anchored = Number.isFinite(clientX) && Number.isFinite(clientY);
+    const before = anchored ? this.screenToWorld(clientX, clientY) : null;
+    const center = new THREE.Vector2(this.camera.position.x, this.camera.position.y);
+    const zoom = THREE.MathUtils.clamp(this.camera.zoom * (delta > 0 ? 1.2 : 1 / 1.2), 0.85, 3.2);
+    this.camera.zoom = zoom;
+    this.camera.updateProjectionMatrix();
+    if (before) {
+      const after = this.screenToWorld(clientX, clientY);
+      center.x += before.x - after.x;
+      center.y += before.y - after.y;
+    }
+    this.applyManualCamera(center, zoom);
+  }
+
+  getCameraState() {
+    return {
+      x: this.camera.position.x,
+      y: this.camera.position.y,
+      zoom: this.camera.zoom,
+      targetX: this.targetCenter.x,
+      targetY: this.targetCenter.y,
+      targetZoom: this.targetZoom,
+    };
   }
 
   screenToWorld(clientX, clientY) {
@@ -680,7 +737,12 @@ export class GameView {
     this.camera.right = viewWidth / 2;
     this.camera.top = viewHeight / 2;
     this.camera.bottom = -viewHeight / 2;
+    this.targetCenter.copy(this.clampCameraCenter(this.targetCenter, this.targetZoom));
+    const center = this.clampCameraCenter(this.camera.position, this.camera.zoom);
+    this.camera.position.x = center.x;
+    this.camera.position.y = center.y;
     this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
     this.renderer.setSize(width, height, false);
   }
 

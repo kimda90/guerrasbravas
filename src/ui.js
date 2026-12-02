@@ -56,13 +56,19 @@ function text(element, value) {
 }
 
 const helpMarkup = `
+  <div class="help-shot">
+    <strong>${icon('cursor')} ARRASTRÁ. APUNTÁ. SOLTÁ.</strong>
+    <p>Mantené el botón izquierdo en la cancha. Arriba aumenta el ángulo; abajo lo reduce. Derecha suma potencia; izquierda la baja. Soltá para lanzar.</p>
+    <span><kbd>ESC</kbd> cancela el disparo</span>
+  </div>
   <div class="help-grid">
+    <div><kbd>BOTÓN CENTRAL</kbd><span>Mantené y arrastrá para mover la cámara</span></div>
+    <div><kbd>RUEDA</kbd><span>Acercar o alejar la cámara</span></div>
     <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><span>Moverte</span></div>
     <div><kbd>ESPACIO</kbd><span>Saltar</span></div>
-    <div><span class="mouse-symbol">${icon('cursor')}</span><span>Clic en la cancha para apuntar</span></div>
-    <div><kbd>ENTER</kbd><span>Lanzar o usar el objeto</span></div>
   </div>
-  <p class="help-note">Elegí un personaje de tu barra, acercate a tus aliados para compartir objetos y aprovechá el terreno. Los consumibles se usan antes de moverte.</p>
+  <p class="help-alternative">También podés usar ÁNGULO y POTENCIA y el botón de acción o <kbd>ENTER</kbd>. En pantalla táctil, usá estos controles y las flechas.</p>
+  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte.</p>
 `;
 
 export class GameUI {
@@ -101,16 +107,16 @@ export class GameUI {
           </fieldset>
           <button id="play-button" class="play-button" disabled aria-label="Jugar"><span>PREPARANDO CANCHA…</span>${icon('arrow')}</button>
           <p class="ready-note"><span class="loading-dot"></span><span id="ready-note">Un momento: acomodando las sillas.</span></p>
-          <div class="menu-controls"><span><kbd>A</kbd><kbd>D</kbd> moverte</span><span><kbd>ESPACIO</kbd> saltar</span><span><kbd>ENTER</kbd> lanzar</span></div>
-          <p class="menu-footnote">Mismo dispositivo. Mucho aguante.</p>
+          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Arrastrá para apuntar. Soltá para lanzar.</span><span class="menu-camera mouse-only">↑↓ ángulo · ←→ potencia · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Ajustá el ángulo y la potencia. Tocá LANZAR.</span></div>
+          <p class="menu-footnote">Mismo dispositivo. Los personajes rotan en cada turno.</p>
         </section>
 
         <div class="match-hud" hidden>
           <aside class="unit-panel" aria-label="Personaje activo">
             <div class="unit-heading"><span class="eyebrow">TU TURNO</span><div class="timer" aria-label="Tiempo restante"><strong id="turn-seconds">25</strong><span>s</span></div></div>
-            <h2 id="unit-name">Elegí un personaje</h2>
+            <h2 id="unit-name">Esperando turno</h2>
             <div class="unit-stats"><div><span>VIDA <b id="unit-health">100</b><em id="unit-shield" hidden></em></span><div class="stat-track health-track"><i></i></div></div><div><span>MOVIMIENTO <b id="movement-value">100%</b></span><div class="stat-track movement-track"><i></i></div></div></div>
-            <div class="roster" aria-label="Elegir personaje">${Array.from({ length: RULES.unitsPerTeam }, (_, i) => `<button class="roster-button" data-roster-index="${i}" aria-label="Personaje ${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span><i></i></button>`).join('')}</div>
+            <div class="roster" aria-label="Personajes de tu barra">${Array.from({ length: RULES.unitsPerTeam }, (_, i) => `<button class="roster-button" data-roster-index="${i}" aria-label="Personaje ${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span><i></i></button>`).join('')}</div>
             <div class="formation-label">${icon('people')}<span id="formation-label">Buscá a tu barra</span></div>
             <div class="effect-label" hidden></div>
           </aside>
@@ -122,7 +128,8 @@ export class GameUI {
           <p class="rotate-hint">Mejor en horizontal</p>
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
-          <div class="keyboard-hint"><span><kbd>A</kbd><kbd>D</kbd> mover</span><span><kbd>ESPACIO</kbd> saltar</span><span>Clic para apuntar</span></div>
+          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá para apuntar · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
+          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span>←→ Potencia</span><i aria-hidden="true">·</i><strong>Soltá para lanzar</strong><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
           <section class="bottom-dock" aria-label="Inventario y puntería">
             <div class="arsenal-panel">
@@ -137,7 +144,7 @@ export class GameUI {
           </section>
         </div>
 
-        <section class="modal-layer pause-layer" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="modal-card"><p class="eyebrow">TIEMPO MUERTO</p><h2 id="pause-title">LA PREVIA</h2><p class="modal-subtitle">Tomate un segundo. La cancha espera.</p>${helpMarkup}<div class="modal-actions"><button id="resume-button" class="play-button"><span>VOLVER A LA CANCHA</span>${icon('play')}</button><button id="new-game-button" class="text-button">Nueva partida</button></div></div></section>
+        <section class="modal-layer pause-layer" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="modal-card"><p class="eyebrow">TIEMPO MUERTO</p><h2 id="pause-title" tabindex="-1">LA PREVIA</h2><p class="modal-subtitle">Tomate un segundo. La cancha espera.</p>${helpMarkup}<div class="modal-actions"><button id="resume-button" class="play-button"><span>VOLVER A LA CANCHA</span>${icon('play')}</button><button id="new-game-button" class="text-button">Nueva partida</button></div></div></section>
         <section class="modal-layer victory-layer" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden><div class="modal-card victory-card"><span class="victory-symbol">${icon('flag')}</span><p class="eyebrow">SE TERMINÓ LA DISCUSIÓN</p><h2 id="victory-title"><span id="winner-intro">GANÓ</span><br><span id="winner-name">LA BARRA</span></h2><p id="victory-subtitle" class="modal-subtitle">La cancha tiene dueño. Por ahora.</p><button id="restart-button" class="play-button"><span>OTRA PARTIDA</span>${icon('restart')}</button></div></section>
         <div class="toast" role="status" aria-live="polite" hidden></div>
         <section class="error-panel" role="alert" hidden><strong>No pudimos preparar la cancha.</strong><p></p><button id="reload-button" class="play-button"><span>REINTENTAR</span>${icon('restart')}</button></section>
@@ -215,8 +222,9 @@ export class GameUI {
       if (!modal) return;
       const buttons = [...modal.querySelectorAll('button:not(:disabled)')];
       const first = buttons[0], last = buttons.at(-1);
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      const onButton = buttons.includes(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || !onButton)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !onButton)) { event.preventDefault(); first.focus(); }
     });
   }
 
@@ -244,6 +252,12 @@ export class GameUI {
     this.toastTimeout = window.setTimeout(() => { this.toastElement.hidden = true; }, 3100);
   }
 
+  setAttackGesture(active) {
+    const enabled = Boolean(active) && this.state?.phase === 'aiming';
+    this.shell.classList.toggle('is-attack-gesture', enabled);
+    this.elements['attack-gesture'].hidden = !enabled;
+  }
+
   render(state) {
     const previousPhase = this.state?.phase;
     this.state = state;
@@ -251,6 +265,7 @@ export class GameUI {
     const aiming = state.phase === 'aiming';
     const active = state.active;
     this.shell.dataset.phase = state.phase;
+    if (!aiming) this.setAttackGesture(false);
     this.menu.hidden = playing;
     this.hud.hidden = !playing;
     this.pauseLayer.hidden = state.phase !== 'paused';
@@ -261,7 +276,10 @@ export class GameUI {
     this.app.querySelector('.menu-location').hidden = playing;
     if (previousPhase === 'aiming' && !aiming) this.callbacks.onMove?.(0);
     if (state.phase !== previousPhase) {
-      if (state.phase === 'paused') this.elements['resume-button'].focus();
+      if (state.phase === 'paused') {
+        this.pauseLayer.querySelector('.modal-card').scrollTop = 0;
+        this.elements['pause-title'].focus({ preventScroll: true });
+      }
       if (state.phase === 'victory') this.elements['restart-button'].focus();
     }
 

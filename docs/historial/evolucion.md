@@ -62,3 +62,11 @@ Se construyó una aplicación de navegador con Three.js, Rapier 2D y Vite. El al
 El terreno visible y sus colisiones se reconstruyen desde los mismos polígonos tras cada cráter. La documentación técnica registra las decisiones concretas del POC y sus límites. Se agregaron pruebas de reglas, integración física y navegador, junto con un workflow que valida y publica en GitHub Pages al recibir un push a `main`.
 
 La selección del stack es un requisito confirmado. Los números de balance siguen siendo hipótesis para jugar y ajustar. Ver [Implementación del POC](../implementacion/poc.md).
+
+## 7. Feedback de controles y rotación
+
+El usuario pidió rotar la unidad inicial de cada turno, controlar ángulo/potencia/disparo con un gesto de mouse similar al pool, mover la cámara con el botón central y usar la rueda para el zoom.
+
+La unidad inicial ahora sigue el orden circular del plantel de cada equipo, saltea personajes eliminados y continúa después del que efectivamente jugó. Esto reemplaza el comportamiento inicial que alternaba entre las primeras unidades elegibles.
+
+El botón izquierdo mantenido prepara el ataque; el arrastre vertical ajusta el ángulo, el horizontal ajusta la potencia y soltar dispara. Esc, pausa y pérdida de foco cancelan el gesto pendiente. El botón central arrastra el mapa y la rueda controla el zoom sobre la posición del cursor. Se actualizaron las instrucciones y se conservaron los controles de teclado, botones y pantalla táctil.

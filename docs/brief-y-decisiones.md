@@ -25,6 +25,9 @@ El objetivo creativo propuesto es que apuntar, empujar y romper apoyos sean mane
 | R11 | Incorporar toda la información producida al repositorio guerrasbravas. | [Inicio](../README.md) |
 | R12 | Construir el POC usando Three.js y Rapier. | [Implementación](implementacion/poc.md) |
 | R13 | Configurar una acción para publicar automáticamente al subir commits. | [Publicación](implementacion/poc.md#publicación-automática) |
+| R14 | Empezar cada turno con una unidad distinta e ir rotando. | [Turnos y controles](implementacion/poc.md) |
+| R15 | Apuntar y disparar con mouse como en pool: clic para empezar, arrastre vertical para ángulo y horizontal para potencia. | [Controles con mouse](implementacion/poc.md#controles-con-mouse) |
+| R16 | Desplazar el mapa con el botón central y controlar el zoom con la rueda. | [Controles con mouse](implementacion/poc.md#controles-con-mouse) |
 
 ## Propuestas vigentes para probar
 
@@ -34,7 +37,7 @@ Estas propuestas concretan el brief. El POC implementa una primera versión juga
 |---|---|
 | Control | Cada jugador controla una barra completa y activa un personaje por turno. |
 | Escala | 2–4 jugadores, 4 unidades por jugador: 8–16 unidades. La imagen panorámica explora una arena con unas 18 unidades solicitadas al generador, sin fijar el número definitivo. |
-| Turnos | 25 segundos para elegir unidad, moverse y actuar. No repetir la unidad anterior mientras haya otra disponible. |
+| Turnos | 25 segundos para moverse y actuar. Cada equipo empieza sus turnos rotando por sus unidades vivas; se conserva la selección manual previa al movimiento. |
 | Vida y victoria | 100 puntos iniciales; gana el último equipo con unidades. |
 | Ritmo | Objetivo de 10–15 minutos por partida, sujeto a prueba. |
 | Movimiento | Caminar y saltar con presupuesto de distancia, además del reloj. |

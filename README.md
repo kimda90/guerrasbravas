@@ -51,15 +51,21 @@ npm run test:e2e
 |---|---|
 | Mover | A / D o flechas izquierda / derecha |
 | Saltar | Espacio o W |
-| Apuntar | Clic en el escenario o deslizador de ángulo |
+| Preparar ataque | Mantener el botón izquierdo sobre el escenario |
+| Ángulo | Arrastrar verticalmente: arriba aumenta, abajo reduce |
 | Ajustar ángulo | Flechas arriba / abajo |
-| Potencia | Deslizador de potencia |
-| Usar objeto | Enter o botón de acción |
+| Potencia | Arrastrar horizontalmente: derecha aumenta, izquierda reduce |
+| Usar objeto | Soltar el botón izquierdo; también Enter o botón de acción |
+| Cancelar arrastre | Esc |
 | Cambiar unidad | Q / E o botones del plantel, antes de moverse o consumir |
 | Pausa y ayuda | Esc / P o botón de pausa |
-| Cámara | Botones de zoom y vista general |
+| Mover cámara | Mantener el botón central y arrastrar |
+| Zoom | Rueda arriba / abajo; también botones de cámara |
+| Restablecer cámara | Botón de vista general |
 
-En dispositivos táctiles hay botones para moverse y saltar. Cada turno permite moverse y usar un arma o herramienta; el reloj dura 25 segundos. El petardo abre cráteres reales y puede quitar el apoyo a cualquier unidad.
+Cada equipo empieza sus turnos rotando por sus unidades **1 → 2 → 3 → 4 → 1**, salteando las eliminadas. Si elegís otra unidad manualmente, la rotación siguiente continúa después de la que efectivamente jugó.
+
+En dispositivos táctiles hay botones para moverse y saltar, y deslizadores de ángulo y potencia junto al botón de acción. Cada turno permite moverse y usar un arma o herramienta; el reloj dura 25 segundos. El petardo abre cráteres reales y puede quitar el apoyo a cualquier unidad.
 
 ## Documentación
 

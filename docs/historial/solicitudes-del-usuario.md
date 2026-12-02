@@ -61,3 +61,13 @@ La documentación diferencia estos pedidos de las propuestas añadidas para conc
 > build the POC using threejs and rapier, setup an action to automatically publish on commit.
 
 Resultado: [POC de navegador con Three.js y Rapier](../implementacion/poc.md), pruebas y workflow de publicación automática en GitHub Pages al subir commits a `main`.
+
+## Feedback del POC
+
+> cada turno deberia arrancar con una unidad diferente e ir rotando.
+
+> angulo, potencia y disparo deberian funcionar con el mouse como en un juego de pool. click para empezar el ataque, drag verticalmente para el angulo, drag horizontal para la potencia.
+
+> click boton del medio para moverse en el mapa, scroll up/down para zoom in/out
+
+Resultado: rotación automática de unidades, ataque por arrastre y control manual de cámara. El POC interpreta soltar el botón izquierdo como ejecución del ataque. Ver [controles con mouse](../implementacion/poc.md#controles-con-mouse).

@@ -15,7 +15,7 @@ La representación es low poly 2.5D: personajes, objetos y terreno tienen volume
 | Sistema | Comportamiento actual |
 |---|---|
 | Partida | 2–4 equipos, cuatro unidades cada uno, 100 puntos de vida por unidad. |
-| Turnos | 25 segundos; elegir unidad, consumir opcionalmente, moverse y ejecutar una acción. No repetir la unidad anterior si queda otra disponible. |
+| Turnos | 25 segundos; el personaje inicial rota 1 → 2 → 3 → 4 → 1 por equipo, salteando eliminados. Se puede cambiar antes de moverse o consumir. |
 | Movimiento | Caminar y saltar; presupuesto horizontal de 5,4 unidades de mundo y costo de 0,6 por salto. |
 | Artillería | Ángulo de −90° a 270° y potencia de 15 a 100; proyectiles con gravedad, colisiones y empuje. |
 | Destrucción | El petardo resta un área circular al terreno y reconstruye sus mallas y colisiones. Las unidades pierden el apoyo si el suelo desaparece. |
@@ -26,6 +26,22 @@ La representación es low poly 2.5D: personajes, objetos y terreno tienen volume
 | Cierre | El agua empieza a subir en la ronda 11 y avanza 1,7 unidades por ronda. |
 | Victoria | Gana el último equipo con unidades, después de resolver impactos y caídas. Puede haber empate. |
 | Interfaz | Español, menú, HUD, inventario, ayuda, pausa, reinicio, zoom y controles táctiles. |
+
+## Controles con mouse
+
+El ataque usa un gesto continuo sobre el escenario, con el botón izquierdo mantenido:
+
+1. Presionar comienza a preparar el ataque con el ángulo y la potencia actuales.
+2. Arrastrar arriba/abajo aumenta/reduce el ángulo; arrastrar derecha/izquierda aumenta/reduce la potencia. Ambos ejes se pueden combinar.
+3. Soltar ejecuta el arma o herramienta una sola vez. Esc cancela el gesto sin gastar el objeto; el ángulo y la potencia ajustados quedan disponibles.
+
+Pausar, perder el foco, cambiar de unidad o terminar el turno también cancela un ataque pendiente. La captura del puntero permite terminar el arrastre aunque el cursor salga del área de la cancha.
+
+Mantener el **botón central** y arrastrar desplaza la cámara. La **rueda hacia arriba** acerca y **hacia abajo** aleja, tomando como referencia el punto bajo el cursor. El zoom se limita a 0,85–3,2× y el desplazamiento conserva el escenario dentro de límites con margen. El botón de vista general restablece el encuadre.
+
+Se conservan los deslizadores, el botón de acción y el teclado como alternativas, además de los controles táctiles. El clic izquierdo de mouse sobre el mapa inicia el ataque; la selección manual de unidades usa el plantel o Q/E.
+
+La rotación es independiente por equipo y continúa después de la unidad que efectivamente jugó su último turno. Si se selecciona otra manualmente, esa unidad pasa a ser la referencia del próximo turno. Cuando queda un solo personaje, se lo vuelve a activar.
 
 ## Armas y herramientas
 
@@ -115,7 +131,7 @@ npm run test:e2e
 ```
 
 - Las pruebas de Node verifican reglas de proximidad, consumo y daño, además de cráteres, pérdida de apoyo y regresiones de la simulación real de Rapier.
-- Las pruebas de Playwright abren la compilación de producción, arrancan una partida, lanzan un petardo, comprueban la reducción del terreno y el cambio de turno, prueban consumibles/movimiento y revisan los controles móviles y la pausa.
+- Las pruebas de Playwright abren la compilación de producción, arrancan una partida, lanzan un petardo, comprueban la reducción del terreno y el cambio de turno, prueban consumibles/movimiento y revisan los controles móviles y la pausa. También verifican el ataque por arrastre y su cancelación, el desplazamiento con botón central y el zoom con rueda.
 - El gancho de inspección `window.__GB_TEST__.snapshot()` solo se expone en desarrollo o con `?test=1`; devuelve estado de lectura para las pruebas.
 
 Se puede indicar un Chromium ya instalado con `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. En CI, Playwright instala su navegador y dependencias. La configuración de pruebas habilita WebGL por software en entornos sin GPU.

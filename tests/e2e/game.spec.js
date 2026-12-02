@@ -86,6 +86,87 @@ test('consumables change movement and are locked after consuming or moving', asy
   expect(errors).toEqual([]);
 });
 
+test('left drag adjusts angle and power separately and releases one attack', async ({ page }) => {
+  const errors = captureErrors(page);
+  await startMatch(page);
+  const before = await snapshot(page);
+  await page.mouse.move(700, 460);
+  await page.mouse.down();
+  await expect(page.locator('#attack-gesture')).toBeVisible();
+  await page.mouse.move(700, 370, { steps: 5 });
+  const vertical = await snapshot(page);
+  expect(vertical.angle).toBeGreaterThan(before.angle);
+  expect(vertical.power).toBe(before.power);
+  expect(vertical.phase).toBe('aiming');
+  expect(vertical.projectile).toBe(false);
+  await page.mouse.move(790, 370, { steps: 5 });
+  const horizontal = await snapshot(page);
+  expect(horizontal.angle).toBe(vertical.angle);
+  expect(horizontal.power).toBeGreaterThan(vertical.power);
+  expect(horizontal.phase).toBe('aiming');
+  const chairs = horizontal.inventory.find(item => item.id === 'chair').ownCount;
+  await page.mouse.up();
+  await expect(page.locator('#attack-gesture')).toBeHidden();
+  const fired = await snapshot(page);
+  expect(fired.phase).toBe('resolving');
+  expect(fired.projectile).toBe(true);
+  expect(fired.inventory.find(item => item.id === 'chair').ownCount).toBe(chairs - 1);
+  expect(errors).toEqual([]);
+});
+
+test('Escape and lost window focus cancel a pending mouse attack', async ({ page }) => {
+  const errors = captureErrors(page);
+  await startMatch(page);
+  const before = await snapshot(page);
+  for (const cancel of ['escape', 'blur']) {
+    await page.locator('#power').focus();
+    await page.mouse.move(700, 460);
+    await page.mouse.down();
+    await page.mouse.move(760, 420, { steps: 3 });
+    await expect(page.locator('#attack-gesture')).toBeVisible();
+    if (cancel === 'escape') {
+      await page.locator('#angle').focus();
+      await page.keyboard.press('Escape');
+    }
+    else await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await expect(page.locator('#attack-gesture')).toBeHidden();
+    await page.mouse.up();
+    const state = await snapshot(page);
+    expect(state.phase).toBe('aiming');
+    expect(state.projectile).toBe(false);
+    expect(state.inventory.find(item => item.id === 'chair').ownCount)
+      .toBe(before.inventory.find(item => item.id === 'chair').ownCount);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('middle drag pans the map and the wheel zooms without changing the attack', async ({ page }) => {
+  const errors = captureErrors(page);
+  await startMatch(page);
+  const before = await snapshot(page);
+  await page.mouse.move(720, 480);
+  await page.mouse.wheel(0, -120);
+  await expect.poll(async () => (await snapshot(page)).camera.zoom).toBeGreaterThan(before.camera.zoom);
+  const zoomed = await snapshot(page);
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(820, 510, { steps: 6 });
+  await page.mouse.up({ button: 'middle' });
+  const panned = await snapshot(page);
+  expect(panned.camera.x).toBeLessThan(zoomed.camera.x - 1);
+  expect(panned.camera.y).toBeGreaterThan(zoomed.camera.y + 0.1);
+  expect(panned.angle).toBe(before.angle);
+  expect(panned.power).toBe(before.power);
+  expect(panned.phase).toBe('aiming');
+  expect(panned.projectile).toBe(false);
+  await expect(page.locator('#attack-gesture')).toBeHidden();
+  await page.mouse.wheel(0, 120);
+  await expect.poll(async () => (await snapshot(page)).camera.zoom).toBeLessThan(zoomed.camera.zoom);
+  await page.getByRole('button', { name: 'Ver todo el mapa', exact: true }).click();
+  await expect.poll(async () => Math.abs((await snapshot(page)).camera.x - 44)).toBeLessThan(0.1);
+  await expect.poll(async () => Math.abs((await snapshot(page)).camera.zoom - 1)).toBeLessThan(0.01);
+  expect(errors).toEqual([]);
+});
+
 test('mobile menu and match controls fit the viewport and remain usable', async ({ browser }) => {
   const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4173', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const page = await context.newPage();

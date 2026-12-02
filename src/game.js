@@ -368,8 +368,10 @@ export class Game {
       this.startRound();
     }
     const team = this.teams[this.teamIndex];
-    for (const unit of this.units.filter(unit => unit.teamId === team.id)) unit.effect = null;
-    const unit = this.units.find(unit => this.selectable(unit));
+    const roster = this.units.filter(unit => unit.teamId === team.id);
+    for (const unit of roster) unit.effect = null;
+    const lastIndex = roster.findIndex(unit => unit.id === this.lastUnits.get(team.id));
+    const unit = [...roster.slice(lastIndex + 1), ...roster.slice(0, lastIndex + 1)].find(isAlive);
     if (!unit) { this.checkVictory(); return; }
     this.phase = 'aiming';
     this.timeLeft = RULES.turnSeconds;
