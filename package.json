@@ -16,11 +16,13 @@
   },
   "dependencies": {
     "@dimforge/rapier2d-compat": "0.21.0",
+    "peerjs": "1.5.5",
     "polygon-clipping": "0.15.7",
     "three": "0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "peer": "1.0.2",
     "vite": "8.4.1"
   }
 }

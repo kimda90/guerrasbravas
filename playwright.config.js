@@ -19,13 +19,19 @@ export default defineConfig({
     trace: 'retain-on-failure',
     launchOptions: {
       ...(executablePath ? { executablePath } : {}),
-      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'],
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage',
+        '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
     },
   },
-  webServer: {
+  webServer: [{
     command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
-  },
+  }, {
+    command: 'node tests/peer-server.js',
+    url: 'http://127.0.0.1:4174/peerjs',
+    reuseExistingServer: !process.env.CI,
+    timeout: 30_000,
+  }],
 });

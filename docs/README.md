@@ -1,6 +1,6 @@
 # Documentación de Guerras Bravas
 
-**Estado:** diseño consolidado y POC jugable con Three.js + Rapier 2D. **Fecha:** 2026-12-02.
+**Estado:** diseño consolidado y POC con Three.js + Rapier 2D, modo local y salas online implementadas. **Fecha:** 2026-12-02.
 
 ## Cómo leer este material
 
@@ -10,6 +10,7 @@
 4. [Locaciones](diseno/locaciones.md), [dirección visual](arte/direccion-visual.md) y [galería](arte/referencias.md): escenario y presentación.
 5. [Prototipo](planificacion/prototipo.md): secuencia sugerida para comprobar el núcleo.
 6. [Implementación del POC](implementacion/poc.md): alcance jugable, controles, decisiones técnicas, pruebas y publicación automática.
+7. [Multijugador, voz y sonido](implementacion/multijugador.md): flujo de sala, autoridad, presentación remota, ranking, SFX y límites de conectividad.
 
 ## Estados de las decisiones
 
@@ -36,4 +37,4 @@ La solicitud de guardar el material en GitHub no convierte automáticamente todo
 
 El contenido entregado durante la conversación está organizado por tema. Se conservan los datos finales y las siete imágenes originales. Las reglas anteriores que cambiaron están identificadas en el historial. Las fuentes del relevamiento siguen dentro de los archivos de datos.
 
-Los PNG son referencias de arte. Después de la consolidación inicial, el usuario pidió construir el POC con Three.js y Rapier y publicarlo automáticamente con cada commit. La [documentación de implementación](implementacion/poc.md) es la referencia del comportamiento actual; los documentos de diseño conservan el alcance más amplio y las hipótesis de balance.
+Los PNG son referencias de arte. Después de la consolidación inicial, el usuario pidió construir el POC con Three.js y Rapier y publicarlo automáticamente con cada commit. La [documentación de implementación](implementacion/poc.md), junto con la [guía online](implementacion/multijugador.md), es la referencia del comportamiento actual; los documentos de diseño conservan el alcance más amplio y las hipótesis de balance. Las guías distinguen la implementación de los resultados de verificación disponibles.

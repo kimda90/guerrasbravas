@@ -31,6 +31,14 @@ const paths = {
   package: '<path d="m3 8 11-5 11 5-11 6zM3 8v14l11 5 11-5V8M14 14v13M8 5l11 5v6"/>',
   restart: '<path d="M5 9a10 10 0 1 1-1 9M4 2v8h8"/>',
   help: '<circle cx="14" cy="14" r="11"/><path d="M10 10c0-5 9-5 9 0 0 3-5 3-5 6m0 4v1"/>',
+  copy: '<rect x="9" y="8" width="15" height="17" rx="2"/><path d="M19 8V3H4v17h5"/>',
+  check: '<path d="m5 14 6 6L24 6"/>',
+  close: '<path d="m7 7 14 14M21 7 7 21"/>',
+  mic: '<rect x="10" y="3" width="8" height="14" rx="4"/><path d="M6 12v2a8 8 0 0 0 16 0v-2M14 22v4m-5 0h10"/>',
+  micOff: '<path d="m3 3 22 22M10 10v3a4 4 0 0 0 7 3M10 5a4 4 0 0 1 8 1v6M6 12v2a8 8 0 0 0 14 5m2-7v2M14 22v4m-5 0h10"/>',
+  sound: '<path d="M3 10h5l7-6v20l-7-6H3zM19 9c4 3 4 7 0 10m3-13c7 5 7 11 0 16"/>',
+  soundOff: '<path d="M3 10h5l7-6v20l-7-6H3zM20 10l7 8m0-8-7 8"/>',
+  ranking: '<path d="M3 15h7v11H3zM10 9h8v17h-8zM18 18h7v8h-7zM11 3h6m-3-2v4"/>',
 };
 
 export function icon(name, className = '') {
@@ -53,6 +61,10 @@ function percent(value) {
 function text(element, value) {
   const next = String(value ?? '');
   if (element.textContent !== next) element.textContent = next;
+}
+
+function mediaControls(primary = false) {
+  return `<div class="media-controls"><button ${primary ? 'id="voice-button"' : ''} class="media-button voice-button" data-voice-toggle aria-label="Activar voz" aria-pressed="false" hidden><span class="media-icon">${icon('micOff')}</span><span class="media-label">Activar voz</span></button><button ${primary ? 'id="sound-button"' : ''} class="icon-button sound-button" data-sound-toggle aria-label="Silenciar sonido" aria-pressed="false" title="Silenciar sonido">${icon('sound')}</button></div>`;
 }
 
 const helpMarkup = `
@@ -78,6 +90,13 @@ export class GameUI {
     this.state = null;
     this.rosterUnits = [];
     this.selectedTeamCount = 3;
+    this.mode = 'local';
+    this.room = null;
+    this.voiceState = 'off';
+    this.voiceMessage = '';
+    this.soundMuted = false;
+    this.leaderboardOpen = false;
+    this.leaderboardMarkup = '';
     this.app = document.getElementById('app');
     this.app.innerHTML = `
       <div class="game-shell" data-phase="menu">
@@ -95,26 +114,50 @@ export class GameUI {
           </div>
           <div class="top-actions" hidden><button id="pause-button" class="icon-button" aria-label="Pausar y ver controles" title="Pausar y ver controles">${icon('pause')}</button></div>
           <div class="menu-location"><span class="status-dot"></span> LA ESQUINA DE LA CANCHA</div>
+          <div class="session-tools">${mediaControls(true)}<button id="leaderboard-button" class="icon-button" aria-label="Ver ranking de la partida" aria-expanded="false" title="Ranking de la partida" hidden>${icon('ranking')}</button></div>
         </header>
 
         <section class="menu-panel" aria-labelledby="game-title">
-          <p class="eyebrow"><span></span> PARTIDA LOCAL · POR TURNOS</p>
+          <p class="eyebrow"><span></span> ARTILLERÍA DE BARRIO · POR TURNOS</p>
           <h1 id="game-title">GUERRAS<br><span>BRAVAS</span></h1>
           <p class="menu-tagline">La cancha queda chica.</p>
           <p class="menu-copy">Juntá a tu barra. Elegí tu jugada.<br>Hacé volar todo lo demás.</p>
+          <div class="mode-picker" role="tablist" aria-label="Modo de juego"><button id="local-mode-button" role="tab" aria-selected="true" aria-controls="local-menu" data-mode="local">LOCAL <span>Mismo dispositivo</span></button><button id="online-mode-button" role="tab" aria-selected="false" aria-controls="online-menu" data-mode="online">ONLINE <span>Cada uno en su cancha</span></button></div>
+          <div id="local-menu" role="tabpanel" aria-labelledby="local-mode-button">
           <fieldset class="team-picker"><legend>¿CUÁNTAS BARRAS JUEGAN?</legend>
             ${[2, 3, 4].map(n => `<label class="team-option"><input type="radio" name="team-count" value="${n}" ${n === 3 ? 'checked' : ''}><span><strong>${n}</strong><small>${n * RULES.unitsPerTeam} personajes</small></span></label>`).join('')}
           </fieldset>
           <button id="play-button" class="play-button" disabled aria-label="Jugar"><span>PREPARANDO CANCHA…</span>${icon('arrow')}</button>
           <p class="ready-note"><span class="loading-dot"></span><span id="ready-note">Un momento: acomodando las sillas.</span></p>
+          </div>
+          <div id="online-menu" role="tabpanel" aria-labelledby="online-mode-button" hidden>
+            <label class="field-label" for="player-name">¿CÓMO TE LLAMAN?</label><input id="player-name" class="menu-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Tu apodo" aria-label="Tu nombre de jugador">
+            <button id="create-room-button" class="play-button" type="button" disabled><span>CREAR SALA</span>${icon('plus')}</button>
+            <div class="join-divider"><span>O ENTRÁ CON UN CÓDIGO</span></div>
+            <form id="join-room-form" class="join-room-form"><input id="join-code" class="menu-input code-input" type="text" maxlength="6" minlength="6" pattern="[A-Z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-label="Código de sala de 6 caracteres" required><button id="join-room-button" type="submit" class="join-button" disabled>UNIRME ${icon('arrow')}</button></form>
+            <p id="online-status" class="online-status" role="status" aria-live="polite">De 2 a 4 jugadores. Compartí el código con tu barra.</p>
+          </div>
           <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Ajustá el ángulo y la potencia. Tocá LANZAR.</span></div>
           <p class="menu-footnote">Mismo dispositivo. Los personajes rotan en cada turno.</p>
+        </section>
+
+        <section class="lobby-panel" aria-labelledby="lobby-title" hidden>
+          <div class="lobby-heading"><div><p class="eyebrow">SALA ONLINE · 2–4 JUGADORES</p><h2 id="lobby-title">SE ARMA<br>LA PREVIA.</h2></div><div class="room-code-box"><label for="room-code-display">CÓDIGO DE SALA</label><div><input id="room-code-display" readonly aria-label="Código de la sala"><button id="copy-room-button" class="icon-button" aria-label="Copiar código de sala" title="Copiar código">${icon('copy')}</button></div><span>Pasáselo a tu barra.</span></div></div>
+          <div class="lobby-section-heading"><h3>QUIÉNES JUEGAN</h3><span id="lobby-player-count">1 / 4</span></div>
+          <div id="lobby-players" class="lobby-players"></div>
+          <div class="lobby-section-heading"><h3>ELEGÍ TU BARRA</h3><span>Un equipo por jugador</span></div>
+          <div class="lobby-teams">${TEAMS.map(team => `<button class="lobby-team" data-lobby-team="${team.id}" style="--team-color:${team.color};--team-accent:${team.accent}" aria-pressed="false"><span class="team-crest" data-pattern="${team.pattern}" aria-hidden="true"></span><span><strong>${team.name}</strong><small>Disponible</small></span><span class="team-selection-mark">${icon('check')}</span></button>`).join('')}</div>
+          <p class="team-release-note">Tocá otra vez tu equipo para liberarlo y cambiar de barra.</p>
+          <p id="lobby-status" class="lobby-status" role="status" aria-live="polite">Elegí equipo y avisá cuando estés listo.</p>
+          <div class="lobby-start-actions"><button id="ready-button" class="ready-button" disabled>${icon('check')}<span>ESTOY LISTO</span></button><button id="start-online-button" class="play-button" disabled><span>EMPEZAR PARTIDA</span>${icon('arrow')}</button><p id="host-start-note" hidden>El anfitrión empieza cuando todos estén listos.</p></div>
+          <div class="lobby-footer"><p id="lobby-voice-status">Voz opcional. Activala cuando quieras.</p><button id="leave-room-button" class="text-button">Salir de la sala</button></div>
         </section>
 
         <div class="match-hud" hidden>
           <svg id="attack-pullback" class="attack-pullback" aria-hidden="true" hidden><line id="pullback-line"/><circle id="pullback-anchor" r="4"/><circle id="pullback-handle" r="9"/></svg>
           <aside class="unit-panel" aria-label="Personaje activo">
-            <div class="unit-heading"><span class="eyebrow">TU TURNO</span><div class="timer" aria-label="Tiempo restante"><strong id="turn-seconds">25</strong><span>s</span></div></div>
+            <div class="unit-heading"><span id="turn-status-label" class="eyebrow">TU TURNO</span><div class="timer" aria-label="Tiempo restante"><strong id="turn-seconds">25</strong><span>s</span></div></div>
+            <p id="turn-owner" class="turn-owner" hidden></p>
             <h2 id="unit-name">Esperando turno</h2>
             <div class="unit-stats"><div><span>VIDA <b id="unit-health">100</b><em id="unit-shield" hidden></em></span><div class="stat-track health-track"><i></i></div></div><div><span>MOVIMIENTO <b id="movement-value">100%</b></span><div class="stat-track movement-track"><i></i></div></div></div>
             <div class="roster" aria-label="Personajes de tu barra">${Array.from({ length: RULES.unitsPerTeam }, (_, i) => `<button class="roster-button" data-roster-index="${i}" aria-label="Personaje ${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span><i></i></button>`).join('')}</div>
@@ -130,6 +173,7 @@ export class GameUI {
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
           <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá: tiro al lado opuesto · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
+          <div id="waiting-hint" class="waiting-hint" role="status" hidden></div>
           <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
           <section class="bottom-dock" aria-label="Inventario y puntería">
@@ -145,8 +189,17 @@ export class GameUI {
           </section>
         </div>
 
-        <section class="modal-layer pause-layer" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="modal-card"><p class="eyebrow">TIEMPO MUERTO</p><h2 id="pause-title" tabindex="-1">LA PREVIA</h2><p class="modal-subtitle">Tomate un segundo. La cancha espera.</p>${helpMarkup}<div class="modal-actions"><button id="resume-button" class="play-button"><span>VOLVER A LA CANCHA</span>${icon('play')}</button><button id="new-game-button" class="text-button">Nueva partida</button></div></div></section>
-        <section class="modal-layer victory-layer" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden><div class="modal-card victory-card"><span class="victory-symbol">${icon('flag')}</span><p class="eyebrow">SE TERMINÓ LA DISCUSIÓN</p><h2 id="victory-title"><span id="winner-intro">GANÓ</span><br><span id="winner-name">LA BARRA</span></h2><p id="victory-subtitle" class="modal-subtitle">La cancha tiene dueño. Por ahora.</p><button id="restart-button" class="play-button"><span>OTRA PARTIDA</span>${icon('restart')}</button></div></section>
+        <aside id="leaderboard-panel" class="leaderboard-panel" aria-labelledby="leaderboard-title" hidden><div class="leaderboard-heading"><div><p class="eyebrow">ESTA PARTIDA</p><h2 id="leaderboard-title">EL MARCADOR</h2></div><button id="close-leaderboard-button" class="icon-button" aria-label="Cerrar ranking">${icon('close')}</button></div><div id="match-leaderboard"></div><p class="leaderboard-note">En pie · bajas · daño causado</p></aside>
+
+        <section class="modal-layer pause-layer" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="modal-card">
+          <div class="modal-media-controls">${mediaControls()}</div><p id="pause-eyebrow" class="eyebrow">TIEMPO MUERTO</p><h2 id="pause-title" tabindex="-1">LA PREVIA</h2><p id="pause-description" class="modal-subtitle">Tomate un segundo. La cancha espera.</p>${helpMarkup}
+          <div class="modal-actions"><button id="resume-button" class="play-button"><span>VOLVER A LA CANCHA</span>${icon('play')}</button><button id="new-game-button" class="text-button">Nueva partida</button><button id="pause-menu-button" class="text-button">Volver al menú</button><button id="pause-leave-room-button" class="text-button" hidden>Salir de la sala</button></div>
+        </div></section>
+        <section class="modal-layer victory-layer" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden><div class="modal-card victory-card">
+          <div class="modal-media-controls">${mediaControls()}</div><span class="victory-symbol">${icon('flag')}</span><p class="eyebrow">SE TERMINÓ LA DISCUSIÓN</p><h2 id="victory-title" tabindex="-1"><span id="winner-intro">GANÓ</span><br><span id="winner-name">LA BARRA</span></h2><p id="victory-subtitle" class="modal-subtitle">La cancha tiene dueño. Por ahora.</p>
+          <div class="result-ranking"><h3>RESULTADOS DE LA PARTIDA</h3><div id="result-leaderboard"></div></div>
+          <button id="restart-button" class="play-button"><span>OTRA PARTIDA</span>${icon('restart')}</button><button id="result-menu-button" class="text-button">Volver al menú</button><button id="return-lobby-button" class="play-button" hidden><span>VOLVER A LA SALA</span>${icon('restart')}</button><p id="result-waiting" class="result-waiting" hidden>El anfitrión puede volver a la sala para preparar la revancha.</p><button id="result-leave-room-button" class="text-button" hidden>Salir de la sala</button>
+        </div></section>
         <div class="toast" role="status" aria-live="polite" hidden></div>
         <section class="error-panel" role="alert" hidden><strong>No pudimos preparar la cancha.</strong><p></p><button id="reload-button" class="play-button"><span>REINTENTAR</span>${icon('restart')}</button></section>
       </div>`;
@@ -155,6 +208,7 @@ export class GameUI {
     this.viewport = this.app.querySelector('.viewport');
     this.elements = Object.fromEntries([...this.app.querySelectorAll('[id]')].map(el => [el.id, el]));
     this.menu = this.app.querySelector('.menu-panel');
+    this.lobby = this.app.querySelector('.lobby-panel');
     this.hud = this.app.querySelector('.match-hud');
     this.pauseLayer = this.app.querySelector('.pause-layer');
     this.victoryLayer = this.app.querySelector('.victory-layer');
@@ -163,15 +217,62 @@ export class GameUI {
     this.rosterButtons = [...this.app.querySelectorAll('.roster-button')];
     this.weaponButtons = [...this.app.querySelectorAll('[data-weapon]')];
     this.consumableButtons = [...this.app.querySelectorAll('[data-consume]')];
+    this.lobbyTeamButtons = [...this.app.querySelectorAll('[data-lobby-team]')];
+    this.voiceButtons = [...this.app.querySelectorAll('[data-voice-toggle]')];
+    this.soundButtons = [...this.app.querySelectorAll('[data-sound-toggle]')];
     this.bindEvents();
     this.dockObserver = new ResizeObserver(([entry]) => {
       this.shell.style.setProperty('--dock-height', `${Math.ceil(entry.target.getBoundingClientRect().height)}px`);
     });
     this.dockObserver.observe(this.app.querySelector('.bottom-dock'));
+    this.updateLayout();
   }
 
   bindEvents() {
     const c = this.callbacks;
+    this.app.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => this.setMode(button.dataset.mode)));
+    this.app.querySelector('.mode-picker').addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || this.room?.connecting) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.setMode(this.mode === 'local' ? 'online' : 'local');
+      this.elements[`${this.mode}-mode-button`].focus();
+    });
+    this.elements['player-name'].addEventListener('input', event => {
+      c.onNameChange?.(event.target.value);
+      this.updateOnlineForm();
+    });
+    this.elements['join-code'].addEventListener('input', event => {
+      event.target.value = event.target.value.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 6);
+      this.updateOnlineForm();
+    });
+    this.elements['create-room-button'].addEventListener('click', () => c.onCreateRoom?.(this.elements['player-name'].value.trim()));
+    this.elements['join-room-form'].addEventListener('submit', event => {
+      event.preventDefault();
+      if (!this.elements['join-room-button'].disabled) c.onJoinRoom?.(this.elements['join-code'].value, this.elements['player-name'].value.trim());
+    });
+    ['leave-room-button', 'pause-leave-room-button', 'result-leave-room-button'].forEach(id => this.elements[id].addEventListener('click', () => c.onLeaveRoom?.()));
+    ['pause-menu-button', 'result-menu-button'].forEach(id => this.elements[id].addEventListener('click', () => c.onMainMenu?.()));
+    this.elements['ready-button'].addEventListener('click', () => c.onReady?.(!this.getLocalPlayer()?.ready));
+    this.elements['start-online-button'].addEventListener('click', () => c.onStartOnline?.());
+    this.elements['return-lobby-button'].addEventListener('click', () => c.onReturnLobby?.());
+    this.lobbyTeamButtons.forEach(button => button.addEventListener('click', () => {
+      const teamId = Number(button.dataset.lobbyTeam);
+      c.onTeamSelect?.(this.getLocalPlayer()?.teamId === teamId ? null : teamId);
+    }));
+    this.elements['copy-room-button'].addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(this.room.code);
+        this.toast('Código copiado. Pasáselo a tu barra.');
+      } catch {
+        this.elements['room-code-display'].select();
+        this.toast('Seleccioná y copiá el código de la sala.');
+      }
+    });
+    this.voiceButtons.forEach(button => button.addEventListener('click', () => c.onVoiceToggle?.()));
+    this.soundButtons.forEach(button => button.addEventListener('click', () => c.onSoundToggle?.()));
+    this.elements['leaderboard-button'].addEventListener('click', () => this.toggleLeaderboard());
+    this.elements['close-leaderboard-button'].addEventListener('click', () => this.toggleLeaderboard(false));
     this.elements['play-button'].addEventListener('click', () => c.onStart?.(this.selectedTeamCount));
     this.app.querySelectorAll('[name="team-count"]').forEach(input => input.addEventListener('change', () => { this.selectedTeamCount = Number(input.value); }));
     this.elements['fire-button'].addEventListener('click', () => c.onFire?.());
@@ -205,11 +306,13 @@ export class GameUI {
     this.app.querySelector('[data-camera="out"]').addEventListener('click', () => c.onZoom?.(-0.15));
     this.app.querySelector('[data-camera="overview"]').addEventListener('click', () => c.onOverview?.());
     this.app.querySelector('.jump-button').addEventListener('pointerdown', event => {
+      if (event.currentTarget.disabled) return;
       event.preventDefault();
       c.onJump?.();
     });
     this.app.querySelectorAll('[data-move]').forEach(button => {
       button.addEventListener('pointerdown', event => {
+        if (button.disabled) return;
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
         c.onMove?.(Number(button.dataset.move));
@@ -218,10 +321,16 @@ export class GameUI {
     });
     window.addEventListener('blur', () => c.onMove?.(0));
     this.app.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && this.leaderboardOpen && !this.shell.classList.contains('is-attack-gesture')) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.toggleLeaderboard(false);
+        return;
+      }
       if (event.key !== 'Tab') return;
       const modal = !this.pauseLayer.hidden ? this.pauseLayer : !this.victoryLayer.hidden ? this.victoryLayer : null;
       if (!modal) return;
-      const buttons = [...modal.querySelectorAll('button:not(:disabled)')];
+      const buttons = [...modal.querySelectorAll('button:not(:disabled)')].filter(button => button.getClientRects().length);
       const first = buttons[0], last = buttons.at(-1);
       const onButton = buttons.includes(document.activeElement);
       if (event.shiftKey && (document.activeElement === first || !onButton)) { event.preventDefault(); last.focus(); }
@@ -235,6 +344,179 @@ export class GameUI {
     text(this.elements['play-button'].querySelector('span'), 'JUGAR');
     text(this.elements['ready-note'], 'Todo listo. Se juega por turnos en este dispositivo.');
     this.app.querySelector('.ready-note').classList.add('is-ready');
+    this.updateOnlineForm();
+    this.updateRoom();
+  }
+
+  setMode(mode) {
+    if (this.room?.connecting) return;
+    this.mode = mode === 'online' ? 'online' : 'local';
+    this.updateLayout();
+  }
+
+  setPlayerName(name) {
+    if (document.activeElement !== this.elements['player-name']) this.elements['player-name'].value = String(name || '').slice(0, 24);
+    this.updateOnlineForm();
+  }
+
+  setRoom(room) {
+    this.room = room || null;
+    if (room && (room.connecting || room.connected || room.code || room.players?.length)) this.mode = 'online';
+    this.updateRoom();
+    this.updateOnlineForm();
+    this.updateLayout();
+  }
+
+  getLocalPlayer() {
+    const id = this.room?.id ?? this.state?.localPlayerId;
+    return (this.room?.players || this.state?.players || []).find(player => player.id === id);
+  }
+
+  updateOnlineForm() {
+    const connecting = Boolean(this.room?.connecting);
+    const named = Boolean(this.elements['player-name'].value.trim());
+    this.elements['player-name'].disabled = connecting;
+    this.elements['join-code'].disabled = connecting;
+    this.elements['create-room-button'].disabled = !this.ready || !named || connecting;
+    this.elements['join-room-button'].disabled = !this.ready || !named || !/^[A-Z0-9]{6}$/.test(this.elements['join-code'].value) || connecting;
+    this.app.querySelectorAll('[data-mode]').forEach(button => { button.disabled = connecting; });
+    text(this.elements['create-room-button'].querySelector('span'), connecting ? 'CONECTANDO…' : 'CREAR SALA');
+    const message = this.room?.message === 'Sin conexión' ? '' : this.room?.message;
+    text(this.elements['online-status'], message || (connecting ? 'Conectando con la sala…' : 'De 2 a 4 jugadores. Compartí el código con tu barra.'));
+  }
+
+  updateRoom() {
+    const room = this.room;
+    if (!room) return;
+    const players = room.players || [];
+    const me = this.getLocalPlayer();
+    this.elements['room-code-display'].value = room.code || '------';
+    this.elements['copy-room-button'].disabled = !room.code;
+    text(this.elements['lobby-player-count'], `${players.length} / 4`);
+    const playerMarkup = Array.from({ length: 4 }, (_, index) => {
+      const player = players[index];
+      if (!player) return `<div class="lobby-player is-empty">${icon('people')}<span>Esperando jugador…</span></div>`;
+      const team = TEAMS.find(item => item.id === player.teamId);
+      const own = player.id === room.id;
+      const voiceOn = player.voice === true || player.voice === 'on';
+      return `<div class="lobby-player ${own ? 'is-self' : ''}"><span class="player-avatar">${escapeHTML((player.name || '?').slice(0, 1).toUpperCase())}</span><div class="player-details"><strong>${escapeHTML(player.name)}${own ? '<small>TÚ</small>' : ''}</strong><span>${escapeHTML(team?.name || 'Sin equipo')}${own && room.isHost ? ' · Anfitrión' : ''}</span></div><span class="player-voice ${voiceOn ? 'is-on' : ''}" title="${voiceOn ? 'Micrófono activo' : 'Micrófono apagado'}">${icon(voiceOn ? 'mic' : 'micOff')}</span><span class="player-ready ${player.ready ? 'is-ready' : ''}">${player.ready ? 'LISTO' : team ? 'PREPARÁNDOSE' : 'ELIGIENDO'}</span></div>`;
+    }).join('');
+    if (this.playerMarkup !== playerMarkup) {
+      this.playerMarkup = playerMarkup;
+      this.elements['lobby-players'].innerHTML = playerMarkup;
+    }
+    this.lobbyTeamButtons.forEach(button => {
+      const teamId = Number(button.dataset.lobbyTeam);
+      const owner = players.find(player => player.teamId === teamId);
+      const mine = owner?.id === room.id;
+      button.disabled = !room.connected || Boolean(owner && !mine);
+      button.classList.toggle('is-owned', mine);
+      button.classList.toggle('is-taken', Boolean(owner && !mine));
+      button.setAttribute('aria-pressed', String(mine));
+      text(button.querySelector('small'), mine ? 'Tu equipo · Tocá para liberar' : owner?.name || 'Disponible');
+    });
+    this.elements['ready-button'].disabled = !room.connected || !me || me.teamId == null || !this.ready;
+    this.elements['ready-button'].classList.toggle('is-ready', Boolean(me?.ready));
+    text(this.elements['ready-button'].querySelector('span'), me?.ready ? 'NO ESTOY LISTO' : 'ESTOY LISTO');
+    this.elements['start-online-button'].hidden = !room.isHost;
+    this.elements['start-online-button'].disabled = !room.connected || !room.canStart || !this.ready;
+    this.elements['host-start-note'].hidden = Boolean(room.isHost);
+    text(this.elements['lobby-status'], room.message || (!room.connected ? 'La conexión se interrumpió.' : players.length < 2 ? 'Falta otra barra. Compartí el código para invitarla.' : room.canStart ? 'Todos listos. La cancha está esperando.' : 'Cada jugador elige equipo y marca «Estoy listo».'));
+  }
+
+  setVoiceState(state, message = '') {
+    const showMessage = message && message !== this.voiceMessage;
+    this.voiceState = ['off', 'requesting', 'on'].includes(state) ? state : 'off';
+    this.voiceMessage = message || '';
+    const on = this.voiceState === 'on', requesting = this.voiceState === 'requesting';
+    this.voiceButtons.forEach(button => {
+      button.disabled = requesting || !this.room?.connected;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-label', requesting ? 'Solicitando acceso al micrófono' : on ? 'Silenciar micrófono' : 'Activar voz');
+      button.title = message || (on ? 'Tu micrófono está activo. Tocá para silenciarlo.' : 'La voz es opcional. Tocá para activar tu micrófono.');
+      button.querySelector('.media-icon').innerHTML = icon(on ? 'mic' : 'micOff');
+      text(button.querySelector('.media-label'), requesting ? 'Activando…' : on ? 'Micrófono activo' : 'Activar voz');
+    });
+    text(this.elements['lobby-voice-status'], message || (requesting ? 'Permití el micrófono para hablar con la sala.' : on ? 'Micrófono activo. Podés silenciarlo desde el botón de voz.' : 'Voz opcional. Activala cuando quieras.'));
+    if (showMessage) this.toast(message);
+  }
+
+  setSoundMuted(muted) {
+    this.soundMuted = Boolean(muted);
+    this.soundButtons.forEach(button => {
+      button.innerHTML = icon(this.soundMuted ? 'soundOff' : 'sound');
+      button.classList.toggle('is-muted', this.soundMuted);
+      button.setAttribute('aria-pressed', String(this.soundMuted));
+      button.setAttribute('aria-label', this.soundMuted ? 'Activar sonido' : 'Silenciar sonido');
+      button.title = this.soundMuted ? 'Activar sonido' : 'Silenciar sonido';
+    });
+  }
+
+  toggleLeaderboard(open = !this.leaderboardOpen) {
+    this.leaderboardOpen = Boolean(open);
+    this.elements['leaderboard-panel'].hidden = !this.leaderboardOpen;
+    this.elements['leaderboard-button'].setAttribute('aria-expanded', String(this.leaderboardOpen));
+  }
+
+  updateLeaderboard(rows = []) {
+    const markup = rows.length ? `<table class="ranking-table"><thead><tr><th scope="col"><span class="sr-only">Puesto</span>#</th><th scope="col">JUGADOR / EQUIPO</th><th scope="col">EN PIE</th><th scope="col">BAJAS</th><th scope="col">DAÑO</th></tr></thead><tbody>${rows.map((row, index) => {
+      const team = TEAMS.find(item => item.id === row.teamId);
+      return `<tr class="${row.teamId === this.state?.localTeamId ? 'is-you' : ''} ${row.disconnected ? 'is-disconnected' : ''}"><td class="rank-number">${escapeHTML(row.rank ?? index + 1)}</td><th scope="row"><strong>${escapeHTML(row.playerName || row.teamName)}</strong><span class="rank-team"><i style="background:${team?.color || '#71818a'};border-color:${team?.accent || '#c3c8bc'}"></i>${escapeHTML(row.teamName || team?.name || '')}</span>${row.disconnected ? '<small class="rank-disconnected">Desconectado</small>' : ''}</th><td title="${Math.max(0, Math.ceil(row.totalHealth || 0))} de vida">${Math.max(0, Number(row.alive) || 0)}</td><td>${Math.max(0, Number(row.kills) || 0)}</td><td>${Math.max(0, Math.round(Number(row.damage) || 0))}</td></tr>`;
+    }).join('')}</tbody></table>` : '<p class="ranking-empty">El marcador se completa al empezar la partida.</p>';
+    if (markup !== this.leaderboardMarkup) {
+      this.leaderboardMarkup = markup;
+      this.elements['match-leaderboard'].innerHTML = markup;
+      this.elements['result-leaderboard'].innerHTML = markup;
+    }
+  }
+
+  updateLayout() {
+    const state = this.state;
+    const networkOnline = Boolean(state?.networkOnline || this.room?.active);
+    const playingOnline = networkOnline && state && !['menu', 'victory'].includes(state.phase);
+    const inLobby = Boolean(this.room && (this.room.connected || this.getLocalPlayer()) && !this.room.active && !playingOnline);
+    const playing = Boolean(state && state.phase !== 'menu' && !inLobby);
+    const paused = playing && (state.phase === 'paused' || state.pausedLocally);
+    const victory = playing && state.phase === 'victory';
+    const inRoom = Boolean(this.room && (this.room.connected || this.getLocalPlayer()));
+    this.shell.classList.toggle('is-online', networkOnline || inRoom);
+    this.shell.classList.toggle('is-lobby', inLobby);
+    this.shell.classList.toggle('is-menu', !playing && !inLobby);
+    this.shell.classList.toggle('is-help-open', Boolean(paused));
+    this.shell.classList.toggle('is-modal-open', Boolean(paused || victory));
+    this.shell.dataset.mode = this.mode;
+    this.menu.hidden = playing || inLobby;
+    this.lobby.hidden = !inLobby;
+    this.hud.hidden = !playing;
+    this.pauseLayer.hidden = !paused;
+    this.victoryLayer.hidden = !victory;
+    this.app.querySelector('.round-display').hidden = !playing;
+    this.app.querySelector('.scoreboard').hidden = !playing;
+    this.app.querySelector('.top-actions').hidden = !playing || victory;
+    this.app.querySelector('.menu-location').hidden = playing || inLobby;
+    this.elements['leaderboard-button'].hidden = !playing || victory;
+    this.elements['local-menu'].hidden = this.mode !== 'local';
+    this.elements['online-menu'].hidden = this.mode !== 'online';
+    this.app.querySelectorAll('[data-mode]').forEach(button => {
+      button.setAttribute('aria-selected', String(button.dataset.mode === this.mode));
+      button.tabIndex = button.dataset.mode === this.mode ? 0 : -1;
+    });
+    this.voiceButtons.forEach(button => {
+      button.hidden = !(inRoom || networkOnline);
+      button.disabled = this.voiceState === 'requesting' || !this.room?.connected;
+    });
+    this.elements['new-game-button'].hidden = networkOnline;
+    this.elements['pause-menu-button'].hidden = networkOnline;
+    this.elements['pause-leave-room-button'].hidden = !networkOnline;
+    this.elements['restart-button'].hidden = networkOnline;
+    this.elements['result-menu-button'].hidden = networkOnline;
+    this.elements['return-lobby-button'].hidden = !networkOnline || !this.room?.isHost;
+    this.elements['result-waiting'].hidden = !networkOnline || Boolean(this.room?.isHost);
+    this.elements['result-leave-room-button'].hidden = !networkOnline;
+    text(this.elements['pause-eyebrow'], networkOnline ? 'CONTROLES' : 'TIEMPO MUERTO');
+    text(this.elements['pause-description'], networkOnline ? 'La partida sigue y el reloj no se detiene mientras mirás esta ayuda.' : 'Tomate un segundo. La cancha espera.');
+    if (!playing || paused || victory) this.toggleLeaderboard(false);
   }
 
   showError(message) {
@@ -254,7 +536,7 @@ export class GameUI {
   }
 
   setAttackGesture(active) {
-    const enabled = Boolean(active) && this.state?.phase === 'aiming';
+    const enabled = Boolean(active) && this.state?.phase === 'aiming' && this.state.canControl !== false && !this.state.pausedLocally && !this.hud.hidden;
     this.shell.classList.toggle('is-attack-gesture', enabled);
     this.elements['attack-gesture'].hidden = !enabled;
     this.elements['attack-pullback'].toggleAttribute('hidden', true);
@@ -288,32 +570,41 @@ export class GameUI {
 
   render(state) {
     const previousPhase = this.state?.phase;
+    const wasControlling = previousPhase === 'aiming' && this.state?.canControl !== false && !this.state?.pausedLocally;
+    const wasPaused = !this.pauseLayer.hidden;
     this.state = state;
-    const playing = state.phase !== 'menu';
-    const aiming = state.phase === 'aiming';
+    const phaseAiming = state.phase === 'aiming';
+    const canControl = state.canControl !== false && !state.pausedLocally;
+    const networkOnline = Boolean(state.networkOnline || this.room?.active);
     const active = state.active;
     this.shell.dataset.phase = state.phase;
+    this.updateLayout();
+    const aiming = phaseAiming && canControl && !this.hud.hidden;
+    this.shell.classList.toggle('is-waiting', networkOnline && phaseAiming && !canControl);
     if (!aiming) this.setAttackGesture(false);
-    this.menu.hidden = playing;
-    this.hud.hidden = !playing;
-    this.pauseLayer.hidden = state.phase !== 'paused';
-    this.victoryLayer.hidden = state.phase !== 'victory';
-    this.app.querySelector('.round-display').hidden = !playing;
-    this.app.querySelector('.scoreboard').hidden = !playing;
-    this.app.querySelector('.top-actions').hidden = !playing || state.phase === 'victory';
-    this.app.querySelector('.menu-location').hidden = playing;
-    if (previousPhase === 'aiming' && !aiming) this.callbacks.onMove?.(0);
+    if (wasControlling && !aiming) this.callbacks.onMove?.(0);
+    if (!wasPaused && !this.pauseLayer.hidden) {
+      this.pauseLayer.querySelector('.modal-card').scrollTop = 0;
+      this.elements['pause-title'].focus({ preventScroll: true });
+    }
     if (state.phase !== previousPhase) {
-      if (state.phase === 'paused') {
-        this.pauseLayer.querySelector('.modal-card').scrollTop = 0;
-        this.elements['pause-title'].focus({ preventScroll: true });
+      if (state.phase === 'victory') {
+        this.victoryLayer.querySelector('.modal-card').scrollTop = 0;
+        this.elements['victory-title'].focus({ preventScroll: true });
       }
-      if (state.phase === 'victory') this.elements['restart-button'].focus();
     }
 
     text(this.elements['round-number'], String(state.round || 1).padStart(2, '0'));
     const teams = state.teams || [];
     const currentTeam = active?.teamId ?? teams[state.teamIndex]?.id;
+    const players = state.players || this.room?.players || [];
+    const owner = players.find(player => player.teamId === currentTeam);
+    const ownerName = owner?.name || teams.find(team => team.id === currentTeam)?.name || 'la otra barra';
+    text(this.elements['turn-status-label'], networkOnline && !canControl ? 'ESPERANDO' : 'TU TURNO');
+    this.elements['turn-owner'].hidden = !networkOnline;
+    text(this.elements['turn-owner'], canControl ? 'Jugás con tu barra' : `Juega ${ownerName}`);
+    this.elements['waiting-hint'].hidden = !networkOnline || !phaseAiming || canControl;
+    text(this.elements['waiting-hint'], this.room && !this.room.connected ? this.room.message || 'Se interrumpió la conexión con la sala.' : `Juega ${ownerName}. Podés mover la cámara.`);
     this.teamCards.forEach(card => {
       const team = teams.find(value => value.id === Number(card.dataset.team));
       card.hidden = !team;
@@ -329,7 +620,7 @@ export class GameUI {
 
     const timeLeft = Math.max(0, Math.ceil(state.timeLeft ?? RULES.turnSeconds));
     text(this.elements['turn-seconds'], timeLeft);
-    this.app.querySelector('.timer').classList.toggle('is-urgent', aiming && timeLeft <= 5);
+    this.app.querySelector('.timer').classList.toggle('is-urgent', phaseAiming && timeLeft <= 5);
     text(this.elements['unit-name'], active?.name || 'Cambio de turno');
     text(this.elements['unit-health'], Math.max(0, Math.ceil(active?.health || 0)));
     this.elements['unit-shield'].hidden = !active?.shield;
@@ -398,16 +689,18 @@ export class GameUI {
     text(this.elements['fire-button'].querySelector('span'), state.phase === 'resolving' ? 'EN JUEGO…' : fireLabel);
     this.elements['skip-button'].disabled = !aiming;
     this.app.querySelectorAll('[data-move], .jump-button').forEach(button => { button.disabled = !aiming || !active || active.movement <= 0; });
-    this.elements['pause-button'].setAttribute('aria-label', state.phase === 'paused' ? 'Reanudar partida' : 'Pausar y ver controles');
-    text(this.elements['turn-message'], state.turnMessage || (state.phase === 'resolving' ? 'La jugada está en marcha' : 'Elegí tu jugada'));
+    this.elements['pause-button'].setAttribute('aria-label', !this.pauseLayer.hidden ? 'Volver a la partida' : networkOnline ? 'Ver controles' : 'Pausar y ver controles');
+    text(this.elements['turn-message'], networkOnline && phaseAiming ? canControl ? 'Es tu turno' : `Turno de ${ownerName}` : state.turnMessage || (state.phase === 'resolving' ? 'La jugada está en marcha' : 'Elegí tu jugada'));
     const delivery = this.app.querySelector('.delivery-notice');
     delivery.hidden = !state.announcement;
     text(delivery.querySelector('span'), state.announcement || '');
+    this.updateLeaderboard(state.leaderboard || []);
 
     if (state.phase === 'victory') {
-      text(this.elements['winner-intro'], state.winner ? 'GANÓ' : 'EMPATE');
-      text(this.elements['winner-name'], state.winner?.name || 'TODOS AL VESTUARIO');
-      text(this.elements['victory-subtitle'], state.winner ? 'La cancha tiene dueño. Por ahora.' : 'Esta vez no quedó nadie para festejar.');
+      const hasWinner = Number.isInteger(state.winner?.id);
+      text(this.elements['winner-intro'], hasWinner ? 'GANÓ' : 'EMPATE');
+      text(this.elements['winner-name'], hasWinner ? state.winner.name : 'TODOS AL VESTUARIO');
+      text(this.elements['victory-subtitle'], hasWinner ? 'La cancha tiene dueño. Por ahora.' : 'La cancha no tuvo un único dueño esta vez.');
       this.victoryLayer.style.setProperty('--winner-color', state.winner?.color || '#ffce47');
     }
   }

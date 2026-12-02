@@ -1,0 +1,225 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import RAPIER from '@dimforge/rapier2d-compat';
+import { Game } from '../src/game.js';
+import { applyPlayerCommand } from '../src/commands.js';
+import { makeMatchFrame } from '../src/match-frame.js';
+import { RULES, TEAMS } from '../src/config.js';
+
+await RAPIER.init();
+
+function fixture(t, teamIds = [3, 1]) {
+  const noop = () => {};
+  const view = {
+    scene: new THREE.Scene(), createUnit: () => new THREE.Group(), createPickup: () => new THREE.Group(),
+    createProp: () => new THREE.Group(), remove: mesh => mesh.removeFromParent(),
+    setWaterLevel: noop, overview: noop, updateUnit: noop, setSelection: noop,
+    setTrajectory: noop, floatText: noop, burst: noop,
+  };
+  const game = new Game(view, { render: noop, toast: noop });
+  game.reset(teamIds.map(teamId => ({ id: `player-${teamId}`, name: `Jugador ${teamId}`, teamId })), true);
+  t.after(() => { game.terrain.dispose(); game.events.free(); game.world.free(); });
+  return game;
+}
+
+function settle(game) {
+  for (let i = 0; i < 600 && game.phase === 'resolving'; i++) game.update(RULES.fixedStep);
+  assert.notEqual(game.phase, 'resolving', 'resolution must eventually finish');
+}
+
+function commandState(game) {
+  return { active: game.active.id, phase: game.phase, turn: game.turnSerial, angle: game.angle,
+    power: game.power, moveInput: game.moveInput, selectedWeapon: game.selectedWeapon,
+    projectile: game.projectile?.id ?? null, events: game.effectEvents.length,
+    units: game.units.map(unit => ({ id: unit.id, health: unit.health, movement: unit.movement,
+      consumed: unit.consumed, moved: unit.moved, inventory: { ...unit.inventory },
+      position: unit.body?.translation(), velocity: unit.body?.linvel() })) };
+}
+
+test('nonconsecutive club selections preserve player identities and rotate four units per actual team', t => {
+  const game = fixture(t);
+  assert.deepEqual(game.teams.map(team => [team.id, team.playerId, team.playerName]), [
+    [3, 'player-3', 'Jugador 3'], [1, 'player-1', 'Jugador 1'],
+  ]);
+  assert.equal(game.units.length, 8);
+  for (const teamId of [3, 1]) {
+    assert.deepEqual(game.units.filter(unit => unit.teamId === teamId).map(unit => unit.index), [0, 1, 2, 3]);
+  }
+  const starts = new Map([[3, []], [1, []]]);
+  for (let turn = 1; turn <= 10; turn++) {
+    const teamId = turn % 2 ? 3 : 1;
+    assert.equal(game.phase, 'aiming');
+    assert.equal(game.turnSerial, turn);
+    assert.equal(game.teams[game.teamIndex].id, teamId);
+    assert.equal(game.active.teamId, teamId);
+    starts.get(teamId).push(game.active.index);
+    assert.equal(applyPlayerCommand(game, teamId, { type: 'skip', turn }), true);
+    settle(game);
+  }
+  assert.deepEqual([...starts.values()], [[0, 1, 2, 3, 0], [0, 1, 2, 3, 0]]);
+  assert.equal(game.turnSerial, 11);
+});
+
+test('the host rejects foreign, stale and resolving-turn commands while a valid shot spends ammo once', t => {
+  const game = fixture(t);
+  const original = commandState(game);
+  const attempts = [
+    { type: 'move', direction: 1 },
+    { type: 'jump' },
+    { type: 'aim', angle: 160, power: 90 },
+    { type: 'fire', weapon: 'chair', angle: 138, power: 64 },
+    { type: 'consume', id: 'bag' },
+    { type: 'skip' },
+  ];
+  for (const [teamId, turn] of [[1, 1], [3, 0], [3, 2]]) {
+    for (const command of attempts) {
+      assert.equal(applyPlayerCommand(game, teamId, { ...command, turn }), false);
+      assert.deepEqual(commandState(game), original, 'rejected input cannot mutate host state');
+    }
+  }
+  assert.equal(applyPlayerCommand(game, 3, { type: 'aim', turn: 1, angle: NaN, power: 40 }), false);
+  assert.deepEqual(commandState(game), original);
+
+  const own = game.units.find(unit => unit.teamId === 3 && unit.index === 1);
+  const rival = game.units.find(unit => unit.teamId === 1);
+  applyPlayerCommand(game, 3, { type: 'unit', turn: 1, id: rival.id });
+  assert.equal(game.active.id, original.active, 'a player cannot select an opposing unit');
+  assert.equal(applyPlayerCommand(game, 3, { type: 'unit', turn: 1, id: own.id }), true);
+  assert.equal(game.active, own);
+  const x = own.x;
+  assert.equal(applyPlayerCommand(game, 3, { type: 'move', turn: 1, direction: 1 }), true);
+  for (let i = 0; i < 6; i++) game.update(RULES.fixedStep);
+  applyPlayerCommand(game, 3, { type: 'move', turn: 1, direction: 0 });
+  assert.ok(own.x > x + 0.1, 'valid movement reaches the authoritative physics body');
+  applyPlayerCommand(game, 3, { type: 'unit', turn: 1, id: original.active });
+  assert.equal(game.active, own, 'moving locks the selected unit for this turn');
+
+  const ammo = own.inventory.chair;
+  const fire = { type: 'fire', turn: 1, weapon: 'chair', angle: 138, power: 64 };
+  assert.equal(applyPlayerCommand(game, 3, fire), true);
+  assert.equal(game.phase, 'resolving');
+  assert.equal(own.inventory.chair, ammo - 1);
+  assert.equal(game.projectile.shooterId, own.id);
+  assert.ok(game.projectile.body.linvel().x < 0);
+  const fired = commandState(game);
+  assert.equal(applyPlayerCommand(game, 3, fire), false);
+  assert.equal(applyPlayerCommand(game, 3, { type: 'move', turn: 1, direction: 1 }), false);
+  assert.equal(applyPlayerCommand(game, 1, fire), false);
+  assert.deepEqual(commandState(game), fired);
+  assert.equal(game.effectEvents.filter(event => event.type === 'shot').length, 1);
+});
+
+test('leaderboards count actual enemy health loss and unique kills, excluding friendly damage and overkill', t => {
+  const game = fixture(t);
+  const target = game.units.find(unit => unit.teamId === 1);
+  const friendly = game.units.find(unit => unit.teamId === 3 && unit !== game.active);
+  target.shield = 12;
+  game.damage(target, 50, 0, null, false, 3);
+  const actualDamage = 100 - target.health;
+  assert.ok(actualDamage > 0 && actualDamage < 50, 'shield and formation reduce real damage');
+  assert.equal(game.stats.get(3).damage, actualDamage);
+  assert.equal(target.shield, 0);
+  assert.equal(game.stats.get(3).kills, 0);
+
+  game.damage(friendly, 1000, 0, null, false, 3);
+  assert.equal(friendly.health, 0);
+  assert.equal(game.stats.get(3).damage, actualDamage);
+  assert.equal(game.stats.get(3).kills, 0, 'friendly eliminations never add kills');
+
+  game.damage(target, 1000, 0, null, false, 3);
+  assert.equal(target.health, 0);
+  assert.equal(target.body, null);
+  assert.equal(game.stats.get(3).damage, 100, 'overkill cannot score health the target never had');
+  assert.equal(game.stats.get(3).kills, 1);
+  const eliminations = game.effectEvents.filter(event => event.type === 'eliminate').length;
+  game.eliminate(target);
+  game.damage(target, 1000, 0, null, false, 3);
+  assert.equal(game.stats.get(3).kills, 1);
+  assert.equal(game.effectEvents.filter(event => event.type === 'eliminate').length, eliminations);
+
+  const rows = game.leaderboard();
+  assert.deepEqual(rows.map(({ rank, teamId, playerName, alive, totalHealth, kills, damage }) =>
+    ({ rank, teamId, playerName, alive, totalHealth, kills, damage })), [
+    { rank: 1, teamId: 3, playerName: 'Jugador 3', alive: 3, totalHealth: 300, kills: 1, damage: 100 },
+    { rank: 2, teamId: 1, playerName: 'Jugador 1', alive: 3, totalHealth: 300, kills: 0, damage: 0 },
+  ]);
+});
+
+test('forfeits remove the departed roster, advance play and rank later eliminations ahead of earlier ones', t => {
+  const game = fixture(t, [3, 1, 2]);
+  game.damage(game.active, 25, 0, null, false, 1);
+  const damage = game.stats.get(1).damage;
+  assert.ok(damage > 0);
+  game.forfeitTeam(3);
+  assert.equal(game.stats.get(3).disconnected, true);
+  assert.equal(game.stats.get(3).eliminatedAt, 1);
+  assert.ok(game.units.filter(unit => unit.teamId === 3).every(unit => unit.health === 0 && unit.body === null));
+  assert.equal(game.stats.get(1).kills, 0, 'disconnecting does not credit the previous attacker with kills');
+  assert.equal(game.stats.get(1).damage, damage);
+  const events = game.effectEvents.length;
+  game.forfeitTeam(3);
+  assert.equal(game.effectEvents.length, events, 'duplicate departure notifications are harmless');
+  settle(game);
+  assert.equal(game.phase, 'aiming');
+  assert.equal(game.active.teamId, 1);
+  assert.equal(game.turnSerial, 2);
+  game.forfeitTeam(2);
+  settle(game);
+  assert.equal(game.phase, 'victory');
+  assert.equal(game.winner.id, 1);
+  const rows = game.leaderboard();
+  assert.deepEqual(rows.map(row => [row.rank, row.teamId, row.alive, row.disconnected]), [
+    [1, 1, 4, false], [2, 2, 0, true], [3, 3, 0, true],
+  ]);
+  assert.ok(rows[1].eliminatedAt > rows[2].eliminatedAt);
+  assert.equal(rows[0].totalHealth, 400);
+  assert.equal(rows[0].kills, 0);
+});
+
+test('network frames preserve real crater geometry, projectile identity and infinite ammo through JSON', t => {
+  const game = fixture(t);
+  game.spawnDrop(game.plannedDrop);
+  const before = makeMatchFrame(game);
+  const area = game.terrain.area;
+  assert.equal(before.ui.inventory.find(item => item.id === 'brick').count, '∞');
+  assert.equal(before.ui.inventory.find(item => item.id === 'stick').ownCount, '∞');
+  assert.equal(before.loot.length, 1);
+  assert.equal(applyPlayerCommand(game, 3, {
+    type: 'fire', turn: 1, weapon: 'firecracker', angle: 42, power: 60,
+  }), true);
+  const flying = makeMatchFrame(game);
+  assert.equal(flying.projectile.id, game.projectile.id);
+  assert.equal(flying.projectile.kind, 'firecracker');
+  assert.equal(flying.projectile.color, TEAMS.find(team => team.id === 3).accent);
+  assert.ok(flying.projectile.vx > 0 && flying.projectile.vy > 0);
+  game.projectile.body.setTranslation({ x: 6, y: 10 }, true);
+  game.detonate();
+  assert.ok(game.terrain.area < area);
+  assert.equal(game.terrain.solidAt(6, 10), false);
+  const after = makeMatchFrame(game, { 'player-1': 7 }, { 'player-1': 'Recibido' });
+  assert.equal(after.terrain.revision, before.terrain.revision + 1);
+  assert.notDeepEqual(after.terrain.polygons, before.terrain.polygons);
+  assert.equal(after.projectile, null);
+
+  function finiteNumbers(value) {
+    if (typeof value === 'number') assert.ok(Number.isFinite(value), 'wire numbers must never become JSON null');
+    else if (value && typeof value === 'object') Object.values(value).forEach(finiteNumbers);
+  }
+  for (const frame of [before, flying, after]) {
+    finiteNumbers(frame);
+    const decoded = JSON.parse(JSON.stringify(frame));
+    assert.deepEqual(decoded.terrain, frame.terrain);
+    assert.equal(decoded.ui.inventory.find(item => item.id === 'brick').count, '∞');
+    assert.equal(decoded.ui.inventory.find(item => item.id === 'brick').ownCount, '∞');
+    assert.ok(decoded.ui.inventory.every(item => item.count !== null && item.ownCount !== null));
+    assert.deepEqual(decoded.units.map(unit => unit.teamId), game.units.map(unit => unit.teamId));
+    assert.equal(decoded.turn, game.turnSerial);
+  }
+  assert.deepEqual(after.terrain.polygons, game.terrain.polygons);
+  assert.deepEqual(after.acks, { 'player-1': 7 });
+  assert.deepEqual(after.feedback, { 'player-1': 'Recibido' });
+  assert.equal(new Set(after.events.map(event => event.id)).size, after.events.length);
+  assert.equal(after.events.filter(event => event.type === 'shot').length, 1);
+  assert.equal(after.events.filter(event => event.type === 'impact').length, 1);
+});

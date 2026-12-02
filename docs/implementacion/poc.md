@@ -6,15 +6,18 @@
 
 ## Alcance
 
-El POC permite jugar una partida local, compartiendo navegador y dispositivo entre 2–4 equipos. Cada equipo tiene cuatro unidades. El menú inicia con tres equipos y permite elegir la cantidad. «La esquina de la cancha» combina tres masas de terreno, plataformas, cavidades y huecos sobre el agua.
+El POC ofrece dos modos: **local**, compartiendo navegador y dispositivo entre 2–4 equipos, y **online**, con una sala por código para 2–4 jugadores y un equipo exclusivo por persona. Cada equipo tiene cuatro unidades. El modo local inicia con tres equipos y permite elegir la cantidad; en online, la cantidad depende de los jugadores preparados en la sala. «La esquina de la cancha» combina tres masas de terreno, plataformas, cavidades y huecos sobre el agua.
 
 La representación es low poly 2.5D: personajes, objetos y terreno tienen volumen, pero las posiciones y colisiones jugables están en un plano 2D. Los recursos visuales se generan con geometría y materiales de Three.js; no requieren servicios externos, imágenes remotas ni fuentes web.
+
+La conexión online usa servicios de señalización de PeerJS. El flujo de sala, la voz, el ranking, los efectos de sonido y las restricciones de conectividad se describen en [Multijugador, voz y sonido](multijugador.md).
 
 ### Sistemas disponibles
 
 | Sistema | Comportamiento actual |
 |---|---|
 | Partida | 2–4 equipos, cuatro unidades cada uno, 100 puntos de vida por unidad. |
+| Sala online | Código de seis caracteres, 2–4 jugadores, selección exclusiva y confirmación de preparación; inicia el anfitrión. |
 | Turnos | 25 segundos; el personaje inicial rota 1 → 2 → 3 → 4 → 1 por equipo, salteando eliminados. Se puede cambiar antes de moverse o consumir. |
 | Movimiento | Caminar y saltar; presupuesto horizontal de 5,4 unidades de mundo y costo de 0,6 por salto. |
 | Artillería | Ángulo de −90° a 270° y potencia de 0 a 100; proyectiles con gravedad, colisiones y empuje. |
@@ -26,6 +29,8 @@ La representación es low poly 2.5D: personajes, objetos y terreno tienen volume
 | Cierre | El agua empieza a subir en la ronda 11 y avanza 1,7 unidades por ronda. |
 | Victoria | Gana el último equipo con unidades, después de resolver impactos y caídas. Puede haber empate. |
 | Interfaz | Español, menú, HUD, inventario, ayuda, pausa, reinicio, zoom y controles táctiles. |
+| Ranking | Clasificación de la partida con unidades vivas, bajas, daño y desconexiones; sin backend global. |
+| Audio | SFX procedurales, silencio persistente y voz WebRTC opcional, apagada inicialmente. |
 
 ## Controles con mouse
 
@@ -37,7 +42,7 @@ El ataque usa un gesto continuo sobre el escenario, con el botón izquierdo mant
 4. Soltar con carga ejecuta el arma o herramienta **una sola vez**. Soltar en 0 descarta el gesto sin gastar munición ni terminar el turno.
 5. Esc cancela el gesto sin ejecutar la acción ni gastar el objeto.
 
-Pausar, perder el foco, cambiar de unidad o terminar el turno también cancela un ataque pendiente. La captura del puntero permite terminar el arrastre aunque el cursor salga del área de la cancha.
+Pausar, perder el foco, cambiar de unidad o terminar el turno también cancela un ataque pendiente. La captura del puntero permite terminar el arrastre aunque el cursor salga del área de la cancha. En online, la ayuda de pausa es local: no detiene la simulación ni el reloj de la sala.
 
 Mantener el **botón central** y arrastrar desplaza la cámara. La **rueda hacia arriba** acerca y **hacia abajo** aleja, tomando como referencia el punto bajo el cursor. El zoom se limita a 0,85–3,2× y el desplazamiento conserva el escenario dentro de límites con margen. El botón de vista general restablece el encuadre.
 
@@ -103,6 +108,11 @@ Si ya hay tres cajas, se omite la entrega de esa ronda. Las cajas no recogidas c
 | Archivo | Responsabilidad |
 |---|---|
 | [`src/main.js`](../../src/main.js) | Inicialización asíncrona de Rapier, entrada de teclado/puntero y bucle de animación. |
+| [`src/multiplayer.js`](../../src/multiplayer.js) | Sala PeerJS, equipos, preparación, mensajes, secuencias, desconexiones y transporte de voz. |
+| [`src/commands.js`](../../src/commands.js) | Comprobación de equipo y turno antes de ejecutar una acción en el anfitrión. |
+| [`src/match-frame.js`](../../src/match-frame.js) | Serialización del estado autoritativo, eventos y confirmaciones de comandos. |
+| [`src/frame-playback.js`](../../src/frame-playback.js), [`src/remote-match.js`](../../src/remote-match.js) | Validación e interpolación del estado para los invitados, sin ejecutar otra simulación física. |
+| [`src/voice.js`](../../src/voice.js), [`src/audio.js`](../../src/audio.js) | Consentimiento de micrófono, reproducción remota y SFX procedurales. |
 | [`src/game.js`](../../src/game.js) | Estado de partida, cuerpos físicos, turnos, arsenal, entregas y resolución de acciones. |
 | [`src/terrain.js`](../../src/terrain.js) | Geometría del mapa, resta de cráteres, mallas visibles y colliders. |
 | [`src/view.js`](../../src/view.js) | Three.js: cámara, luces, escenario, unidades, objetos y efectos. |
@@ -110,7 +120,7 @@ Si ya hay tres cajas, se omite la entrega de esa ronda. Las cajas no recogidas c
 | [`src/config.js`](../../src/config.js) | Equipos, arsenal, inventarios iniciales y parámetros. |
 | [`src/rules.js`](../../src/rules.js) | Reglas puras de formación, inventario, consumibles y daño. |
 
-La simulación avanza a pasos fijos de 1/60 s. Rapier 2D maneja cuerpos, impulsos, gravedad, rayos y colisiones. Los personajes usan cápsulas con rotación bloqueada y detección continua; los proyectiles también usan detección continua.
+La simulación avanza a pasos fijos de 1/60 s. Rapier 2D maneja cuerpos, impulsos, gravedad, rayos y colisiones. Los personajes usan cápsulas con rotación bloqueada y detección continua; los proyectiles también usan detección continua. En online, únicamente el anfitrión ejecuta esa simulación: envía snapshots con una frecuencia objetivo de 20 Hz. Los invitados presentan las posiciones con un buffer de 100 ms y extrapolación máxima de 100 ms; después mantienen la última pose calculada hasta recibir datos. Esto amortigua variaciones de entrega, pero no garantiza ausencia de latencia o saltos de corrección.
 
 El terreno se representa como polígonos con posibles huecos. `polygon-clipping` resta el contorno del cráter. La triangulación de ese resultado alimenta tanto la geometría de Three.js como los colliders `trimesh` de Rapier. Después de una modificación se reemplazan las colisiones anteriores y se despiertan los cuerpos. Esto evita tener un cráter visual que conserve un suelo físico invisible.
 
@@ -118,7 +128,7 @@ La estética usa cámaras ortográficas, geometría facetada, materiales mates, 
 
 ## Desarrollo y pruebas
 
-Versiones fijadas: Three.js **0.187.0**, Rapier 2D compat **0.21.0**, polygon-clipping **0.15.7**, Vite **8.4.1** y Playwright **1.65.2**. El lockfile permite instalar el mismo árbol de dependencias con `npm ci`.
+Versiones fijadas: Three.js **0.187.0**, Rapier 2D compat **0.21.0**, polygon-clipping **0.15.7**, PeerJS **1.5.5**, Vite **8.4.1** y Playwright **1.65.2**. El servidor `peer` **1.0.2** se usa en desarrollo y pruebas. El lockfile permite instalar el mismo árbol de dependencias con `npm ci`.
 
 ```bash
 npm ci
@@ -132,9 +142,11 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-- Las pruebas de Node verifican reglas de proximidad, consumo y daño, además de cráteres, pérdida de apoyo y regresiones de la simulación real de Rapier.
+- Las pruebas de Node verifican reglas de proximidad, consumo y daño, además de cráteres, pérdida de apoyo y regresiones de la simulación real de Rapier. También cubren sala y validación de mensajes con peers simulados, consentimiento y limpieza de voz, SFX, autoridad de comandos e interpolación de frames.
 - Las pruebas de Playwright abren la compilación de producción, arrancan una partida, lanzan un petardo, comprueban la reducción del terreno y el cambio de turno, prueban consumibles/movimiento y revisan los controles móviles y la pausa. También verifican el ataque por arrastre y su cancelación, el desplazamiento con botón central y el zoom con rueda.
 - El gancho de inspección `window.__GB_TEST__.snapshot()` solo se expone en desarrollo o con `?test=1`; devuelve estado de lectura para las pruebas.
+
+Los escenarios online de Playwright usan varios contextos de navegador, WebRTC real, un PeerServer local y micrófonos sintéticos. Su alcance y comandos están en la [guía de multijugador](multijugador.md#pruebas-y-verificación). La existencia de esos escenarios no certifica conectividad entre redes públicas; el resultado de cada ejecución debe consultarse en Actions o en la salida local.
 
 Se puede indicar un Chromium ya instalado con `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. En CI, Playwright instala su navegador y dependencias. La configuración de pruebas habilita WebGL por software en entornos sin GPU.
 
@@ -155,9 +167,10 @@ Vite usa `base: './'`, por lo que los recursos funcionan bajo `/guerrasbravas/` 
 
 ## Límites de esta versión
 
-- Multijugador local; no hay red, cuentas, matchmaking, bots ni guardado de partidas.
+- Modos local y online por código. No hay cuentas, matchmaking público, bots, guardado de partidas ni ranking global.
+- El anfitrión debe mantener la pestaña abierta. No hay ingreso tardío ni migración de anfitrión; su desconexión termina la sala. La conectividad online depende de PeerJS y de las restricciones de la red.
 - Una arena y cuatro identidades de equipo procedurales; el resto de las locaciones y clubes sigue en la documentación de diseño.
-- Sin audio ni animaciones de producción. La respuesta visual usa geometría, partículas, textos y movimiento procedural.
+- SFX procedurales y voz opcional implementados. Las animaciones, partículas, textos y modelos siguen siendo recursos del POC, sujetos a trabajo de producción y balance.
 - Terreno con un único comportamiento físico; la mampostería es visual. Las vallas quedan fijas en el punto donde se colocan aunque desaparezca el suelo debajo.
 - El renderizador necesita WebGL. La compilación incluye el WASM de Rapier; la primera carga es mayor que la de una página HTML sencilla.
 - La verificación automatizada cubre el núcleo y regresiones concretas; el balance, la duración real de partidas y el rendimiento en dispositivos de gama baja necesitan pruebas con jugadores.

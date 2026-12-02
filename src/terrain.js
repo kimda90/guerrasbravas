@@ -135,6 +135,7 @@ export class Terrain {
     this.scene = scene;
     this.world = world;
     this.polygons = polygonClipping.difference(LAND, CAVES);
+    this.revision = 0;
     this.spawnPoints = SPAWNS.map(([x, y]) => ({ x, y: y + 0.04 }));
     this.group = new THREE.Group();
     this.group.name = 'destructible-terrain';
@@ -181,8 +182,16 @@ export class Terrain {
     const removed = this.area - polygonArea(next);
     if (removed <= EPSILON) return 0;
     this.polygons = next;
+    this.revision += 1;
     this._rebuild();
     return removed;
+  }
+
+  applySnapshot(polygons, revision) {
+    if (revision === this.revision) return;
+    this.polygons = polygons;
+    this.revision = revision;
+    this._rebuild();
   }
 
   _rebuild() {
