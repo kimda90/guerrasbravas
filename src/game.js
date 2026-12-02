@@ -8,9 +8,10 @@ const names = ['Tano', 'Rulo', 'Pela', 'Toto'];
 const pickupNames = { ammo: 'MUNICIÓN', tools: 'HERRAMIENTAS', armor: 'PROTECCIÓN', choripan: 'CHORIPÁN', bag: 'BOLSITA BLANCA', smoke: 'CIGARROS LOCOS' };
 
 export class Game {
-  constructor(view, ui) {
+  constructor(view, ui, onEvent = () => {}) {
     this.view = view;
     this.ui = ui;
+    this.onEvent = onEvent;
     this.units = [];
     this.loot = [];
     this.barriers = [];
@@ -37,7 +38,15 @@ export class Game {
     this.world.timestep = RULES.fixedStep;
     this.events = new RAPIER.EventQueue(true);
     this.terrain = new Terrain(this.view.scene, this.world);
-    this.teams = TEAMS.slice(0, clamp(Number(teamCount), 2, 4));
+    this.teams = Array.isArray(teamCount)
+      ? teamCount.map(player => ({ ...TEAMS[player.teamId], playerId: player.id, playerName: player.name }))
+      : TEAMS.slice(0, clamp(Number(teamCount), 2, 4)).map(team => ({ ...team }));
+    this.stats = new Map(this.teams.map(team => [team.id, { kills: 0, damage: 0, eliminatedAt: null, disconnected: false }]));
+    this.turnSerial = 1;
+    this.entitySerial = 0;
+    this.effectSerial = 0;
+    this.effectEvents = [];
+    this.setTrajectory([]);
     this.units = [];
     this.loot = [];
     this.barriers = [];
@@ -61,8 +70,9 @@ export class Game {
     this.physicsSteps = 0;
     const counts = this.teams.map(() => 0);
     this.terrain.spawnPoints.slice(0, this.teams.length * RULES.unitsPerTeam).forEach((point, i) => {
-      const teamId = Math.floor(i / 2) % this.teams.length;
-      const index = counts[teamId]++;
+      const slot = Math.floor(i / 2) % this.teams.length;
+      const teamId = this.teams[slot].id;
+      const index = counts[slot]++;
       const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(point.x, point.y + RULES.unitHalfHeight)
         .lockRotations().setLinearDamping(0.8).setCcdEnabled(true));
@@ -75,7 +85,7 @@ export class Game {
         moved: false, consumed: false, effect: null, movement: RULES.movement,
         maxMovement: RULES.movement, peak: point.y + RULES.unitHalfHeight,
         grounded: true, jumping: false,
-        mesh: this.view.createUnit(this.teams[teamId], index),
+        mesh: this.view.createUnit(this.teams[slot], index),
       };
       this.units.push(unit);
       this.colliderUnits.set(collider.handle, unit);
@@ -93,7 +103,57 @@ export class Game {
     this.activate(this.active);
     this.drawUnits();
     this.refreshUi();
-    if (play) this.ui.toast('¡Arranca la previa! Elegí tu posición y apuntá.');
+    if (play) {
+      this.ui.toast('¡Arranca la previa! Elegí tu posición y apuntá.');
+      this.emit('start');
+    }
+  }
+
+  teamFor(id) { return this.teams.find(team => team.id === id); }
+
+  emit(type, data = {}) {
+    const event = { id: ++this.effectSerial, type, time: this.clock, ...data };
+    this.effectEvents.push(event);
+    if (this.effectEvents.length > 64) this.effectEvents.shift();
+    this.onEvent(event);
+  }
+
+  setTrajectory(points, color = '#fff0c4') {
+    this.trajectory = { points, color };
+    this.view.setTrajectory(points, color);
+  }
+
+  recordDamage(unit, previousHealth, sourceTeamId) {
+    if (sourceTeamId === unit.teamId || !this.stats.has(sourceTeamId)) return;
+    const amount = Math.max(0, previousHealth - unit.health);
+    this.stats.get(sourceTeamId).damage += amount;
+    if (amount > 0) unit.lastHit = { teamId: sourceTeamId, turn: this.turnSerial };
+  }
+
+  leaderboard() {
+    const rows = this.teams.map(team => {
+      const units = this.units.filter(unit => unit.teamId === team.id);
+      return { teamId: team.id, teamName: team.name, color: team.color, playerName: team.playerName || team.name,
+        alive: units.filter(isAlive).length, totalHealth: units.reduce((sum, unit) => sum + unit.health, 0),
+        ...this.stats.get(team.id) };
+    });
+    rows.sort((a, b) => Number(b.teamId === this.winner?.id) - Number(a.teamId === this.winner?.id)
+      || Number(b.alive > 0) - Number(a.alive > 0)
+      || (a.alive && b.alive ? b.alive - a.alive || b.totalHealth - a.totalHealth : (b.eliminatedAt ?? 0) - (a.eliminatedAt ?? 0))
+      || b.kills - a.kills || b.damage - a.damage || a.teamId - b.teamId);
+    return rows.map((row, index) => ({ ...row, damage: Math.round(row.damage), rank: index + 1 }));
+  }
+
+  forfeitTeam(teamId) {
+    const stats = this.stats.get(teamId);
+    if (!stats || stats.disconnected) return;
+    stats.disconnected = true;
+    for (const unit of this.units.filter(unit => unit.teamId === teamId && isAlive(unit))) {
+      unit.lastHit = null;
+      this.eliminate(unit);
+    }
+    if (this.phase === 'aiming' && (this.active.teamId === teamId || this.units.filter(isAlive).every(unit => unit.teamId === this.active.teamId))) this.skip();
+    this.refreshUi();
   }
 
   lineClear = (a, b) => {
@@ -149,6 +209,7 @@ export class Game {
     if (!canConsume(unit, id)) return;
     if (!spendItem(unit, this.units, this.lineClear, id)) return;
     consumeEffect(unit, id);
+    this.emit('consume', { item: id, x: unit.x, y: unit.y });
     this.view.floatText(unit.x, unit.y + 1.6, id === 'choripan' ? '+25' : id === 'bag' ? '¡A MIL!' : 'EN LA SUYA', '#ffda6b');
     this.ui.toast(id === 'bag' ? 'Más recorrido, más exposición. Elegí bien dónde terminar.'
       : id === 'smoke' ? 'Trayectoria completa. Este turno tenés menos movimiento.' : 'Un choripán y seguimos.');
@@ -182,6 +243,7 @@ export class Game {
     unit.movement -= 0.6;
     unit.moved = true;
     unit.jumping = true;
+    this.emit('jump', { x: unit.x, y: unit.y });
     unit.grounded = false;
     this.dirty = true;
   }
@@ -219,9 +281,10 @@ export class Game {
     this.phase = 'resolving';
     this.moveInput = 0;
     this.resolveTimer = 1.5;
-    this.view.setTrajectory([]);
+    this.setTrajectory([]);
     this.attackBonus = formationOf(unit, this.units, this.lineClear).attack;
     const direction = this.shotVector(), origin = this.shotOrigin();
+    this.emit('shot', { weapon: weapon.id, x: origin.x, y: origin.y });
 
     if (weapon.type === 'projectile') {
       const speed = (8 + this.power * 0.2) * (weapon.id === 'chair' ? 0.9 : 1);
@@ -233,27 +296,28 @@ export class Game {
       const collider = this.world.createCollider(RAPIER.ColliderDesc.ball(radius)
         .setDensity(0.8).setRestitution(weapon.id === 'tire' ? 0.72 : 0.05)
         .setFriction(0.2).setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS), body);
-      const mesh = this.view.createProp(weapon.id, this.teams[unit.teamId].accent);
+      const mesh = this.view.createProp(weapon.id, this.teamFor(unit.teamId).accent);
       this.view.scene.add(mesh);
-      this.projectile = { body, collider, mesh, weapon, time: 0, bounces: 0, shooterId: unit.id, attackBonus: this.attackBonus };
+      this.projectile = { id: ++this.entitySerial, body, collider, mesh, weapon, time: 0, bounces: 0, shooterId: unit.id, attackBonus: this.attackBonus };
     } else if (weapon.type === 'ray') {
       const ray = new RAPIER.Ray(origin, direction);
       const hit = this.world.castRay(ray, weapon.range, true, undefined, undefined, unit.collider, unit.body);
       const distance = hit?.timeOfImpact ?? weapon.range;
       const endpoint = { x: origin.x + direction.x * distance, y: origin.y + direction.y * distance };
       const target = hit ? this.colliderUnits.get(hit.collider.handle) : null;
-      if (target) this.damage(target, weapon.damage, this.attackBonus, { x: direction.x * weapon.push, y: 1 });
+      if (target) this.damage(target, weapon.damage, this.attackBonus, { x: direction.x * weapon.push, y: 1 }, false, unit.teamId);
       if (hit) this.damageBarrier(hit.collider.handle, weapon.damage);
-      this.view.setTrajectory([origin, endpoint], '#ffdf87');
+      this.setTrajectory([origin, endpoint], '#ffdf87');
       this.rayFade = 0.18;
       this.view.burst(endpoint.x, endpoint.y, '#ffe3a5', 8);
+      this.emit('impact', { weapon: weapon.id, x: endpoint.x, y: endpoint.y, color: '#ffe3a5', count: 8 });
     } else if (weapon.type === 'melee') {
       let hits = 0;
       for (const target of this.units) {
         if (target === unit || !isAlive(target)) continue;
         const dx = target.x - unit.x, dy = target.y - unit.y;
         if (Math.hypot(dx, dy) > weapon.range || dx * unit.facing < -0.1 || !this.lineClear(unit, target)) continue;
-        this.damage(target, weapon.damage, this.attackBonus, { x: unit.facing * weapon.push, y: weapon.id === 'knife' ? 1 : 4 });
+        this.damage(target, weapon.damage, this.attackBonus, { x: unit.facing * weapon.push, y: weapon.id === 'knife' ? 1 : 4 }, false, unit.teamId);
         hits += 1;
         if (weapon.id !== 'drum') break;
       }
@@ -272,7 +336,7 @@ export class Game {
       const mesh = this.view.createProp('barrier');
       mesh.position.set(x, y - 1.05, 1.4);
       this.view.scene.add(mesh);
-      this.barriers.push({ x, y, body, collider, mesh, health: 45 });
+      this.barriers.push({ id: ++this.entitySerial, x, y, body, collider, mesh, health: 45 });
     }
     this.refreshUi();
   }
@@ -288,12 +352,15 @@ export class Game {
     }
   }
 
-  damage(unit, amount, attackBonus = 0, impulse = null, environmental = false) {
+  damage(unit, amount, attackBonus = 0, impulse = null, environmental = false, sourceTeamId = null) {
     if (!isAlive(unit)) return;
+    const previousHealth = unit.health;
     const defense = environmental ? 0 : formationOf(unit, this.units, this.lineClear).defense;
     const result = damageResult(amount, attackBonus, defense, !environmental && unit.effect === 'bag', unit.shield);
     unit.shield = result.shield;
     unit.health = Math.max(0, unit.health - result.damage);
+    this.recordDamage(unit, previousHealth, sourceTeamId);
+    if (result.damage > 0) this.emit('damage', { x: unit.x, y: unit.y, amount: Math.round(previousHealth - unit.health) });
     if (result.damage > 0) this.view.floatText(unit.x, unit.y + 1.7, `−${result.damage}`, '#ff795f');
     else if (result.absorbed > 0) this.view.floatText(unit.x, unit.y + 1.7, 'PROTEGIDO', '#8fdddf');
     if (impulse && unit.body) unit.body.applyImpulse(impulse, true);
@@ -304,7 +371,12 @@ export class Game {
   eliminate(unit) {
     unit.health = 0;
     if (!unit.body) return;
-    this.view.burst(unit.x, unit.y, this.teams[unit.teamId].accent, 18);
+    const attacker = unit.lastHit && this.turnSerial - unit.lastHit.turn <= 1 ? this.stats.get(unit.lastHit.teamId) : null;
+    if (attacker) attacker.kills += 1;
+    const stats = this.stats.get(unit.teamId);
+    if (stats && !this.units.some(other => other.teamId === unit.teamId && isAlive(other))) stats.eliminatedAt = this.turnSerial;
+    this.view.burst(unit.x, unit.y, this.teamFor(unit.teamId).accent, 18);
+    this.emit('eliminate', { x: unit.x, y: unit.y, color: this.teamFor(unit.teamId).accent, teamId: unit.teamId });
     this.view.floatText(unit.x, unit.y + 1.4, 'AFUERA', '#f6e9cb');
     this.colliderUnits.delete(unit.collider.handle);
     this.world.removeRigidBody(unit.body);
@@ -317,6 +389,7 @@ export class Game {
     if (!projectile) return;
     const { x, y } = projectile.body.translation();
     const { weapon, attackBonus } = projectile;
+    const sourceTeamId = this.units.find(unit => unit.id === projectile.shooterId)?.teamId;
     this.world.removeRigidBody(projectile.body);
     this.view.remove(projectile.mesh);
     this.projectile = null;
@@ -326,8 +399,11 @@ export class Game {
       if (distance > weapon.blast + 0.65 && unit !== directTarget) continue;
       const factor = unit === directTarget ? 1 : Math.max(0.3, 1 - distance / (weapon.blast + 0.8));
       const result = damageResult(weapon.damage * factor, attackBonus, defense, unit.effect === 'bag', unit.shield);
+      const previousHealth = unit.health;
       unit.shield = result.shield;
       unit.health = Math.max(0, unit.health - result.damage);
+      this.recordDamage(unit, previousHealth, sourceTeamId);
+      if (result.damage > 0) this.emit('damage', { x: unit.x, y: unit.y, amount: Math.round(previousHealth - unit.health) });
       if (result.damage) this.view.floatText(unit.x, unit.y + 1.7, `−${result.damage}`, '#ff795f');
       const dx = unit.x - x, dy = unit.y - y;
       const length = Math.max(0.4, Math.hypot(dx, dy));
@@ -343,9 +419,10 @@ export class Game {
       mesh.scale.set(1.7, 0.25, 1);
       mesh.position.set(x, y - 0.2, 1.2);
       this.view.scene.add(mesh);
-      this.hazards.push({ x, y, expires: this.round + 1, mesh, hit: new Set() });
+      this.hazards.push({ id: ++this.entitySerial, x, y, sourceTeamId, expires: this.round + 1, mesh, hit: new Set() });
     }
     this.view.burst(x, y, weapon.crater ? '#dfac69' : '#f4ddac', weapon.crater ? 36 : 16);
+    this.emit('impact', { weapon: weapon.id, x, y, color: weapon.crater ? '#dfac69' : '#f4ddac', count: weapon.crater ? 36 : 16 });
     this.resolveTimer = 1.7;
     this.dirty = true;
   }
@@ -356,12 +433,13 @@ export class Game {
     this.moveInput = 0;
     this.phase = 'resolving';
     this.resolveTimer = 0.35;
-    this.view.setTrajectory([]);
+    this.setTrajectory([]);
     this.refreshUi();
   }
 
   finishTurn() {
     if (this.checkVictory()) return;
+    this.turnSerial += 1;
     const previous = this.teamIndex;
     this.teamIndex = nextLivingTeam(this.teams, this.units, previous);
     if (this.teamIndex <= previous) {
@@ -378,19 +456,22 @@ export class Game {
     this.timeLeft = RULES.turnSeconds;
     this.activate(unit);
     this.turnMessage = `Turno de ${team.name}`;
+    this.emit('turn', { teamId: team.id });
     this.ui.toast(this.turnMessage);
     this.refreshUi();
   }
 
   checkVictory() {
+    if (this.phase === 'victory') return true;
     const living = this.teams.filter(team => this.units.some(unit => unit.teamId === team.id && isAlive(unit)));
     if (living.length > 1) return false;
     this.winner = living[0] ?? { name: 'Empate de aguante', color: '#ffce47' };
     this.phase = 'victory';
     this.moveInput = 0;
-    this.view.setTrajectory([]);
+    this.setTrajectory([]);
     this.view.setSelection(null, 0, '#ffffff');
     this.view.overview();
+    this.emit('victory', { teamId: this.winner?.id ?? null });
     this.refreshUi();
     return true;
   }
@@ -431,7 +512,7 @@ export class Game {
     mesh.position.set(x, 29, 2);
     this.view.scene.add(mesh);
     const ammoId = this.dropSerial % 2 ? 'firecracker' : 'chair';
-    this.loot.push({ kind, ammoId, body, mesh, round: this.round });
+    this.loot.push({ id: ++this.entitySerial, kind, ammoId, body, mesh, round: this.round });
     this.ui.toast(`¡Llegó ${pickupNames[kind].toLowerCase()}!`);
   }
 
@@ -456,6 +537,7 @@ export class Game {
         label = ITEMS[id].name.toUpperCase();
       }
       this.view.floatText(unit.x, unit.y + 1.6, `+ ${label}`, '#ffe096');
+      this.emit('pickup', { x: unit.x, y: unit.y, label });
       this.ui.toast(`${unit.name} recogió ${label.toLowerCase()}.`);
       this.removeLoot(item);
       this.dirty = true;
@@ -511,7 +593,8 @@ export class Game {
       candidate.peak = Math.max(candidate.peak, candidate.y);
       if (grounded && !candidate.grounded) {
         const drop = candidate.peak - candidate.y;
-        if (drop > 4.1) this.damage(candidate, (drop - 4.1) * 7, 0, null, true);
+        if (drop > 4.1) this.damage(candidate, (drop - 4.1) * 7, 0, null, true,
+          candidate.lastHit && this.turnSerial - candidate.lastHit.turn <= 1 ? candidate.lastHit.teamId : null);
         candidate.peak = candidate.y;
         candidate.jumping = false;
       }
@@ -533,7 +616,7 @@ export class Game {
       for (const target of this.units) {
         if (!isAlive(target) || hazard.hit.has(target.id) || Math.hypot(target.x - hazard.x, target.y - hazard.y) > 1.7) continue;
         hazard.hit.add(target.id);
-        this.damage(target, 8, 0, null, true);
+        this.damage(target, 8, 0, null, true, hazard.sourceTeamId);
       }
     }
     this.collectLoot();
@@ -572,7 +655,7 @@ export class Game {
     }
     if (this.rayFade > 0) {
       this.rayFade -= dt;
-      if (this.rayFade <= 0) this.view.setTrajectory([]);
+      if (this.rayFade <= 0) this.setTrajectory([]);
     }
     this.drawUnits();
     for (const item of this.loot) {
@@ -600,18 +683,18 @@ export class Game {
       });
     }
     if (this.active && isAlive(this.active) && this.phase === 'aiming') {
-      this.view.setSelection({ x: this.active.x, y: this.active.y - RULES.unitHalfHeight }, RULES.allyRadius, this.teams[this.active.teamId].accent);
+      this.view.setSelection({ x: this.active.x, y: this.active.y - RULES.unitHalfHeight }, RULES.allyRadius, this.teamFor(this.active.teamId).accent);
     } else this.view.setSelection(null, 0, '#ffffff');
   }
 
   updateTrajectory() {
     if (this.phase !== 'aiming' || !isAlive(this.active)) return;
     const weapon = ITEMS[this.selectedWeapon];
-    if (weapon.type !== 'projectile' && weapon.type !== 'ray') { this.view.setTrajectory([]); return; }
+    if (weapon.type !== 'projectile' && weapon.type !== 'ray') { this.setTrajectory([]); return; }
     const direction = this.shotVector(), origin = this.shotOrigin();
     const points = [origin];
     if (weapon.type === 'projectile' && this.power === 0) {
-      this.view.setTrajectory([origin, { x: origin.x + direction.x * 3, y: origin.y + direction.y * 3 }]);
+      this.setTrajectory([origin, { x: origin.x + direction.x * 3, y: origin.y + direction.y * 3 }]);
       return;
     }
     if (weapon.type === 'ray') {
@@ -631,7 +714,7 @@ export class Game {
         if (hit || point.y < this.waterY || point.x < 0 || point.x > 88) break;
       }
     }
-    this.view.setTrajectory(points, this.active.effect === 'smoke' ? '#bcdfba' : '#fff0c4');
+    this.setTrajectory(points, this.active.effect === 'smoke' ? '#bcdfba' : '#fff0c4');
   }
 
   snapshot() {
@@ -639,7 +722,7 @@ export class Game {
     const playable = this.phase === 'aiming' && isAlive(unit);
     const buff = unit && isAlive(unit) ? formationOf(unit, this.units, this.lineClear) : { attack: 0, defense: 0, neighbors: 0 };
     return {
-      phase: this.phase, round: this.round, teamIndex: this.teamIndex,
+      phase: this.phase, round: this.round, turn: this.turnSerial, teamIndex: this.teamIndex, leaderboard: this.leaderboard(),
       teams: this.teams.map(team => ({ ...team, alive: this.units.filter(unit => unit.teamId === team.id && isAlive(unit)).length,
         totalHealth: this.units.filter(unit => unit.teamId === team.id).reduce((sum, unit) => sum + unit.health, 0) })),
       timeLeft: this.timeLeft,

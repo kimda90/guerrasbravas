@@ -82,3 +82,11 @@ Soltar con carga ejecuta una sola acción; soltar en 0 no gasta munición ni ter
 ## 9. Dirección elegida por el arrastre
 
 El usuario [reportó que solo podía disparar hacia un lado](solicitudes-del-usuario.md#disparo-hacia-ambos-lados). El gesto pasa a elegir la dirección sin depender de la orientación previa: arrastrar a la izquierda apunta a la derecha y viceversa. La distancia horizontal absoluta carga la potencia de 0 a 100; volver al clic descarga y cruzarlo invierte el tiro sin soltar. El ajuste vertical conserva la elevación al cambiar de lado, y elegir dirección no requiere deslizadores ni teclado.
+
+## 10. Salas online, voz, ranking y sonido
+
+El nuevo pedido amplía el POC con multijugador online tomando como referencia Carrera de Bondis, selección de equipo, voz, ranking de la partida y efectos de sonido. Se adaptó su patrón de anfitrión autoritativo y consentimiento de audio desde la revisión `f8dd7ddbf021cb56725b2b0f6023dffafac1e3ad`.
+
+Se implementaron salas de 2–4 jugadores por código, equipos exclusivos y preparación previa al inicio; el modo local se conserva. El anfitrión simula y valida acciones, y los invitados presentan snapshots con interpolación. La voz empieza apagada y requiere activación explícita. El ranking se limita a la partida y el silencio de SFX se recuerda localmente.
+
+Esto reemplaza el estado anterior que dejaba el online y todo el audio para versiones futuras. No agrega cuentas, ranking global, ingreso tardío ni migración de anfitrión. El alcance, los límites de red y el estado de verificación están en [Multijugador, voz y sonido](../implementacion/multijugador.md).

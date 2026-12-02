@@ -36,6 +36,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test the playable build
         run: npm run test:e2e
+      - name: Save browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: browser-test-diagnostics
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload the site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5.0.0

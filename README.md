@@ -4,7 +4,7 @@ Juego de artillería por turnos inspirado en la idea de partida de **Worms / Gun
 
 POC jugable para navegador construido con **Three.js + Rapier 2D**, junto con el diseño, las referencias visuales y el relevamiento de clubes. Última actualización: **2 de diciembre de 2026**.
 
-[**Jugar en el navegador**](https://kimda90.github.io/guerrasbravas/) · [Implementación y controles](docs/implementacion/poc.md) · [Publicación automática](https://github.com/kimda90/guerrasbravas/actions/workflows/publish.yml)
+[**Jugar en el navegador**](https://kimda90.github.io/guerrasbravas/) · [Implementación y controles](docs/implementacion/poc.md) · [Multijugador, voz y sonido](docs/implementacion/multijugador.md) · [Publicación automática](https://github.com/kimda90/guerrasbravas/actions/workflows/publish.yml)
 
 [![Build, test, and publish](https://github.com/kimda90/guerrasbravas/actions/workflows/publish.yml/badge.svg)](https://github.com/kimda90/guerrasbravas/actions/workflows/publish.yml)
 
@@ -12,14 +12,29 @@ POC jugable para navegador construido con **Three.js + Rapier 2D**, junto con el
 
 ## Estado del proyecto
 
-- **POC implementado:** partida local por turnos para 2–4 equipos, 4 unidades por equipo, terreno destructible con colisiones actualizadas, 11 armas/herramientas, tres consumibles, formaciones, préstamo local de objetos y entregas durante la partida.
+- **POC implementado:** partida local para 2–4 equipos y salas online para **2–4 jugadores**, un equipo por jugador y cuatro unidades por equipo. Incluye terreno destructible con colisiones actualizadas, 11 armas/herramientas, tres consumibles, formaciones, préstamo de objetos y entregas durante la partida.
+- **Online, voz y sonido:** salas por código, equipos exclusivos, confirmación de preparación, voz opcional por WebRTC, efectos de sonido y ranking de la partida. El anfitrión ejecuta la simulación y valida las acciones.
 - **Stack solicitado:** Three.js para la presentación 2.5D y Rapier 2D para la simulación física. Vite genera el sitio estático.
 - **Publicación:** cada push a `main` ejecuta las pruebas, compila y despliega en GitHub Pages. Los pull requests ejecutan la validación sin desplegar.
 - **Dirección visual aprobada:** low poly 2.5D, cámara lateral y una vista más alejada con muchas unidades.
-- **Alcance actual:** una arena, «La esquina de la cancha», y multijugador local en el mismo dispositivo. Las otras cinco locaciones, el juego online y la selección de clubes del relevamiento quedan para futuras versiones.
+- **Alcance actual:** una arena, «La esquina de la cancha», con los modos local y online. Las otras cinco locaciones y la selección de clubes del relevamiento quedan para futuras versiones. El ranking pertenece a cada partida; no hay cuentas ni clasificación global.
 - **Propuestas para probar:** los valores de balance están implementados como hipótesis de juego; todavía necesitan partidas de prueba con jugadores.
 
 El inventario es **individual con acceso a aliados cercanos**. Los consumibles se usan **antes del primer movimiento, una vez por activación, conservando el ataque**. Ambas reglas están implementadas y reemplazan propuestas anteriores; el cambio está registrado en el historial.
+
+## Jugar online
+
+1. Elegí **ONLINE** y escribí un apodo de hasta 24 caracteres.
+2. Una persona elige **CREAR SALA** y comparte el código de seis caracteres. Las demás escriben ese código y eligen **UNIRME**.
+3. Cada jugador recibe un equipo libre. Podés elegir otro disponible o tocar tu selección para liberarla; cambiar equipo desmarca la preparación.
+4. Todos marcan **ESTOY LISTO**. Con al menos dos jugadores y equipos distintos, el anfitrión puede elegir **EMPEZAR PARTIDA**.
+5. Cada persona controla su equipo durante su turno. Al terminar, el anfitrión puede **VOLVER A LA SALA** para preparar otra partida.
+
+La pausa online abre una ayuda local: **la partida y el reloj siguen avanzando**. El anfitrión debe mantener abierta su pestaña; si sale o pierde la conexión, la sala termina. No se puede entrar a una partida en curso y no hay migración de anfitrión.
+
+**Activar voz** solicita permiso para el micrófono. Empieza apagado y las llamadas solo se establecen entre jugadores que activaron voz. Apagarla, salir de la sala u ocultar la página detiene la captura y limpia los audios remotos. El control de **sonido** afecta los SFX por separado y recuerda su estado entre visitas. El botón de ranking muestra unidades en pie, bajas y daño causado; los resultados se reinician con cada partida.
+
+La publicación estática usa **PeerJS Cloud para señalización**. La conectividad WebRTC depende de la red y puede verse afectada por NAT, VPN o cortafuegos; la voz requiere HTTPS o un contexto local compatible. La [guía de multijugador](docs/implementacion/multijugador.md) detalla la arquitectura, los límites y las pruebas.
 
 ## Ejecutar el POC
 
@@ -38,7 +53,7 @@ npm run build
 npm run preview
 ```
 
-Las pruebas de navegador verifican el sitio compilado:
+Las pruebas de navegador usan el sitio compilado. Playwright inicia el preview y un servidor de señalización local para los escenarios online:
 
 ```bash
 npx playwright install chromium
@@ -75,6 +90,7 @@ En dispositivos táctiles hay botones para moverse y saltar, y deslizadores de �
 |---|---|
 | [Índice y guía de lectura](docs/README.md) | Mapa de los documentos y significado de sus estados. |
 | [POC: implementación y publicación](docs/implementacion/poc.md) | Lo que ya se puede jugar, arquitectura, decisiones y límites. |
+| [Multijugador, voz y sonido](docs/implementacion/multijugador.md) | Salas, autoridad del anfitrión, reproducción remota, voz, ranking, SFX y límites de red. |
 | [Brief y decisiones](docs/brief-y-decisiones.md) | Requisitos del usuario, propuestas y preguntas abiertas. |
 | [Mecánicas](docs/diseno/mecanicas.md) | Turnos, movimiento, puntería, daño, destrucción y victoria. |
 | [Armas y herramientas](docs/diseno/armas-y-herramientas.md) | Funciones tácticas del arsenal y sus límites. |

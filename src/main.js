@@ -2,11 +2,38 @@ import RAPIER from '@dimforge/rapier2d-compat';
 import { GameView } from './view.js';
 import { GameUI } from './ui.js';
 import { Game } from './game.js';
+import { createMultiplayer } from './multiplayer.js';
+import { createVoice } from './voice.js';
+import { createAudio } from './audio.js';
+import { applyPlayerCommand } from './commands.js';
+import { makeMatchFrame } from './match-frame.js';
+import { RemoteMatch } from './remote-match.js';
 import './styles.css';
 
-let game;
-let view;
-let gesture = null;
+let game, view, network, voice, remote;
+let gesture = null, pausedLocally = false, pendingAction = null, localMove = 0;
+let matchPlayers = [], lastMembers = [], acks = {}, feedback = {}, feedbackSerial = 0, lastFeedback = 0;
+let executingPeer = null, lastRemoteMoveAt = 0, lastMoveSent = 0, lastTurn = '';
+let voiceStatus = 'off';
+const remoteVoiceStreams = new Set();
+const held = new Set();
+const sound = createAudio();
+const parameters = new URLSearchParams(location.search);
+const testing = import.meta.env.DEV || parameters.has('test');
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ } };
+const read = key => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
+const online = () => Boolean(network?.roundActive);
+const state = () => remote?.snapshot() || game?.snapshot();
+const myTeam = () => matchPlayers.find(player => player.id === network?.id)?.teamId;
+const ownsTurn = current => !online() || current?.active?.teamId === myTeam();
+const canControl = (current = state()) => current?.phase === 'aiming' && current.active?.health > 0
+  && ownsTurn(current) && !pausedLocally && !pendingAction && (!remote || Boolean(remote.playback.latest));
+
+function renderState(current = state()) {
+  if (!current) return;
+  ui.render({ ...current, canControl: canControl(current), networkOnline: online(), pausedLocally,
+    localTeamId: online() ? myTeam() : null, localPlayerId: network?.id || '', players: matchPlayers });
+}
 
 function cancelGesture() {
   if (!gesture) return;
@@ -18,62 +45,237 @@ function cancelGesture() {
   if (canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
 }
 
+function processCommand(id, command, sequence) {
+  const teamId = matchPlayers.find(player => player.id === id)?.teamId;
+  executingPeer = id;
+  try {
+    if (applyPlayerCommand(game, teamId, command) && command.type === 'move') lastRemoteMoveAt = performance.now();
+  } finally {
+    executingPeer = null;
+    if (Number.isSafeInteger(sequence)) acks[id] = sequence;
+  }
+}
+
+function dispatch(command) {
+  const current = state();
+  const stop = command.type === 'move' && command.direction === 0;
+  if (!current || (!canControl(current) && !(stop && current.phase === 'aiming' && ownsTurn(current)))) return false;
+  const input = { ...command, turn: current.turn };
+  if (!online()) applyPlayerCommand(game, current.active.teamId, input);
+  else if (network.isHost) processCommand(network.id, input);
+  else {
+    const sequence = network.sendInput(input);
+    if (sequence === null) return false;
+    if (command.type === 'aim') remote.setAim(command.angle, command.power);
+    else if (command.type !== 'move') pendingAction = sequence;
+  }
+  renderState();
+  return true;
+}
+
+function aim(angle, power = state()?.power) {
+  dispatch({ type: 'aim', angle: Math.max(-90, Math.min(270, Number(angle))), power: Math.max(0, Math.min(100, Number(power))) });
+}
+
+function fire() {
+  const current = state();
+  cancelGesture();
+  if (current) dispatch({ type: 'fire', angle: current.angle, power: current.power, weapon: current.selectedWeapon });
+}
+
+function move(direction) {
+  localMove = canControl() ? direction : 0;
+  if (dispatch({ type: 'move', direction: localMove })) lastMoveSent = performance.now();
+}
+
+function releaseControls() {
+  cancelGesture();
+  held.clear();
+  localMove = 0;
+  dispatch({ type: 'move', direction: 0 });
+}
+
+function pause() {
+  releaseControls();
+  if (online()) {
+    pausedLocally = !pausedLocally;
+    renderState();
+  } else game?.togglePause();
+}
+
+function rememberName(name) {
+  const value = network?.setName(String(name ?? '').trim().slice(0, 24)) || '';
+  save('guerras-bravas-player-name', value);
+}
+
+function resetMatch() {
+  cancelGesture();
+  held.clear();
+  localMove = 0;
+  remote?.dispose();
+  remote = null;
+  pausedLocally = false;
+  pendingAction = null;
+  matchPlayers = [];
+  lastTurn = '';
+  game?.reset(3, false);
+  if (network) ui.setRoom(network.snapshot());
+}
+
 const ui = new GameUI({
-  onStart: count => { cancelGesture(); game?.reset(count, true); },
-  onSelectUnit: id => { cancelGesture(); game?.selectUnit(id); },
-  onWeapon: id => { cancelGesture(); game?.selectWeapon(id); },
-  onConsume: id => { cancelGesture(); game?.consume(id); },
-  onFire: () => { cancelGesture(); game?.fire(); },
-  onSkip: () => { cancelGesture(); game?.skip(); },
-  onMove: direction => game?.move(direction),
-  onJump: () => game?.jump(),
-  onAim: angle => game?.aim(angle),
-  onPower: power => game?.setPower(power),
+  onStart: async count => {
+    await sound.unlock();
+    if (network?.connected) network.leave();
+    remote?.dispose(); remote = null;
+    pausedLocally = false; pendingAction = null; matchPlayers = [];
+    cancelGesture(); game?.reset(count, true);
+  },
+  onSelectUnit: id => { cancelGesture(); dispatch({ type: 'unit', id }); },
+  onWeapon: id => { cancelGesture(); sound.play('ui'); dispatch({ type: 'weapon', id }); },
+  onConsume: id => { cancelGesture(); dispatch({ type: 'consume', id }); },
+  onFire: fire,
+  onSkip: () => { cancelGesture(); dispatch({ type: 'skip' }); },
+  onMove: move,
+  onJump: () => dispatch({ type: 'jump' }),
+  onAim: angle => aim(angle),
+  onPower: power => aim(state()?.angle, power),
   onZoom: delta => view?.zoom(delta),
   onOverview: () => view?.overview(),
-  onRestart: () => { cancelGesture(); game?.reset(game.teams.length, true); },
-  onPause: () => { cancelGesture(); game?.togglePause(); },
+  onRestart: () => {
+    if (online()) { if (network.isHost) network.endMatch(); return; }
+    cancelGesture(); pausedLocally = false; game?.reset(game.teams.length, true);
+  },
+  onPause: pause,
+  onMainMenu: () => { releaseControls(); voice?.reset(); network?.leave(); resetMatch(); },
+  onCreateRoom: async name => { await sound.unlock(); rememberName(name); network.host(); },
+  onJoinRoom: async (code, name) => { await sound.unlock(); rememberName(name); network.join(code); },
+  onLeaveRoom: () => { releaseControls(); voice?.reset(); network?.leave('Saliste de la sala'); },
+  onTeamSelect: id => { sound.play('ui'); network?.selectTeam(id); },
+  onReady: ready => { sound.play('ready'); network?.setReady(ready); },
+  onStartOnline: () => network?.startMatch(),
+  onReturnLobby: () => { if (network?.isHost) network.endMatch(); },
+  onNameChange: rememberName,
+  onVoiceToggle: () => { void sound.unlock(); voice?.toggle(); },
+  onSoundToggle: async () => { await sound.unlock(); sound.setMuted(!sound.muted); ui.setSoundMuted(sound.muted); },
 });
 
 try {
   view = new GameView(ui.viewport);
   await RAPIER.init();
-  game = new Game(view, ui);
+  game = new Game(view, {
+    render: renderState,
+    toast(message) {
+      if (executingPeer && network?.roundActive && executingPeer !== network.id) {
+        feedback[executingPeer] = { id: ++feedbackSerial, message };
+      } else ui.toast(message);
+    },
+  }, event => { if (!online() || network.isHost) sound.play(event); });
+
+  // The local signal server is used only by localhost browser tests. Published games use PeerJS Cloud.
+  const localSignal = testing && parameters.get('peer') === 'local' && ['localhost', '127.0.0.1'].includes(location.hostname);
+  const peerOptions = localSignal ? { host: location.hostname, port: 4174, path: '/peerjs', secure: false,
+    config: { iceServers: [] } } : {};
+  network = createMultiplayer({
+    status() { ui.setRoom(network.snapshot()); },
+    lobby() {
+      const members = network.players.map(player => player.id);
+      if (members.length > lastMembers.length) sound.play('roomJoin');
+      if (members.length < lastMembers.length) sound.play('roomLeave');
+      lastMembers = members;
+      ui.setRoom(network.snapshot());
+      renderState();
+    },
+    start(players) {
+      cancelGesture(); held.clear(); localMove = 0;
+      remote?.dispose(); remote = null;
+      matchPlayers = players;
+      acks = {}; feedback = {}; feedbackSerial = lastFeedback = 0;
+      pausedLocally = false; pendingAction = null; lastTurn = '';
+      game.reset(players, true);
+      if (!network.isHost) remote = new RemoteMatch(game, event => sound.play(event));
+      ui.setRoom(network.snapshot());
+      renderState();
+    },
+    input: processCommand,
+    frame(frame) {
+      if (!remote?.receive(frame)) return;
+      if (pendingAction !== null && (frame.acks?.[network.id] ?? -1) >= pendingAction) pendingAction = null;
+      const notice = frame.feedback?.[network.id];
+      if (notice && notice.id > lastFeedback) { lastFeedback = notice.id; ui.toast(notice.message); }
+      renderState();
+    },
+    gone(id) {
+      const player = matchPlayers.find(player => player.id === id);
+      if (network.isHost && player) game.forfeitTeam(player.teamId);
+    },
+    reset: resetMatch,
+    voiceStream: (id, stream) => {
+      if (stream) remoteVoiceStreams.add(id); else remoteVoiceStreams.delete(id);
+      voice?.remote(id, stream);
+    },
+    voiceReset: () => { remoteVoiceStreams.clear(); voice?.reset(); },
+    voiceError: () => ui.toast('No se pudo conectar el audio de un jugador. Podés apagar y volver a activar el micrófono.'),
+  }, undefined, peerOptions);
+  voice = createVoice({ setStream: stream => network.setVoiceStream(stream), changed: (status, message) => {
+    voiceStatus = status;
+    if (status === 'off') remoteVoiceStreams.clear();
+    ui.setVoiceState(status, message);
+  } });
+  const savedName = read('guerras-bravas-player-name');
+  network.setName(savedName);
+  ui.setPlayerName(savedName);
+  ui.setSoundMuted(sound.muted);
+  ui.setRoom(network.snapshot());
   ui.setReady();
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('test')) {
-    window.__GB_TEST__ = { snapshot: () => ({ ...game.snapshot(), camera: view.getCameraState(),
-      projectileVelocity: game.projectile ? { ...game.projectile.body.linvel() } : null }) };
+
+  if (testing) {
+    window.__GB_TEST__ = { snapshot: () => ({ ...state(), camera: view.getCameraState(),
+      projectileVelocity: remote ? (remote.playback.latest?.projectile ? { x: remote.playback.latest.projectile.vx, y: remote.playback.latest.projectile.vy } : null)
+        : game.projectile ? { ...game.projectile.body.linvel() } : null,
+      canControl: canControl(), network: network.snapshot(), playback: remote?.playback.stats ?? null,
+      terrainRevision: game.terrain.revision, localPhysicsSteps: game.physicsSteps, sound: sound.snapshot(),
+      voice: { state: voiceStatus, members: network.voiceMembers, remoteStreams: [...remoteVoiceStreams] },
+    }) };
   }
+
   const canvas = view.renderer.domElement;
-  const canUseCamera = () => game.phase === 'aiming' || game.phase === 'resolving';
-  const canFinishAttack = () => gesture?.type === 'attack' && game.phase === 'aiming'
-    && game.active === gesture.unit && game.active.health > 0 && game.selectedWeapon === gesture.weapon;
+  const canUseCamera = () => ['aiming', 'resolving'].includes(state()?.phase);
+  const canFinishAttack = () => gesture?.type === 'attack' && canControl()
+    && state().active?.id === gesture.unit && state().turn === gesture.turn && state().selectedWeapon === gesture.weapon;
   const updateAttack = event => {
     if (!canFinishAttack()) return;
-    const pullback = gesture.x - event.clientX;
-    const distance = Math.abs(pullback);
-    // Pulling either way chooses the opposite firing side; the anchor unloads the shot.
+    const pullback = gesture.x - event.clientX, distance = Math.abs(pullback);
     if (distance >= 4) gesture.facing = Math.sign(pullback);
     const pitch = Math.max(-89.9, Math.min(89.9, gesture.pitch + (gesture.y - event.clientY) * 0.4));
-    game.aim(gesture.facing > 0 ? pitch : 180 - pitch);
-    game.setPower(distance >= 4 ? distance / 2 : 0);
+    aim(gesture.facing > 0 ? pitch : 180 - pitch, distance >= 4 ? Math.min(100, distance / 2) : 0);
     ui.updateAttackGesture({ startX: gesture.x, startY: gesture.y, x: event.clientX, y: event.clientY,
-      power: game.power, pullDirection: -gesture.facing });
+      power: state().power, pullDirection: -gesture.facing });
   };
 
   canvas.addEventListener('pointerdown', event => {
+    const current = state();
     if (event.pointerType !== 'mouse') {
-      if (event.button === 0) game.aimAt(view.screenToWorld(event.clientX, event.clientY));
+      if (event.button === 0 && canControl(current)) {
+        const point = view.screenToWorld(event.clientX, event.clientY);
+        const own = current.units.find(unit => unit.selectable && Math.hypot(unit.x - point.x, unit.y - point.y) < 1.1);
+        if (own && own.id !== current.active.id) dispatch({ type: 'unit', id: own.id });
+        else {
+          let angle = Math.atan2(point.y - current.active.y - 0.15, point.x - current.active.x) * 180 / Math.PI;
+          if (angle < -90) angle += 360;
+          aim(angle);
+        }
+      }
       return;
     }
     if (gesture) return;
     if (event.button === 1 && canUseCamera()) {
       gesture = { type: 'pan', pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       ui.viewport.classList.add('is-panning');
-    } else if (event.button === 0 && game.phase === 'aiming' && game.active.health > 0) {
-      const facing = Math.cos(game.angle * Math.PI / 180) < 0 ? -1 : 1;
-      gesture = { type: 'attack', pointerId: event.pointerId, unit: game.active, weapon: game.selectedWeapon,
-        x: event.clientX, y: event.clientY, facing, pitch: facing > 0 ? game.angle : 180 - game.angle };
+    } else if (event.button === 0 && canControl(current)) {
+      const facing = Math.cos(current.angle * Math.PI / 180) < 0 ? -1 : 1;
+      gesture = { type: 'attack', pointerId: event.pointerId, unit: current.active.id, turn: current.turn,
+        weapon: current.selectedWeapon, x: event.clientX, y: event.clientY, facing,
+        pitch: facing > 0 ? current.angle : 180 - current.angle };
       ui.setAttackGesture(true);
       updateAttack(event);
     } else return;
@@ -87,70 +289,85 @@ try {
     if (!(event.buttons & buttonMask)) { cancelGesture(); return; }
     if (gesture.type === 'pan') {
       view.panByPixels(event.clientX - gesture.x, event.clientY - gesture.y);
-      gesture.x = event.clientX;
-      gesture.y = event.clientY;
-    } else if (canFinishAttack()) {
-      updateAttack(event);
-    } else cancelGesture();
+      gesture.x = event.clientX; gesture.y = event.clientY;
+    } else if (canFinishAttack()) updateAttack(event);
+    else cancelGesture();
   });
   canvas.addEventListener('pointerup', event => {
     if (!gesture || event.pointerId !== gesture.pointerId) return;
     if (event.button === 0) updateAttack(event);
-    const fire = event.button === 0 && canFinishAttack() && game.power > 0;
+    const shouldFire = event.button === 0 && canFinishAttack() && state().power > 0;
     cancelGesture();
-    if (fire) game.fire();
+    if (shouldFire) fire();
   });
   canvas.addEventListener('pointercancel', cancelGesture);
   canvas.addEventListener('lostpointercapture', cancelGesture);
   canvas.addEventListener('auxclick', event => { if (event.button === 1) event.preventDefault(); });
   canvas.addEventListener('wheel', event => {
     if (!canUseCamera() || event.deltaY === 0) return;
-    event.preventDefault();
-    view.zoom(-event.deltaY, event.clientX, event.clientY);
+    event.preventDefault(); view.zoom(-event.deltaY, event.clientX, event.clientY);
   }, { passive: false });
 
-  const held = new Set();
+  document.addEventListener('pointerdown', () => { void sound.unlock(); voice.retryPlayback(); }, { capture: true });
   const editable = element => element instanceof HTMLElement && !!element.closest('input,select,textarea');
-  const updateMovement = () => game.move((held.has('d') || held.has('ArrowRight') ? 1 : 0) - (held.has('a') || held.has('ArrowLeft') ? 1 : 0));
+  const updateMovement = () => move((held.has('d') || held.has('ArrowRight') ? 1 : 0) - (held.has('a') || held.has('ArrowLeft') ? 1 : 0));
   window.addEventListener('keydown', event => {
+    void sound.unlock(); voice.retryPlayback();
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (key === 'Escape' && gesture) { event.preventDefault(); cancelGesture(); return; }
     if (editable(event.target)) return;
     if (event.target instanceof HTMLElement && event.target.closest('button') && ['Enter', ' '].includes(event.key)) return;
     if (['a', 'd', 'ArrowLeft', 'ArrowRight'].includes(key)) { event.preventDefault(); held.add(key); updateMovement(); }
     if (event.repeat) return;
-    if (key === ' ' || key === 'w') { event.preventDefault(); game.jump(); }
-    if (key === 'Enter') { event.preventDefault(); cancelGesture(); game.fire(); }
-    if (key === 'Escape' || key === 'p') {
-      event.preventDefault();
-      cancelGesture();
-      game.togglePause();
-    }
-    if (key === 'ArrowUp') { event.preventDefault(); game.aim(game.angle + 2); }
-    if (key === 'ArrowDown') { event.preventDefault(); game.aim(game.angle - 2); }
-    if (key === 'q' || key === 'e') {
-      const options = game.units.filter(unit => game.selectable(unit));
-      const current = options.indexOf(game.active);
-      const next = options[(current + (key === 'q' ? -1 : 1) + options.length) % options.length];
-      if (next) { cancelGesture(); game.selectUnit(next.id); }
+    if (key === ' ' || key === 'w') { event.preventDefault(); dispatch({ type: 'jump' }); }
+    if (key === 'Enter') { event.preventDefault(); fire(); }
+    if (key === 'Escape' || key === 'p') { event.preventDefault(); pause(); }
+    if (key === 'ArrowUp') { event.preventDefault(); aim(state().angle + 2); }
+    if (key === 'ArrowDown') { event.preventDefault(); aim(state().angle - 2); }
+    if ((key === 'q' || key === 'e') && canControl()) {
+      const current = state(), options = current.units.filter(unit => unit.selectable);
+      const index = options.findIndex(unit => unit.id === current.active.id);
+      const next = options[(index + (key === 'q' ? -1 : 1) + options.length) % options.length];
+      if (next) { cancelGesture(); dispatch({ type: 'unit', id: next.id }); }
     }
   });
   window.addEventListener('keyup', event => {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    held.delete(key);
+    if (!held.delete(key)) return;
     updateMovement();
   });
-  window.addEventListener('blur', () => { cancelGesture(); held.clear(); game.move(0); });
+  window.addEventListener('blur', releaseControls);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancelGesture();
-    if (document.hidden && (game.phase === 'aiming' || game.phase === 'resolving')) game.togglePause();
+    if (!document.hidden) return;
+    releaseControls();
+    if (online()) { pausedLocally = true; renderState(); }
+    else if (['aiming', 'resolving'].includes(game.phase)) game.togglePause();
   });
+  window.addEventListener('pagehide', () => { voice.dispose(); network.leave(); sound.dispose(); });
 
-  let previous = performance.now();
+  let previous = performance.now(), snapshotTime = 0, remoteUiTime = 0;
   function frame(now) {
     const dt = Math.min((now - previous) / 1000, 0.08);
     previous = now;
-    game.update(dt);
+    if (remote) {
+      remote.update(dt);
+      remoteUiTime += dt;
+      if (remoteUiTime > 0.08) { renderState(); remoteUiTime = 0; }
+      if (localMove && canControl() && now - lastMoveSent > 200) move(localMove);
+    } else {
+      if (online() && game.moveInput && !ownsTurn(game.snapshot()) && now - lastRemoteMoveAt > 850) game.move(0);
+      game.update(dt);
+      if (online() && network.isHost) {
+        snapshotTime += dt;
+        if (snapshotTime >= 0.05) { snapshotTime %= 0.05; network.broadcastFrame(makeMatchFrame(game, acks, feedback)); }
+      }
+    }
+    const current = state();
+    const turn = `${current?.turn}:${current?.active?.id}`;
+    if (turn !== lastTurn) {
+      if (lastTurn) { cancelGesture(); held.clear(); localMove = 0; }
+      lastTurn = turn;
+    }
     if (gesture && (gesture.type === 'attack' ? !canFinishAttack() : !canUseCamera())) cancelGesture();
     view.render(dt);
     requestAnimationFrame(frame);

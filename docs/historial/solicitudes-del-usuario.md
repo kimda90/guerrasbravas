@@ -83,3 +83,9 @@ La aclaración precisa el gesto anterior: la carga empieza en 0 y depende de tir
 > ahora solo se puede disparar para un lado.
 
 La regla se corrige para que el arrastre elija el lado del tiro desde cualquier orientación previa: izquierda para disparar a la derecha y derecha para disparar a la izquierda. La distancia horizontal carga la potencia; volver al clic descarga y cruzarlo invierte el tiro manteniendo el botón presionado. La elevación ajustada con el eje vertical se conserva al invertir el lado. Ver [controles con mouse](../implementacion/poc.md#controles-con-mouse).
+
+## Multijugador online y audio
+
+**Resumen del pedido; no es una transcripción literal:** incorporar juego online tomando como referencia Carrera de Bondis, con selección de equipo por jugador, voz, ranking de la partida y efectos de sonido.
+
+Resultado implementado: salas de 2–4 jugadores por código, selección exclusiva y preparación, anfitrión autoritativo, presentación remota interpolada, micrófono opcional apagado inicialmente, marcador de la partida y silencio persistente de SFX. La referencia usada es la revisión `f8dd7ddbf021cb56725b2b0f6023dffafac1e3ad` de Bondis. Ver [guía de multijugador](../implementacion/multijugador.md) para controles, arquitectura, límites y verificación; el pedido no se interpreta como cuentas o ranking global.
