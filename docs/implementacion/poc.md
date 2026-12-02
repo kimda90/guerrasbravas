@@ -17,7 +17,7 @@ La representación es low poly 2.5D: personajes, objetos y terreno tienen volume
 | Partida | 2–4 equipos, cuatro unidades cada uno, 100 puntos de vida por unidad. |
 | Turnos | 25 segundos; el personaje inicial rota 1 → 2 → 3 → 4 → 1 por equipo, salteando eliminados. Se puede cambiar antes de moverse o consumir. |
 | Movimiento | Caminar y saltar; presupuesto horizontal de 5,4 unidades de mundo y costo de 0,6 por salto. |
-| Artillería | Ángulo de −90° a 270° y potencia de 15 a 100; proyectiles con gravedad, colisiones y empuje. |
+| Artillería | Ángulo de −90° a 270° y potencia de 0 a 100; proyectiles con gravedad, colisiones y empuje. |
 | Destrucción | El petardo resta un área circular al terreno y reconstruye sus mallas y colisiones. Las unidades pierden el apoyo si el suelo desaparece. |
 | Daño | Impactos, explosiones, caídas, zonas de botella rota y agua. Hay fuego amigo. |
 | Formaciones | Un aliado cercano aporta +10 % de ataque y defensa; dos o más aportan +15 %. |
@@ -31,9 +31,11 @@ La representación es low poly 2.5D: personajes, objetos y terreno tienen volume
 
 El ataque usa un gesto continuo sobre el escenario, con el botón izquierdo mantenido:
 
-1. Presionar comienza a preparar el ataque con el ángulo y la potencia actuales.
-2. Arrastrar arriba/abajo aumenta/reduce el ángulo; arrastrar derecha/izquierda aumenta/reduce la potencia. Ambos ejes se pueden combinar.
-3. Soltar ejecuta el arma o herramienta una sola vez. Esc cancela el gesto sin gastar el objeto; el ángulo y la potencia ajustados quedan disponibles.
+1. Presionar fija el punto inicial del gesto y empieza una **carga nueva en 0**, independientemente de la potencia anterior.
+2. Tirar horizontalmente hacia atrás carga el tiro según la distancia desde ese punto: hacia la izquierda si el tiro va a la derecha, o hacia la derecha si va a la izquierda. La potencia se limita a **0–100**; volver hacia el punto inicial la reduce.
+3. Arrastrar hacia arriba eleva la trayectoria y hacia abajo la baja, tanto al mirar a la derecha como a la izquierda. Este ajuste vertical es independiente de la carga horizontal; ambos ejes se pueden combinar.
+4. Soltar con carga ejecuta el arma o herramienta **una sola vez**. Soltar en 0 descarta el gesto sin gastar munición ni terminar el turno.
+5. Esc cancela el gesto sin ejecutar la acción ni gastar el objeto.
 
 Pausar, perder el foco, cambiar de unidad o terminar el turno también cancela un ataque pendiente. La captura del puntero permite terminar el arrastre aunque el cursor salga del área de la cancha.
 

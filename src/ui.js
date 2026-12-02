@@ -57,8 +57,8 @@ function text(element, value) {
 
 const helpMarkup = `
   <div class="help-shot">
-    <strong>${icon('cursor')} ARRASTRÁ. APUNTÁ. SOLTÁ.</strong>
-    <p>Mantené el botón izquierdo en la cancha. Arriba aumenta el ángulo; abajo lo reduce. Derecha suma potencia; izquierda la baja. Soltá para lanzar.</p>
+    <strong>${icon('cursor')} TIRÁ HACIA ATRÁS PARA CARGAR</strong>
+    <p>Mantené el botón izquierdo. La carga empieza en cero: si apuntás a la derecha, tirá a la izquierda; si apuntás a la izquierda, tirá a la derecha. Arriba aumenta el ángulo; abajo lo reduce. Soltá para lanzar. Sin tirar hacia atrás, no hay disparo.</p>
     <span><kbd>ESC</kbd> cancela el disparo</span>
   </div>
   <div class="help-grid">
@@ -107,11 +107,12 @@ export class GameUI {
           </fieldset>
           <button id="play-button" class="play-button" disabled aria-label="Jugar"><span>PREPARANDO CANCHA…</span>${icon('arrow')}</button>
           <p class="ready-note"><span class="loading-dot"></span><span id="ready-note">Un momento: acomodando las sillas.</span></p>
-          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Arrastrá para apuntar. Soltá para lanzar.</span><span class="menu-camera mouse-only">↑↓ ángulo · ←→ potencia · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Ajustá el ángulo y la potencia. Tocá LANZAR.</span></div>
+          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené apretado. Tirá hacia atrás para cargar.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Ajustá el ángulo y la potencia. Tocá LANZAR.</span></div>
           <p class="menu-footnote">Mismo dispositivo. Los personajes rotan en cada turno.</p>
         </section>
 
         <div class="match-hud" hidden>
+          <svg id="attack-pullback" class="attack-pullback" aria-hidden="true" hidden><line id="pullback-line"/><circle id="pullback-anchor" r="4"/><circle id="pullback-handle" r="9"/></svg>
           <aside class="unit-panel" aria-label="Personaje activo">
             <div class="unit-heading"><span class="eyebrow">TU TURNO</span><div class="timer" aria-label="Tiempo restante"><strong id="turn-seconds">25</strong><span>s</span></div></div>
             <h2 id="unit-name">Esperando turno</h2>
@@ -128,8 +129,8 @@ export class GameUI {
           <p class="rotate-hint">Mejor en horizontal</p>
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
-          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá para apuntar · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
-          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span>←→ Potencia</span><i aria-hidden="true">·</i><strong>Soltá para lanzar</strong><i aria-hidden="true">·</i><span>Esc cancela</span></div>
+          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Tirá hacia atrás para cargar · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
+          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">Tirá hacia atrás para cargar</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
           <section class="bottom-dock" aria-label="Inventario y puntería">
             <div class="arsenal-panel">
@@ -138,7 +139,7 @@ export class GameUI {
               <div class="consumable-bar"><span class="consumable-caption">ANTES DE<br>MOVERTE</span>${CONSUMABLES.map(item => `<button class="consumable-button" data-consume="${item.id}" aria-label="Usar ${item.name}" title="${escapeHTML(item.description)}">${icon(item.id)}<span><b>${item.name}</b><small>${item.label}</small></span><strong class="consumable-count">0</strong></button>`).join('')}</div>
             </div>
             <div class="aim-panel">
-              <div class="aim-controls"><label class="aim-row" for="angle"><span>ÁNGULO</span><input id="angle" type="range" min="-90" max="270" value="42" step="1" aria-label="Ángulo de lanzamiento"><output for="angle" id="angle-value">42°</output></label><label class="aim-row" for="power"><span>POTENCIA</span><input id="power" type="range" min="15" max="100" value="65" step="1" aria-label="Potencia de lanzamiento"><output for="power" id="power-value">65%</output></label></div>
+              <div class="aim-controls"><label class="aim-row" for="angle"><span>ÁNGULO</span><input id="angle" type="range" min="-90" max="270" value="42" step="1" aria-label="Ángulo de lanzamiento"><output for="angle" id="angle-value">42°</output></label><label class="aim-row" for="power"><span>POTENCIA</span><input id="power" type="range" min="0" max="100" value="65" step="1" aria-label="Potencia de lanzamiento"><output for="power" id="power-value">65%</output></label></div>
               <div class="action-row"><button id="fire-button" class="fire-button"><span>LANZAR</span><kbd>ENTER</kbd>${icon('arrow')}</button><button id="skip-button" class="skip-button">Pasar turno <span>→</span></button></div>
             </div>
           </section>
@@ -256,6 +257,31 @@ export class GameUI {
     const enabled = Boolean(active) && this.state?.phase === 'aiming';
     this.shell.classList.toggle('is-attack-gesture', enabled);
     this.elements['attack-gesture'].hidden = !enabled;
+    this.elements['attack-pullback'].toggleAttribute('hidden', true);
+    if (enabled) {
+      text(this.elements['pullback-charge'], '0%');
+      text(this.elements['pullback-direction'], 'Tirá hacia atrás para cargar');
+      text(this.elements['pullback-release'], 'Sin carga no hay disparo');
+    }
+  }
+
+  updateAttackGesture({ startX, startY, x, y, power, pullDirection }) {
+    if (this.elements['attack-gesture'].hidden || ![startX, startY, x, y].every(Number.isFinite)) return;
+    const rect = this.shell.getBoundingClientRect();
+    const svg = this.elements['attack-pullback'];
+    const x1 = startX - rect.left, y1 = startY - rect.top, x2 = x - rect.left, y2 = y - rect.top;
+    svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+    for (const [name, value] of Object.entries({ x1, y1, x2, y2 })) this.elements['pullback-line'].setAttribute(name, value);
+    this.elements['pullback-anchor'].setAttribute('cx', x1);
+    this.elements['pullback-anchor'].setAttribute('cy', y1);
+    this.elements['pullback-handle'].setAttribute('cx', x2);
+    this.elements['pullback-handle'].setAttribute('cy', y2);
+    const charge = Math.round(Math.max(0, Math.min(100, Number(power) || 0)));
+    text(this.elements['pullback-charge'], `${charge}%`);
+    text(this.elements['pullback-direction'], `${pullDirection < 0 ? '← ' : ''}Tirá hacia atrás para cargar${pullDirection > 0 ? ' →' : ''}`);
+    text(this.elements['pullback-release'], charge > 0 ? 'Soltá para lanzar' : 'Sin carga no hay disparo');
+    svg.classList.toggle('is-charged', charge > 0);
+    svg.toggleAttribute('hidden', false);
   }
 
   render(state) {
@@ -365,7 +391,7 @@ export class GameUI {
     this.syncRange('angle', state.angle ?? 42, '°', !aiming);
     this.syncRange('power', state.power ?? 65, '%', !aiming || !['projectile', 'mobility'].includes(selected.type));
     const selectedInventory = inventory.find(item => item.id === selected.id);
-    this.elements['fire-button'].disabled = !aiming || !active || !(selectedInventory?.available ?? (selectedInventory?.count || 0) > 0);
+    this.elements['fire-button'].disabled = !aiming || !active || !(selectedInventory?.available ?? (selectedInventory?.count || 0) > 0) || (selected.type === 'projectile' && state.power <= 0);
     const fireLabel = selected.type === 'melee' ? 'GOLPEAR' : selected.type === 'ray' ? 'DISPARAR' : selected.type === 'mobility' ? 'SALTAR' : selected.type === 'barrier' ? 'COLOCAR' : 'LANZAR';
     text(this.elements['fire-button'].querySelector('span'), state.phase === 'resolving' ? 'EN JUEGO…' : fireLabel);
     this.elements['skip-button'].disabled = !aiming;

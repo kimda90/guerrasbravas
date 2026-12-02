@@ -71,3 +71,9 @@ Resultado: [POC de navegador con Three.js y Rapier](../implementacion/poc.md), p
 > click boton del medio para moverse en el mapa, scroll up/down para zoom in/out
 
 Resultado: rotación automática de unidades, ataque por arrastre y control manual de cámara. El POC interpreta soltar el botón izquierdo como ejecución del ataque. Ver [controles con mouse](../implementacion/poc.md#controles-con-mouse).
+
+## Aclaración del gesto de pool
+
+> deberia funcionar como un juego de pool. Clickear, tirar para atras para la potencia, subir y bajar para el angulo, soltar.
+
+La aclaración precisa el gesto anterior: la carga empieza en 0 y depende de tirar horizontalmente hacia atrás desde el clic, en sentido opuesto al tiro. Volver al punto inicial reduce la potencia; el eje vertical ajusta la trayectoria de manera independiente. Soltar con carga ejecuta una vez y soltar en 0 no gasta munición ni termina el turno. Ver [controles con mouse](../implementacion/poc.md#controles-con-mouse).

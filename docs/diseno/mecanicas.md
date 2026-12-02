@@ -43,8 +43,8 @@ Tener más unidades proporciona más posiciones desde las que actuar, pero no m�
 2. **Consumible opcional.** Usar como máximo uno, antes del primer movimiento. El uso pertenece a la misma activación que el movimiento y el ataque posteriores.
 3. **Reposicionarse.** Caminar y saltar dentro de un presupuesto de desplazamiento.
 4. **Elegir arma o herramienta.** El inventario disponible incluye los objetos propios y los de aliados que estén directamente cerca en ese momento.
-5. **Apuntar.** Mantener el botón izquierdo y arrastrar verticalmente ajusta el ángulo; horizontalmente ajusta la potencia.
-6. **Ejecutar una acción principal.** Soltar el botón izquierdo ejecuta el ataque o herramienta y termina la intervención del jugador. Esc cancela la preparación. Los deslizadores y el botón de acción siguen disponibles.
+5. **Apuntar.** Mantener el botón izquierdo inicia una carga en 0. Tirar horizontalmente hacia atrás respecto de la dirección del tiro carga la potencia; volver hacia el clic la reduce. Arrastrar arriba o abajo eleva o baja la trayectoria, independientemente de la carga y del lado al que se mire.
+6. **Ejecutar una acción principal.** Soltar el botón izquierdo con carga ejecuta una vez el ataque o herramienta y termina la intervención del jugador. Soltar en 0 no consume munición ni termina el turno. Esc cancela la preparación. Los deslizadores y el botón de acción siguen disponibles.
 7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas; después juega el siguiente equipo.
 
 El consumible conserva la acción principal. La bandera de movilidad y la valla son herramientas que sí consumen esa acción. Recoger una entrega no consume el ataque. Un consumible recogido después de comenzar a moverse queda disponible para una activación posterior.
@@ -73,13 +73,15 @@ Las formaciones y las entregas agregan otra decisión: permanecer junto a aliado
 
 La propuesta para los objetos arrojadizos incluye:
 
-- Ángulo de lanzamiento y potencia regulables.
+- Ángulo de lanzamiento y potencia regulables; el POC usa una carga de 0 a 100 basada en la distancia de retroceso desde el clic inicial.
 - Gravedad consistente.
 - Previsualización corta del inicio de la trayectoria, sin indicar normalmente el punto exacto de caída.
 - Comportamientos propios: detenerse, rebotar, rodar o romperse.
 - Colisiones con terreno, rivales y aliados.
 
 Los cigarros locos amplían temporalmente la previsualización; su regla figura en [Power-ups y consumibles](power-ups-y-consumibles.md).
+
+El gesto solicitado es similar al pool: para un tiro hacia la derecha se tira el mouse hacia la izquierda; para un tiro hacia la izquierda, hacia la derecha. Cada clic empieza una carga nueva y el movimiento vertical modifica únicamente el ángulo. Ver [controles del POC](../implementacion/poc.md#controles-con-mouse).
 
 ### Viento
 

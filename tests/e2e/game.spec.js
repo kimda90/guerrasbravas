@@ -86,31 +86,87 @@ test('consumables change movement and are locked after consuming or moving', asy
   expect(errors).toEqual([]);
 });
 
-test('left drag adjusts angle and power separately and releases one attack', async ({ page }) => {
+for (const { facing, angle, direction } of [
+  { facing: 'right', angle: 42, direction: 1 },
+  { facing: 'left', angle: 138, direction: -1 },
+]) {
+  test(`pulling back while facing ${facing} charges an independently aimed attack`, async ({ page }) => {
+    const errors = captureErrors(page);
+    await startMatch(page);
+    await setSlider(page, '#angle', angle);
+    await setSlider(page, '#power', 85);
+    const moveKey = direction > 0 ? 'a' : 'd';
+    await page.keyboard.down(moveKey);
+    await expect.poll(async () => (await snapshot(page)).active.moved).toBe(true);
+    await page.keyboard.up(moveKey);
+    const before = await snapshot(page);
+    expect(before.angle).toBe(angle);
+    await page.mouse.move(700, 460);
+    await page.mouse.down();
+    await expect(page.locator('#attack-gesture')).toBeVisible();
+    const pressed = await snapshot(page);
+    expect(pressed.angle).toBe(angle);
+    expect(pressed.power).toBe(0);
+
+    await page.mouse.move(700, 400, { steps: 4 });
+    const vertical = await snapshot(page);
+    expect((vertical.angle - angle) * direction).toBeGreaterThan(0);
+    expect(vertical.power).toBe(0);
+    expect(vertical.phase).toBe('aiming');
+    expect(vertical.projectile).toBe(false);
+
+    await page.mouse.move(700 - direction * 120, 400, { steps: 5 });
+    const charged = await snapshot(page);
+    expect(charged.angle).toBe(vertical.angle);
+    expect(charged.power).toBeCloseTo(60, 0);
+    expect(charged.phase).toBe('aiming');
+    expect(charged.projectile).toBe(false);
+
+    await page.mouse.move(700 - direction * 240, 400, { steps: 4 });
+    expect((await snapshot(page)).power).toBe(100);
+    await page.mouse.move(700 - direction * 120, 400, { steps: 4 });
+    expect((await snapshot(page)).power).toBeCloseTo(60, 0);
+    await page.mouse.up();
+    await expect(page.locator('#attack-gesture')).toBeHidden();
+    const fired = await snapshot(page);
+    expect(fired.phase).toBe('resolving');
+    expect(fired.projectile).toBe(true);
+    expect(fired.inventory.find(item => item.id === 'chair').ownCount)
+      .toBe(before.inventory.find(item => item.id === 'chair').ownCount - 1);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('clicking, pulling forward, and unloading to the anchor release without spending a turn', async ({ page }) => {
   const errors = captureErrors(page);
   await startMatch(page);
   const before = await snapshot(page);
-  await page.mouse.move(700, 460);
-  await page.mouse.down();
-  await expect(page.locator('#attack-gesture')).toBeVisible();
-  await page.mouse.move(700, 370, { steps: 5 });
-  const vertical = await snapshot(page);
-  expect(vertical.angle).toBeGreaterThan(before.angle);
-  expect(vertical.power).toBe(before.power);
-  expect(vertical.phase).toBe('aiming');
-  expect(vertical.projectile).toBe(false);
-  await page.mouse.move(790, 370, { steps: 5 });
-  const horizontal = await snapshot(page);
-  expect(horizontal.angle).toBe(vertical.angle);
-  expect(horizontal.power).toBeGreaterThan(vertical.power);
-  expect(horizontal.phase).toBe('aiming');
-  const chairs = horizontal.inventory.find(item => item.id === 'chair').ownCount;
-  await page.mouse.up();
-  await expect(page.locator('#attack-gesture')).toBeHidden();
-  const fired = await snapshot(page);
-  expect(fired.phase).toBe('resolving');
-  expect(fired.projectile).toBe(true);
-  expect(fired.inventory.find(item => item.id === 'chair').ownCount).toBe(chairs - 1);
+  for (const { angle, direction } of [{ angle: 42, direction: 1 }, { angle: 138, direction: -1 }]) {
+    await setSlider(page, '#angle', angle);
+    for (const action of ['click', 'forward', 'unload']) {
+      await setSlider(page, '#power', 85);
+      await page.mouse.move(700, 460);
+      await page.mouse.down();
+      expect((await snapshot(page)).power).toBe(0);
+      if (action === 'forward') await page.mouse.move(700 + direction * 100, 460, { steps: 4 });
+      if (action === 'unload') {
+        await page.mouse.move(700 - direction * 100, 460, { steps: 4 });
+        expect((await snapshot(page)).power).toBeGreaterThan(0);
+        await page.mouse.move(700, 460, { steps: 4 });
+      }
+      expect((await snapshot(page)).power).toBe(0);
+      await page.mouse.up();
+      await expect(page.locator('#attack-gesture')).toBeHidden();
+      await expect(page.locator('#fire-button')).toBeDisabled();
+      await page.keyboard.press('Enter');
+      const released = await snapshot(page);
+      expect(released.phase).toBe('aiming');
+      expect(released.active.id).toBe(before.active.id);
+      expect(released.projectile).toBe(false);
+      expect(released.inventory.find(item => item.id === 'chair').ownCount)
+        .toBe(before.inventory.find(item => item.id === 'chair').ownCount);
+    }
+  }
   expect(errors).toEqual([]);
 });
 
@@ -119,11 +175,13 @@ test('Escape and lost window focus cancel a pending mouse attack', async ({ page
   await startMatch(page);
   const before = await snapshot(page);
   for (const cancel of ['escape', 'blur']) {
+    await setSlider(page, '#angle', 42);
     await page.locator('#power').focus();
     await page.mouse.move(700, 460);
     await page.mouse.down();
-    await page.mouse.move(760, 420, { steps: 3 });
+    await page.mouse.move(640, 420, { steps: 3 });
     await expect(page.locator('#attack-gesture')).toBeVisible();
+    expect((await snapshot(page)).power).toBeGreaterThan(0);
     if (cancel === 'escape') {
       await page.locator('#angle').focus();
       await page.keyboard.press('Escape');

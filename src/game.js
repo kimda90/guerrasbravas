@@ -172,7 +172,7 @@ export class Game {
     this.aim(angle);
   }
 
-  setPower(power) { this.power = clamp(Number(power), 15, 100); this.dirty = true; }
+  setPower(power) { this.power = clamp(Number(power), 0, 100); this.dirty = true; }
   move(direction) { this.moveInput = this.phase === 'aiming' ? direction : 0; }
 
   jump() {
@@ -199,6 +199,7 @@ export class Game {
   fire() {
     if (this.phase !== 'aiming' || !isAlive(this.active)) return;
     const unit = this.active, weapon = ITEMS[this.selectedWeapon];
+    if (weapon.type === 'projectile' && this.power <= 0) return;
     if (!inventoryFor(unit, this.units, this.lineClear, weapon.id).count) {
       this.ui.toast('Ese objeto ya no está al alcance. Elegí otro.');
       this.selectWeapon('brick');
@@ -609,6 +610,10 @@ export class Game {
     if (weapon.type !== 'projectile' && weapon.type !== 'ray') { this.view.setTrajectory([]); return; }
     const direction = this.shotVector(), origin = this.shotOrigin();
     const points = [origin];
+    if (weapon.type === 'projectile' && this.power === 0) {
+      this.view.setTrajectory([origin, { x: origin.x + direction.x * 3, y: origin.y + direction.y * 3 }]);
+      return;
+    }
     if (weapon.type === 'ray') {
       const hit = this.world.castRay(new RAPIER.Ray(origin, direction), 60, true, undefined, undefined, this.active.collider, this.active.body);
       const distance = Math.min(hit?.timeOfImpact ?? 60, 14);

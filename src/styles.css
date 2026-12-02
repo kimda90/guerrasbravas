@@ -140,9 +140,17 @@ kbd { font-family: inherit; border: 1px solid currentColor; border-bottom-width:
 .keyboard-hint span { display: flex; align-items: center; gap: 4px; }
 .keyboard-hint b { color: var(--gold); font-size: 9px; letter-spacing: .3px; margin-right: 3px; }
 .keyboard-hint kbd { background: rgba(23,44,57,.5); }
+.attack-pullback { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; color: var(--paper); pointer-events: none; }
+.attack-pullback.is-charged { color: var(--gold); }
+.attack-pullback line { stroke: currentColor; stroke-width: 3; stroke-dasharray: 5 5; stroke-linecap: round; }
+.attack-pullback circle { stroke: currentColor; stroke-width: 2; fill: var(--ink); }
+.attack-pullback #pullback-anchor { fill: var(--paper); stroke: var(--ink); }
+.attack-pullback.is-charged #pullback-handle { fill: var(--gold); stroke: var(--ink); }
 .attack-gesture { position: absolute; left: 50%; bottom: calc(var(--dock-height, 180px) + 34px); transform: translateX(-50%); max-width: calc(100% - 48px); width: max-content; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 12px 17px; border: 1px solid rgba(255,206,71,.6); border-radius: 8px; background: rgba(23,44,57,.94); color: var(--paper); box-shadow: 0 4px 20px rgba(14,29,39,.2); font-size: 12px; font-weight: 600; line-height: 1.4; pointer-events: none; user-select: none; }
 .attack-gesture strong { color: var(--gold); }
 .attack-gesture i { font-style: normal; opacity: .5; }
+.gesture-charge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 4px; background: rgba(255,206,71,.13); font-size: 9px; letter-spacing: .4px; }
+.gesture-charge output { min-width: 33px; color: var(--gold); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; letter-spacing: 0; }
 .game-shell.is-attack-gesture .keyboard-hint { visibility: hidden; }
 .touch-pad { position: absolute; bottom: 220px; left: 25px; display: none; gap: 6px; }
 .touch-pad button { width: 48px; height: 46px; display: grid; place-items: center; background: rgba(248,243,232,.94); color: var(--ink); border: 1px solid rgba(255,255,255,.65); border-radius: 9px; touch-action: none; box-shadow: 0 3px 9px rgba(23,44,57,.2); }

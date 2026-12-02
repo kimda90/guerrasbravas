@@ -70,3 +70,11 @@ El usuario pidió rotar la unidad inicial de cada turno, controlar ángulo/poten
 La unidad inicial ahora sigue el orden circular del plantel de cada equipo, saltea personajes eliminados y continúa después del que efectivamente jugó. Esto reemplaza el comportamiento inicial que alternaba entre las primeras unidades elegibles.
 
 El botón izquierdo mantenido prepara el ataque; el arrastre vertical ajusta el ángulo, el horizontal ajusta la potencia y soltar dispara. Esc, pausa y pérdida de foco cancelan el gesto pendiente. El botón central arrastra el mapa y la rueda controla el zoom sobre la posición del cursor. Se actualizaron las instrucciones y se conservaron los controles de teclado, botones y pantalla táctil.
+
+## 8. Aclaración del gesto de pool
+
+El usuario precisó que la potencia se carga **tirando hacia atrás** desde el clic, mientras subir y bajar ajusta el ángulo, y soltar ejecuta. La [aclaración literal](solicitudes-del-usuario.md#aclaración-del-gesto-de-pool) se conserva junto con el pedido anterior.
+
+Esta corrección reemplaza la interpretación que partía de la potencia anterior y usaba una dirección horizontal fija para aumentarla. Cada carga empieza en **0** y llega hasta **100** según el retroceso: izquierda para un tiro hacia la derecha, derecha para uno hacia la izquierda. Acercarse al punto inicial reduce la carga. El movimiento vertical eleva o baja la trayectoria en cualquiera de las dos orientaciones y no agrega potencia.
+
+Soltar con carga ejecuta una sola acción; soltar en 0 no gasta munición ni termina el turno. Esc cancela la preparación. La rotación de unidades, el arrastre de cámara con botón central y el zoom con rueda conservan sus reglas.

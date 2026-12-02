@@ -26,7 +26,7 @@ El objetivo creativo propuesto es que apuntar, empujar y romper apoyos sean mane
 | R12 | Construir el POC usando Three.js y Rapier. | [Implementación](implementacion/poc.md) |
 | R13 | Configurar una acción para publicar automáticamente al subir commits. | [Publicación](implementacion/poc.md#publicación-automática) |
 | R14 | Empezar cada turno con una unidad distinta e ir rotando. | [Turnos y controles](implementacion/poc.md) |
-| R15 | Apuntar y disparar con mouse como en pool: clic para empezar, arrastre vertical para ángulo y horizontal para potencia. | [Controles con mouse](implementacion/poc.md#controles-con-mouse) |
+| R15 | Apuntar y disparar con mouse como en pool: clic, tirar hacia atrás para cargar potencia, subir/bajar para ajustar el ángulo y soltar. | [Controles con mouse](implementacion/poc.md#controles-con-mouse) |
 | R16 | Desplazar el mapa con el botón central y controlar el zoom con la rueda. | [Controles con mouse](implementacion/poc.md#controles-con-mouse) |
 
 ## Propuestas vigentes para probar
@@ -41,6 +41,7 @@ Estas propuestas concretan el brief. El POC implementa una primera versión juga
 | Vida y victoria | 100 puntos iniciales; gana el último equipo con unidades. |
 | Ritmo | Objetivo de 10–15 minutos por partida, sujeto a prueba. |
 | Movimiento | Caminar y saltar con presupuesto de distancia, además del reloj. |
+| Control de tiro | Cada clic inicia una carga en 0; tirar en sentido opuesto al tiro aumenta la potencia hasta 100 y volver al punto inicial la reduce. El ajuste vertical del ángulo es independiente. Soltar en 0 no consume munición ni termina el turno. |
 | Acción principal | Atacar o usar una herramienta termina el turno; después se resuelven impactos, empujes y caídas. |
 | Consumibles | Uno por activación, antes del primer movimiento; conserva la acción principal. |
 | Inventario | Individual, con acceso a inventarios de aliados directamente cercanos. |

@@ -47,6 +47,17 @@ try {
   const canUseCamera = () => game.phase === 'aiming' || game.phase === 'resolving';
   const canFinishAttack = () => gesture?.type === 'attack' && game.phase === 'aiming'
     && game.active === gesture.unit && game.active.health > 0 && game.selectedWeapon === gesture.weapon;
+  const updateAttack = event => {
+    if (!canFinishAttack()) return;
+    const initialPitch = gesture.facing > 0 ? gesture.angle : 180 - gesture.angle;
+    // Keep the firing side fixed while the vertical drag raises or lowers the aim.
+    const pitch = Math.max(-89.9, Math.min(89.9, initialPitch + (gesture.y - event.clientY) * 0.4));
+    game.aim(gesture.facing > 0 ? pitch : 180 - pitch);
+    const pullback = (gesture.x - event.clientX) * gesture.facing;
+    game.setPower(pullback >= 4 ? pullback / 2 : 0);
+    ui.updateAttackGesture({ startX: gesture.x, startY: gesture.y, x: event.clientX, y: event.clientY,
+      power: game.power, pullDirection: -gesture.facing });
+  };
 
   canvas.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'mouse') {
@@ -59,8 +70,10 @@ try {
       ui.viewport.classList.add('is-panning');
     } else if (event.button === 0 && game.phase === 'aiming' && game.active.health > 0) {
       gesture = { type: 'attack', pointerId: event.pointerId, unit: game.active, weapon: game.selectedWeapon,
-        x: event.clientX, y: event.clientY, angle: game.angle, power: game.power };
+        x: event.clientX, y: event.clientY, angle: game.angle,
+        facing: Math.cos(game.angle * Math.PI / 180) < 0 ? -1 : 1 };
       ui.setAttackGesture(true);
+      updateAttack(event);
     } else return;
     event.preventDefault();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -75,13 +88,13 @@ try {
       gesture.x = event.clientX;
       gesture.y = event.clientY;
     } else if (canFinishAttack()) {
-      game.aim(gesture.angle + (gesture.y - event.clientY) * 0.4);
-      game.setPower(gesture.power + (event.clientX - gesture.x) / 3);
+      updateAttack(event);
     } else cancelGesture();
   });
   canvas.addEventListener('pointerup', event => {
     if (!gesture || event.pointerId !== gesture.pointerId) return;
-    const fire = event.button === 0 && canFinishAttack();
+    if (event.button === 0) updateAttack(event);
+    const fire = event.button === 0 && canFinishAttack() && game.power > 0;
     cancelGesture();
     if (fire) game.fire();
   });
