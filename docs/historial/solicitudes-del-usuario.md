@@ -1,0 +1,57 @@
+# Pedidos relevantes del usuario
+
+**Fuente:** conversación de diseño consolidada el 2026-12-02. Los mensajes repetidos se agrupan; este documento conserva los pedidos sustantivos, no pretende ser una transcripción completa de todos los mensajes o herramientas.
+
+## Relevamiento
+
+> Genera un listado de todos los equipos de futbol que existen en argentina.
+
+> recortemos a solo primera y ascenso
+
+> podrias agregar las colores del club y una descripcion de las camisetas?
+
+Resultado: [datos y fuentes de clubes](../../data/clubes/README.md).
+
+## Brief del juego y referencias
+
+> Estamos haciendo un juego tipo worms gunbound; 2D de terreno destructible con unidades desperdigadas en el espacio. En vez de tanques o gusanos, son barras bravas que se tiran con diferentes objetos usuales en las peleas de barras (sillas, banderas, palos, armas blancas, pistolas, etc).
+>
+> Ahora necesito algunas imagenes de referencia. Quisiera que sea low poly 2.5D.
+
+Resultado: [dirección visual](../arte/direccion-visual.md) y [referencias](../arte/referencias.md).
+
+## Escala de la cámara
+
+> Podemos hacer una version más alejada en la que hayan más unidades?
+
+Después de recibir la vista panorámica:
+
+> Ok, me parece espectacular.
+
+Esta aceptación corresponde al resultado visual; los números de unidades de la propuesta de juego se mantienen como valores a definir.
+
+## Diseño
+
+> Ahora quiero definir lo siguiente:
+>
+> - mecanicas
+> - locaciones
+> - armas
+
+Resultado: documentos de [mecánicas](../diseno/mecanicas.md), [locaciones](../diseno/locaciones.md) y [arsenal](../diseno/armas-y-herramientas.md).
+
+## Sistemas adicionales
+
+> Tengo pedidos más:
+>
+> - power ups que aparezcan en el transcurso de la partida
+> - cuando dos o más unidades del mismo equipo se encuentran cerca se potencian sus caracteristicas (mejor ataque, o mejor defensa, comparten inventario)
+> - además del choripan, sumaria una bolsita blanca y unos cigarros locos.
+
+Resultado: [formaciones e inventario](../diseno/formaciones-e-inventario.md), [power-ups y consumibles](../diseno/power-ups-y-consumibles.md).
+
+## Repositorio
+
+> https://github.com/kimda90/guerrasbravas agregá toda la información que produjimos en este repositorio.
+
+La documentación diferencia estos pedidos de las propuestas añadidas para concretarlos. Los números de balance y los efectos exactos no fueron confirmados individualmente.

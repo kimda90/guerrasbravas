@@ -1,0 +1,54 @@
+# Evolución del diseño
+
+**Consolidación:** 2026-12-02. Esta cronología preserva el sentido de la conversación y señala reglas reemplazadas.
+
+## 1. Relevamiento de clubes
+
+El pedido inicial fue listar todos los equipos argentinos. El usuario recortó el alcance a Primera y ascenso, y luego pidió colores y descripciones de camisetas.
+
+El resultado conservado cubre las nóminas 2026 de siete categorías: 414 clubes únicos y 415 participaciones, con fuentes y estados de verificación. Se entregó en Excel, CSV y texto; esta consolidación añade el JSON final usado para generar los entregables. Ver [alcance](../../data/clubes/README.md).
+
+## 2. Concepto y exploración visual
+
+El usuario describió un juego tipo Worms / Gunbound con terreno 2D destructible, barras bravas dispersas y objetos de combate. Pidió referencias low poly 2.5D.
+
+Se produjeron dos series de tres imágenes: vista de partida, personajes/objetos y terreno antes/después. Ambas se conservan como versiones v01 y v02. Las imágenes tienen cámara lateral para el juego y vistas de modelado para los personajes, con materiales mates y caras facetadas.
+
+El usuario pidió luego alejar la cámara y aumentar las unidades. Se produjo `partida-panoramica-v03.png`, que el usuario calificó como «espectacular». Esa aprobación se toma como dirección visual y de escala, sin convertir la cantidad dibujada en una regla de partida. Ver [galería](../arte/referencias.md) y [prompts](../arte/prompts.md).
+
+## 3. Propuesta de diseño v0.1
+
+Al solicitar mecánicas, locaciones y armas, se propuso:
+
+- Un equipo por jugador, 2–4 jugadores y 4 unidades por equipo.
+- Un personaje activo por turno, 25 segundos, 100 puntos de vida y objetivo de partidas de 10–15 minutos.
+- Daño, empuje y destrucción como fuentes de ventaja.
+- Movimiento limitado, puntería por ángulo/potencia, caídas, fuego amigo y cierre desde abajo.
+- Nueve objetos ofensivos y herramientas de movilidad, cobertura y curación.
+- Seis locaciones con geometrías diferentes.
+- Una primera arena y una secuencia de prototipo.
+
+Los números y comportamientos eran propuestas para probar. Dos reglas de esa versión fueron reemplazadas posteriormente:
+
+| Regla v0.1 | Estado | Regla actual propuesta |
+|---|---|---|
+| Un inventario compartido por toda la barra, sin depender de la distancia. | Reemplazada. | Inventario individual con acceso a vecinos aliados directos. |
+| El choripán consumía la acción principal del turno, igual que una herramienta. | Reemplazada. | Un consumible antes del primer movimiento, conservando la acción principal. |
+
+## 4. Pedidos adicionales y propuesta v0.2
+
+El usuario agregó explícitamente:
+
+- Power-ups durante la partida.
+- Bonificaciones y uso compartido del inventario cuando dos o más aliados están cerca.
+- Bolsita blanca y cigarros locos, además del choripán.
+
+La respuesta propuso «Aguante de la barra», préstamo local de objetos, entregas anunciadas y tres consumibles con funciones diferentes. Las reglas vigentes están en [formaciones](../diseno/formaciones-e-inventario.md) y [power-ups](../diseno/power-ups-y-consumibles.md).
+
+La cercanía, las entregas y los nuevos objetos son requisitos del usuario. Los radios, porcentajes, tiempos y efectos concretos siguen siendo propuestas de diseño.
+
+## 5. Consolidación en el repositorio
+
+El usuario pidió agregar toda la información producida a `kimda90/guerrasbravas`. Se organizó el material por tema, con originales visuales, datos finales, fuentes, historial y una guía de lectura.
+
+El repositorio se encontraba vacío al comenzar la consolidación. No se seleccionó un motor ni se implementó un juego como parte de este pedido.

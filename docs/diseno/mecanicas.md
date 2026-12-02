@@ -1,0 +1,186 @@
+# Mecánicas
+
+**Estado:** propuesta de diseño consolidada, revisión 0.2.  
+**Fecha de consolidación:** 2026-12-02.  
+**Implementación:** este documento describe el juego propuesto; no acredita que exista una implementación jugable.
+
+## 1. Requisitos y propuestas
+
+El usuario pidió un juego inspirado en Worms y Gunbound, con un plano de juego 2D, terreno destructible y unidades repartidas por el escenario. Los personajes son barras bravas que utilizan objetos asociados con su temática. El aspecto solicitado es low poly 2.5D. Después de ver las referencias, el usuario pidió y aprobó una vista más alejada con más unidades.
+
+También pidió power-ups durante la partida y beneficios cuando dos o más aliados están cerca: mejores características y acceso compartido al inventario.
+
+Las reglas de turnos, cifras de balance, condiciones precisas de proximidad y efectos de cada objeto que siguen son **propuestas para probar**, no decisiones numéricas aprobadas por el usuario. El género y la dirección visual solicitados no fijan por sí solos el motor, la plataforma ni la arquitectura multijugador.
+
+## 2. Idea central
+
+> Un juego de artillería por turnos donde ganar depende de apuntar bien, empujar rivales y destruir el terreno que los sostiene.
+
+El humor físico surge de personajes exagerados, sillas volando, caídas y situaciones encadenadas. El daño directo, el desplazamiento y la modificación del escenario deben ofrecer decisiones diferentes.
+
+## 3. Estructura inicial de la partida
+
+| Elemento | Propuesta para la primera prueba |
+|---|---|
+| Control | Cada jugador controla una barra de varios personajes. |
+| Jugadores | De 2 a 4. |
+| Unidades | 4 personajes por jugador: entre 8 y 16 en el mapa. |
+| Turnos | Un turno por jugador, activando un solo personaje. |
+| Elección de unidad | Se elige qué personaje activar; no se repite el del turno anterior mientras haya otro disponible. |
+| Tiempo | 25 segundos para seleccionar, moverse y actuar. |
+| Vida | 100 puntos por personaje. |
+| Victoria | Gana la última barra con personajes en juego. |
+| Duración buscada | Aproximadamente 10–15 minutos; es un objetivo de prueba, no una duración verificada. |
+| Identidad del club | Camiseta, colores, banderas y presentación. Capacidades iniciales iguales para todos. |
+
+Una **ronda completa** termina cuando todos los equipos que participan en el ciclo de turnos han jugado. Una **activación** es la oportunidad de actuar de la unidad elegida durante el turno de su equipo.
+
+Tener más unidades proporciona más posiciones desde las que actuar, pero no más turnos por ronda. Un equipo que perdió personajes conserva capacidad de respuesta.
+
+## 4. Secuencia de una activación
+
+1. **Elegir personaje.** La cámara parte de la vista general y se acerca lo necesario.
+2. **Consumible opcional.** Usar como máximo uno, antes del primer movimiento. El uso pertenece a la misma activación que el movimiento y el ataque posteriores.
+3. **Reposicionarse.** Caminar y saltar dentro de un presupuesto de desplazamiento.
+4. **Elegir arma o herramienta.** El inventario disponible incluye los objetos propios y los de aliados que estén directamente cerca en ese momento.
+5. **Apuntar.** En los lanzamientos se ajustan ángulo y potencia.
+6. **Ejecutar una acción principal.** Un ataque o una herramienta consume la acción y termina la intervención del jugador.
+7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas; después juega el siguiente equipo.
+
+El consumible conserva la acción principal. La bandera de movilidad y la valla son herramientas que sí consumen esa acción. Recoger una entrega no consume el ataque. Un consumible recogido después de comenzar a moverse queda disponible para una activación posterior.
+
+La propuesta original terminaba el turno al atacar o usar una herramienta, sin una fase adicional de movimiento posterior al ataque. La revisión 0.2 agregó la fase auxiliar de consumibles anterior al movimiento.
+
+### Movimiento
+
+El movimiento tiene un límite propio además del reloj. Un jugador que apunta rápido no debería poder recorrer una distancia desproporcionada. La primera versión incluye caminar y un salto corto.
+
+Quedan por definir la distancia total, altura del salto, control aéreo, costo de saltar dentro del presupuesto y comportamiento sobre pendientes.
+
+## 5. Tres maneras de sacar ventaja
+
+| Recurso táctico | Resultado esperado | Ejemplo |
+|---|---|---|
+| Daño directo | Reducir la vida de una unidad. | Un ladrillo que acierta al personaje. |
+| Empuje | Mover al rival hacia un pozo, una zona expuesta o fuera del mapa. | Una silla contra alguien al borde de una plataforma. |
+| Destrucción | Cambiar apoyos, coberturas y rutas para los turnos siguientes. | Un petardo que abre un acceso o rompe el piso. |
+
+La cantidad de daño no debería explicar por sí sola la utilidad de un objeto. Un arma de daño moderado puede ser la mejor elección por su empuje o por la posición del objetivo.
+
+Las formaciones y las entregas agregan otra decisión: permanecer junto a aliados para potenciarse o separarse para ocupar sectores y conseguir recursos.
+
+## 6. Puntería y proyectiles
+
+La propuesta para los objetos arrojadizos incluye:
+
+- Ángulo de lanzamiento y potencia regulables.
+- Gravedad consistente.
+- Previsualización corta del inicio de la trayectoria, sin indicar normalmente el punto exacto de caída.
+- Comportamientos propios: detenerse, rebotar, rodar o romperse.
+- Colisiones con terreno, rivales y aliados.
+
+Los cigarros locos amplían temporalmente la previsualización; su regla figura en [Power-ups y consumibles](power-ups-y-consumibles.md).
+
+### Viento
+
+El viento se propuso como una **variante opcional de partida**. Si se incorpora, sería visible y constante durante una ronda completa. Su intensidad, efecto por objeto y presencia en la primera prueba siguen pendientes.
+
+## 7. Terreno destructible
+
+La destrucción modifica la silueta del terreno jugable:
+
+- Un impacto puede abrir un cráter.
+- Una pared rota habilita una línea de tiro.
+- Un túnel permite actuar desde otra altura.
+- Una unidad que pierde el apoyo cae.
+- Una conexión estrecha puede cortarse y separar sectores.
+
+La propuesta inicial es **destrucción por recorte de la silueta 2D**. Bordes, fragmentos y superficies internas reciben el acabado low poly de las referencias.
+
+Todas las superficies jugables ocupan el mismo plano lateral. Tribunas, edificios y otros elementos de fondo aportan profundidad visual. La apariencia 3D no implica desplazarse hacia el fondo ni convierte el juego en una escena isométrica.
+
+No se eligió todavía una solución para derrumbes de masas aisladas, resistencia por material o simulación estructural. El requisito es que la forma jugable cambie y que los personajes pierdan apoyo cuando corresponda.
+
+## 8. Caídas, aliados y cierre
+
+### Caídas y eliminación
+
+- Una caída dentro del escenario produce daño según su altura.
+- Caer al agua o fuera de los límites elimina a la unidad.
+- La bonificación de defensa por cercanía no evita la eliminación por salir del mapa.
+
+La curva de daño de caída y los límites de cada mapa deben definirse durante las pruebas.
+
+### Fuego amigo
+
+La propuesta permite que los ataques afecten a unidades aliadas. La posición propia y la de los compañeros importan al elegir desde dónde y con qué disparar.
+
+### Presión de cierre
+
+Después de cierto tiempo, una zona de peligro asciende desde la parte inferior del escenario. Se anuncia con anticipación y obliga a abandonar refugios bajos. El agua que sube se propuso como primera representación.
+
+El objetivo es evitar finales demasiado largos con unidades escondidas en túneles. No se fijaron el minuto de activación, la velocidad de ascenso ni la representación final en cada locación.
+
+## 9. Cámara e información
+
+La dirección visual aprobada utiliza una vista amplia con muchas unidades pequeñas distribuidas entre superficies, plataformas y cavidades.
+
+Como comportamiento de cámara se propuso:
+
+- Vista general para planificar el turno.
+- Acercamiento al personaje activo al moverse y apuntar.
+- Seguimiento del proyectil.
+- Regreso a una vista que permita entender las consecuencias del impacto.
+
+La lectura visual debe distinguir personajes, apoyos y fondo. Colores de camiseta, siluetas claras y fondos de menor contraste ayudan a seguir la acción. El radio de formación se muestra de forma discreta al seleccionar una unidad, junto con los compañeros afectados y los objetos prestados.
+
+## 10. Inventario y acción auxiliar vigentes
+
+La revisión 0.2 reemplaza dos propuestas anteriores:
+
+| Tema | Propuesta anterior | Propuesta vigente |
+|---|---|---|
+| Inventario | Compartido globalmente por la barra. | Individual, con acceso a los objetos de aliados directamente cercanos. |
+| Choripán | Curarse consume el turno. | Un consumible opcional antes del primer movimiento, conservando la acción principal. |
+
+Las reglas completas están en [Formaciones e inventario](formaciones-e-inventario.md) y [Power-ups y consumibles](power-ups-y-consumibles.md). El [arsenal](armas-y-herramientas.md) distingue ataques, herramientas y consumibles.
+
+## 11. Primera prueba jugable propuesta
+
+| Bloque | Alcance inicial |
+|---|---|
+| Partida | 2 jugadores con 4 personajes cada uno. |
+| Escenario | La esquina de la cancha, con distribución fija. |
+| Movimiento | Caminar, salto corto y presupuesto de desplazamiento. |
+| Combate | Ángulo, potencia, colisiones, daño y empuje. |
+| Destrucción | Cráteres y caída de personajes que pierden el apoyo. |
+| Armas y herramientas | Ladrillo, silla, palo, petardo, bandera y pistola. |
+| Formaciones | Dos niveles: un aliado cerca y dos o más. |
+| Inventario | Propio más acceso directo a vecinos aliados. |
+| Entregas | Munición y consumibles anunciados. |
+| Consumibles | Choripán, bolsita blanca y cigarros locos. |
+| Cámara | Vista general, acercamiento al activo y seguimiento del proyectil. |
+| Prueba de escala | Ampliar a 4 jugadores y 16 unidades. |
+
+La primera selección permite probar pegar, empujar, excavar, reposicionarse y aprovechar una línea de tiro. El arsenal completo permanece documentado para conservar las ideas de la conversación.
+
+### Preguntas de prueba
+
+1. ¿Da gusto apuntar y lanzar incluso cuando se falla?
+2. ¿Romper el escenario cambia las decisiones siguientes?
+3. ¿Se eligen distintos objetos según la situación?
+4. ¿Se mantiene el ritmo con muchas unidades?
+5. ¿Salir a buscar recursos y permanecer en formación son decisiones útiles según la situación?
+
+La silla se propuso como objeto emblemático; la destrucción genera oportunidades y el posicionamiento decide cómo aprovecharlas.
+
+## 12. Decisiones abiertas
+
+- Confirmar que cada jugador controla una barra completa y cerrar cantidad de jugadores y unidades.
+- Elegir plataforma, motor, modalidad local o en red y arquitectura técnica.
+- Ajustar tiempos, vida, daño, fuerza de empuje, proyectiles y curva de caída.
+- Definir agotamiento del reloj, paso voluntario y empate por eliminación simultánea.
+- Precisar aparición inicial y condiciones para evitar unidades aisladas desde el comienzo.
+- Decidir viento, materiales, derrumbes y presión de cierre.
+- Validar el costo de movimiento, salto y comportamiento de cámara con el mapa amplio.
+

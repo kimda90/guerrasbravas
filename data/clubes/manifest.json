@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "titulo": "Relevamiento de clubes argentinos: Primera y ascenso",
+  "temporada": "2026",
+  "fecha_consulta": "2026-12-02",
+  "procedencia": "Entregables producidos durante la conversación de diseño de Guerras Bravas. Copias sin modificación de su contenido.",
+  "archivos": [
+    {
+      "path": "equipos_argentina_primera_ascenso_2026.xlsx",
+      "archivo_origen": "equipos_argentina_primera_ascenso_2026.xlsx",
+      "bytes": 62332,
+      "sha256": "27d7de728524606f9bfe114448f9e239adaad41eaf8c7fd3b05d70d684864a99",
+      "copia_identica_al_origen": true
+    },
+    {
+      "path": "equipos_argentina_primera_ascenso_2026.csv",
+      "archivo_origen": "equipos_argentina_primera_ascenso_2026.csv",
+      "bytes": 185314,
+      "sha256": "41be468994eb24039335d4033660976efe50bc002f0bf72dac7c226db2882da9",
+      "copia_identica_al_origen": true
+    },
+    {
+      "path": "equipos_argentina_primera_ascenso_2026.txt",
+      "archivo_origen": "equipos_argentina_primera_ascenso_2026.txt",
+      "bytes": 162272,
+      "sha256": "af9e3829afa33a9ad32df007f6efc7981882b36c35adf458f8cb2f8473f09219",
+      "copia_identica_al_origen": true
+    },
+    {
+      "path": "equipos_argentina_primera_ascenso_2026.json",
+      "archivo_origen": "clubes_consolidados_colores.json",
+      "bytes": 630101,
+      "sha256": "dc4b3de9f2043b5e0539de1e2f60876a88cf1728365438f062831b7688b8b1c3",
+      "copia_identica_al_origen": true
+    }
+  ],
+  "cobertura_verificada": {
+    "clubes_unicos": 414,
+    "participaciones": 415,
+    "colores_documentados": 375,
+    "descripciones_camiseta": 317,
+    "solo_colores": 58,
+    "por_verificar": 39,
+    "estados": {
+      "Descripción documentada": 258,
+      "Referencia gráfica": 59,
+      "Parcial (colores)": 58,
+      "Por verificar": 39
+    },
+    "primera_y_ascenso_principal_con_descripcion": 153
+  },
+  "participaciones_por_categoria": {
+    "Liga Profesional": 30,
+    "Primera Nacional": 36,
+    "Primera B": 22,
+    "Torneo Federal A": 37,
+    "Primera C": 28,
+    "Torneo Regional Federal Amateur": 245,
+    "Torneo Promocional Amateur": 17
+  },
+  "doble_participacion": [
+    {
+      "club": "Estrella del Sur (Alejandro Korn)",
+      "categorias": [
+        "Primera C",
+        "Torneo Regional Federal Amateur"
+      ]
+    }
+  ],
+  "verificacion_importacion": {
+    "csv_json_filas_coincidentes": 414,
+    "csv_json_campos_por_fila": 13,
+    "xlsx_csv_filas_coincidentes": 414,
+    "xlsx_hipervinculos_de_fuente_coincidentes": 816,
+    "txt_clubes_unicos": 414,
+    "txt_entradas_por_categoria": 415,
+    "txt_campos_identidad_visual_comprobados": 1660,
+    "xlsx_hojas": [
+      "Clubes",
+      "Alcance"
+    ],
+    "sin_discrepancias_semanticas": true,
+    "diferencias_de_presentacion": [
+      "XLSX separa las dos categorías de Estrella del Sur con \" + \"; CSV utiliza \" / \".",
+      "TXT se organiza por categoría y repite Estrella del Sur en sus dos torneos: 415 entradas, 414 clubes únicos."
+    ],
+    "fuentes_web_reconsultadas_en_esta_importacion": false,
+    "alcance": "Integridad de copia y consistencia interna de los entregables existentes; no es una actualización del relevamiento."
+  }
+}

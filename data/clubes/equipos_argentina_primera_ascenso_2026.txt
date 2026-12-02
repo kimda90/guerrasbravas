@@ -1,0 +1,3196 @@
+EQUIPOS DE PRIMERA Y ASCENSO DE ARGENTINA — COLORES Y CAMISETAS
+Temporada de categorías: 2026 | Consulta: 02/12/2026
+414 clubes únicos; 415 participaciones en categorías.
+
+Alcance: clubes de fútbol 11 masculino que integran las nóminas 2026 de Primera División y los torneos de ascenso de AFA y del Consejo Federal.
+Se incluyen Liga Profesional, Primera Nacional, Primera B, Federal A, Primera C, Promocional Amateur y Regional Federal Amateur. Las ligas locales quedan fuera del alcance.
+Las categorías corresponden a la temporada 2026. No anticipan la categoría de 2027 después de ascensos y descensos.
+414 clubes únicos y 415 participaciones: Estrella del Sur (Alejandro Korn) aparece en Primera C y Regional Federal Amateur; se cuenta una sola institución.
+El Regional contiene los 245 clubes de la nómina final publicada el 30/08/2026, cotejada con el fixture. No se incluyen equipos que renunciaron antes del inicio.
+Los nombres son denominaciones deportivas. Se agregan localidades para distinguir homónimos; no se trata de un padrón de razones sociales.
+Colores y camisetas: se describe la referencia titular tradicional o un modelo local histórico identificado en la fuente; no es un catálogo comercial exacto de camisetas de 2026.
+La descripción se refiere a la camiseta de los jugadores de campo. No incluye pantalón, medias, arquero, patrocinadores, marca de indumentaria ni todas las alternativas.
+Los nombres de colores son descriptivos, no una especificación oficial de tonos Pantone o RGB. Los detalles y el reparto de colores pueden variar por temporada.
+Verificación: Descripción documentada = fuente textual o documental; Referencia gráfica = imagen identificada de camiseta; Parcial (colores) = colores documentados con patrón por confirmar; Por verificar = información insuficiente.
+Cobertura: 317 clubes con descripción de camiseta; 58 con colores y diseño pendiente; 39 pendientes de ambos datos. Los 153 de Liga Profesional, Primera Nacional, Primera B, Federal A y Primera C tienen descripción.
+Cuando se emplea una representación gráfica secundaria, se identifica en la verificación y las observaciones. Los marcadores de imagen no disponible no se usaron como camisetas.
+Fuente camiseta contiene la referencia principal por club. CSV y TXT conservan las referencias adicionales cuando existen.
+Las fuentes de colores incluyen estatutos y sitios de clubes, presentaciones de indumentaria, CIHF, RSSSF, prensa, Wikipedia, Fútbol Interior y catálogos históricos. Cada fila indica su referencia concreta.
+
+LIGA PROFESIONAL — 30 clubes
+Fuente de la nómina: https://www.ligaprofesional.ar/notas/primera/2025/12/11/fixtures-de-la-temporada-2026/
+
+Aldosivi
+  Colores: Verde y amarillo
+  Camiseta titular tradicional: Franjas verticales verdes y amarillas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://aldosivi.com/club/estatuto
+
+Argentinos Juniors
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Atlético Tucumán
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Banfield
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Franjas verticales verdes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Barracas Central
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Belgrano (Córdoba)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Celeste con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Boca Juniors
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Azul con franja horizontal amarilla en el pecho
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Central Córdoba (Santiago del Estero)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Franjas verticales blancas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Defensa y Justicia
+  Colores: Amarillo y verde
+  Camiseta titular tradicional: Amarilla con detalles verdes
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Deportivo Riestra
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Negra con detalles blancos; también tiene tradición de rayas verticales negras y blancas
+  Patrón: Lisa o rayada
+  Verificación: Descripción documentada
+  Observaciones: La camiseta negra se utiliza habitualmente desde 2012; el diseño histórico era a rayas verticales.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Deportivo_Riestra
+
+Estudiantes de La Plata
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Estudiantes de Río Cuarto
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Celeste con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-2/
+
+Gimnasia y Esgrima (La Plata)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con franja horizontal azul en el pecho
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/wp-content/uploads/2025/06/boletin17.pdf
+
+Gimnasia y Esgrima (Mendoza)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Franjas verticales blancas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+Huracán (Buenos Aires)
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con detalles rojos y el globo rojo del club
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://admin.cahuracan.com/wp-content/uploads/2019/11/Estatuto-2018-del-Club-Atl%C3%A9tico-Hurac%C3%A1n.pdf
+
+Independiente (Avellaneda)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Independiente Rivadavia
+  Colores: Azul oscuro
+  Camiseta titular tradicional: Azul oscuro lisa
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://independienterivadavia.com.ar/csir/historia
+
+Instituto (Córdoba)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Lanús
+  Colores: Granate
+  Camiseta titular tradicional: Granate lisa
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Lan%C3%BAs
+
+Newell's Old Boys
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Dividida en mitades verticales roja y negra
+  Patrón: Mitades verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://newellsoldboys.com.ar/wp-content/uploads/2022/09/Estatuto.pdf
+
+Platense
+  Colores: Blanco y marrón
+  Camiseta titular tradicional: Blanca con franja horizontal marrón en el pecho
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://ar.puma.com/pd/camiseta-titular-platense/714161.html
+
+Racing Club (Avellaneda)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+River Plate (Buenos Aires)
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con banda diagonal roja
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Rosario Central
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Franjas verticales azules y amarillas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.rosariocentral.com/wp-content/themes/rosariocentral/upload-files/ESTATUTO_CARC.pdf
+
+San Lorenzo de Almagro
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Bastones verticales azules y rojos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://sanlorenzo.com.ar/club/camisetas
+
+Sarmiento (Junín)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Talleres (Córdoba)
+  Colores: Azul marino y blanco
+  Camiseta titular tradicional: Franjas verticales azul marino y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Tigre
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Azul con franja horizontal roja en el pecho
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Tigre
+
+Unión (Santa Fe)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Historia_del_Uniforme_del_Club_Atl%C3%A9tico_Uni%C3%B3n_%28Santa_Fe%29
+
+Vélez Sarsfield
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una V azul en el pecho
+  Patrón: V en el pecho
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+PRIMERA NACIONAL — 36 clubes
+Fuente de la nómina: https://www.afa.com.ar/11256/posts/primera-nacional-fixture-para-la-temporada-2026
+
+Acassuso
+  Colores: Azul marino y blanco
+  Camiseta titular tradicional: Azul marino con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-b-2024/
+
+Agropecuario Argentino
+  Colores: Rojo y verde
+  Camiseta titular tradicional: Franjas verticales rojas y verdes
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+All Boys (Buenos Aires)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Blanca con detalles negros
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Observaciones: El diseño 2025 agrega una franja horizontal negra; los detalles varían entre modelos.
+  Fuentes de camiseta: https://caallboys.com.ar/2025/02/04/camiseta-de-all-boys-2025-ab-sports-by-vix/
+
+Almagro
+  Colores: Azul, negro y blanco
+  Camiseta titular tradicional: Franjas verticales azules y negras, separadas por líneas blancas finas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+Almirante Brown
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: La cantidad y el ancho de los bastones varían entre modelos.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Historia_del_uniforme_del_Club_Almirante_Brown
+
+Atlanta
+  Colores: Amarillo y azul
+  Camiseta titular tradicional: Franjas verticales amarillas y azules
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Atlanta
+
+Atlético de Rafaela
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Asociaci%C3%B3n_Mutual_Social_y_Deportiva_Atl%C3%A9tico_de_Rafaela
+
+Central Norte (Salta)
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Negra con detalles blancos; también utiliza bastones negros y blancos
+  Patrón: Lisa o rayada
+  Verificación: Descripción documentada
+  Observaciones: La fuente documenta ambas variantes titulares históricas.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Central_Norte_%28Salta%29
+
+Chacarita Juniors
+  Colores: Rojo, negro y blanco
+  Camiseta titular tradicional: Bastones rojos y negros con detalles blancos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Chacarita_Juniors
+
+Chaco For Ever
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Negra con rayas blancas
+  Patrón: Rayas
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Chaco_For_Ever
+
+Ciudad de Bolívar
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Celeste con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Colegiales (Munro)
+  Colores: Azul, rojo y amarillo
+  Camiseta titular tradicional: Azul con bastones rojos y amarillos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Colegiales_%28Munro%29
+
+Colón (Santa Fe)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Dividida en mitades verticales roja y negra
+  Patrón: Mitades verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://clubcolon.com.ar/etc/doc/club_estatuto.pdf
+
+Defensores de Belgrano (Buenos Aires)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Franjas verticales rojas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Defensores_de_Belgrano
+
+Deportivo Madryn
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://deportivomadryn.com/historia/
+
+Deportivo Maipú
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con banda diagonal blanca
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_Maip%C3%BA
+
+Deportivo Morón
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con franja horizontal roja en el pecho
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Observaciones: El modelo consultado añade líneas rojas finas; se resume el diseño distintivo.
+  Fuentes de camiseta: https://www.footballkitarchive.com/es/camiseta-local-deportivo-moron-2026-453106/
+
+Estudiantes (Caseros)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Franjas verticales blancas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+Ferro Carril Oeste (Buenos Aires)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.ferrocarriloeste.org.ar/marketing/la-historia-se-viste-de-futuro/
+
+Ferrocarril Midland
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con banda diagonal azul
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.copaargentina.org/es/equipos/133_Ferrocarril-Midland.html
+
+Gimnasia y Esgrima (Jujuy)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Historia_del_uniforme_del_Club_Atl%C3%A9tico_Gimnasia_y_Esgrima_%28Jujuy%29
+
+Gimnasia y Tiro (Salta)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-2/
+
+Godoy Cruz Antonio Tomba
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con finas rayas verticales blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-liga-profesional-de-futbol-2024/
+
+Güemes (Santiago del Estero)
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Azul con franja horizontal roja en el pecho
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-2/
+
+Los Andes
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Rayas verticales rojas y blancas angostas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Los_Andes
+
+Mitre (Santiago del Estero)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Franjas verticales amarillas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+Nueva Chicago
+  Colores: Verde y negro
+  Camiseta titular tradicional: Bastones verticales verdes y negros
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Historia_del_uniforme_del_Club_Atl%C3%A9tico_Nueva_Chicago
+
+Patronato (Paraná)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Franjas verticales rojas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Patronato_de_la_Juventud_Cat%C3%B3lica
+
+Quilmes Atlético Club
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con detalles azules
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Quilmes_Atl%C3%A9tico_Club
+
+Racing (Córdoba)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Racing_%28C%C3%B3rdoba%29
+
+San Martín (San Juan)
+  Colores: Verde y negro
+  Camiseta titular tradicional: Franjas verticales verdes y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+San Martín (Tucumán)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.footballkitarchive.com/pt/camisa-titular-san-martin-de-tucuman-2026-482665/
+
+San Miguel
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Franjas verticales verdes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-2/
+
+San Telmo
+  Colores: Azul y celeste
+  Camiseta titular tradicional: Bastones verticales azules y celestes
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_San_Telmo
+
+Temperley
+  Colores: Celeste
+  Camiseta titular tradicional: Celeste lisa
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://temperley.org.ar/el-club/historia
+
+Tristán Suárez
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Franjas verticales blancas y azules
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Trist%C3%A1n_Su%C3%A1rez
+
+PRIMERA B — 22 clubes
+Fuente de la nómina: https://www.afa.com.ar/campeonatos/posts/primera-b-se-realizo-el-sorteo-para-la-temporada-2026
+
+Argentino de Merlo
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-b-2024/
+
+Argentino de Quilmes
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-b-2024/
+
+Arsenal (Sarandí)
+  Colores: Celeste y rojo
+  Camiseta titular tradicional: Celeste con banda diagonal roja
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Arsenal_F%C3%BAtbol_Club
+
+Brown (Adrogué)
+  Colores: Celeste, rojo y negro
+  Camiseta titular tradicional: Celeste con una V roja y otra negra en el pecho
+  Patrón: V en el pecho
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://planetafobal.com/2016/01/camiseta-titular-il-ossso-sports-de-brown-de-adrogue-2016/
+
+Camioneros (Buenos Aires)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Franjas verticales verdes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Comunicaciones (Buenos Aires)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Amarilla
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Comunicaciones_%28Buenos_Aires%29
+
+Defensores Unidos
+  Colores: Celeste
+  Camiseta titular tradicional: Celeste
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Defensores_Unidos
+
+Deportivo Armenio
+  Colores: Blanco, rojo, azul y naranja
+  Camiseta titular tradicional: Blanca con franjas diagonales rojas, azules y naranjas
+  Patrón: Bandas diagonales
+  Verificación: Descripción documentada
+  Observaciones: El club también tuvo etapas históricas con detalles negros o verdes.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_Armenio
+
+Deportivo Laferrere
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Franjas verticales verdes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-2/
+
+Deportivo Merlo
+  Colores: Blanco y azul marino
+  Camiseta titular tradicional: Blanca con banda diagonal azul marino
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://clubdeportivomerlo.com.ar/historia/
+
+Dock Sud
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Franjas verticales azules y amarillas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.hcdn.gob.ar/comisiones/permanentes/cdeportes/proyecto.html?exp=4927-D-2015
+
+Excursionistas
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Bastones verticales verdes y blancos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.totalmedios.com/nota/39292/el-club-excursionitas-lanzo-un-spot-por-su-nueva-camiseta
+
+Flandria
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Amarilla con detalles negros
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-2/
+
+Ituzaingó (Buenos Aires)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Liniers (San Justo)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Celeste con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.scribd.com/document/1036745650/Guia-de-La-Primera-B-2024-CIHF
+
+Real Pilar
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Bastones blancos y negros
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Real_Pilar_F%C3%BAtbol_Club
+
+San Martín (Burzaco)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.scribd.com/document/1036745650/Guia-de-La-Primera-B-2024-CIHF
+
+Sportivo Italiano
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+Talleres (Remedios de Escalada)
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Franjas verticales blancas y rojas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-2/
+
+UAI Urquiza
+  Colores: Celeste y bordó
+  Camiseta titular tradicional: Celeste con detalles bordó
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_UAI_Urquiza
+
+Villa Dálmine
+  Colores: Violeta y blanco
+  Camiseta titular tradicional: Violeta con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+Villa San Carlos
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Celeste con banda diagonal blanca
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.scribd.com/document/1036745650/Guia-de-La-Primera-B-2024-CIHF
+
+TORNEO FEDERAL A — 37 clubes
+Fuente de la nómina: https://assets1.afa.com.ar/2026/BOLETINES/14-REGLAMENTO-FEDERAL-A-2026-14.04.26.pdf
+
+9 de Julio (Rafaela)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=2863&idpcia=20
+
+Alvarado (Mar del Plata)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con una banda diagonal blanca.
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Observaciones: Diseño tradicional registrado por RSSSF y concordante con el dibujo de Fútbol Interior. Hay modelos azules con otros detalles según la temporada.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Argentino (Monte Maíz)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Bastones verticales azules y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Atenas (Río Cuarto)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con detalles azules.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Sportivo_y_Biblioteca_Atenas
+
+Atlético Escobar (Ingeniero Maschwitz)
+  Colores: Rosa/fucsia y negro
+  Camiseta titular tradicional: Bastones verticales rosas y negros.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://eldiadeescobar.com.ar/sportivo-y-atletico-escobar-igualaron-en-una-nueva-edicion-del-clasico-local/
+
+Bartolomé Mitre (Posadas)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Bastones verticales azules y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Bartolom%C3%A9_Mitre_%28Posadas%29
+
+Boca Unidos (Corrientes)
+  Colores: Rojo y amarillo
+  Camiseta titular tradicional: Bastones verticales rojos y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1410&idpcia=6
+
+Cipolletti
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Bastones verticales negros y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Cipolletti
+
+Círculo Deportivo (Comandante Nicanor Otamendi)
+  Colores: Rojo y verde
+  Camiseta titular tradicional: Bastones verticales rojos y verdes.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Costa Brava (General Pico)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=2012&idpcia=10
+
+Defensores de Belgrano (Villa Ramallo)
+  Colores: Granate y blanco
+  Camiseta titular tradicional: Granate con detalles blancos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Defensores de Vilelas (Puerto Vilelas)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Bastones verticales verdes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=936&idpcia=3
+
+Deportivo Rincón (Rincón de los Sauces)
+  Colores: Azul y negro
+  Camiseta titular tradicional: Bastones verticales azules y negros.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Douglas Haig (Pergamino)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Bastones verticales rojos y negros.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Douglas_Haig
+
+El Linqueño (Lincoln)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Bastones verticales azules y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3321&idpcia=1
+
+Fundación Amigos por el Deporte (FADEP) (Russell)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Bastones verticales rojos y negros.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://www.mendozapost.com/nota/111877-fadep-presento-su-camiseta-de-cara-al-torneo-regional-federal/
+
+Germinal (Rawson)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Bastones verticales verdes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Gimnasia y Esgrima (Chivilcoy)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Bastones verticales verdes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://deportv.gob.ar/futbol/gimnasia-esgrima-campeon-chivilcoy-desafia-boca-juniors-alberto-salvaggio-entrevista-deportv-nid%3A10338
+
+Gimnasia y Esgrima (Concepción del Uruguay)
+  Colores: Blanco y celeste
+  Camiseta titular tradicional: Blanca con una franja horizontal celeste sobre el pecho.
+  Patrón: Franja horizontal
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1586&idpcia=7
+
+Guillermo Brown (Puerto Madryn)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una banda diagonal azul.
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Social_y_Atl%C3%A9tico_Guillermo_Brown
+
+Huracán Las Heras
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con cuello y puños rojos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Hurac%C3%A1n_Las_Heras
+
+Independiente (Chivilcoy)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con detalles blancos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=243&idpcia=1
+
+Juventud Antoniana (Salta)
+  Colores: Blanco, azul y marrón
+  Camiseta titular tradicional: Blanca con una banda diagonal azul y marrón.
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Juventud Unida Universitario (San Luis)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Bastones verticales azules y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Juventud_Unida_Universitario
+
+Kimberley (Mar del Plata)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Bastones verticales verdes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Kimberley
+
+Olimpo (Bahía Blanca)
+  Colores: Negro y amarillo
+  Camiseta titular tradicional: Bastones verticales negros y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Olimpo
+
+San Martín (Formosa)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una franja horizontal azul sobre el pecho.
+  Patrón: Franja horizontal
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1794&idpcia=8
+
+San Martín (Mendoza)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Atl%C3%A9tico_Club_San_Mart%C3%ADn
+
+Santamarina (Tandil)
+  Colores: Negro y amarillo
+  Camiseta titular tradicional: Bastones verticales negros y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_y_Biblioteca_Ram%C3%B3n_Santamarina
+
+Sarmiento (La Banda)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Bastones verticales azules y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3122&idpcia=21
+
+Sarmiento (Resistencia)
+  Colores: Rojo y amarillo
+  Camiseta titular tradicional: Bastones verticales rojos y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=932&idpcia=3
+
+Sol de América (Formosa)
+  Colores: Azul, blanco y amarillo
+  Camiseta titular tradicional: Azul con vivos blancos y amarillos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Sol de Mayo (Viedma)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Referencia tradicional documentada en 2021. Existen otras disposiciones de franjas según la temporada.
+  Fuentes de camiseta: https://www.clubcamioneros.com.ar/ladeportiva/index.php/2021/05/el-rival-y-los-arbitros-sol-de-mayo-viedma/
+
+Sportivo Belgrano (San Francisco)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde con detalles blancos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Sportivo_Belgrano_%28San_Francisco%29
+
+Sportivo Las Parejas
+  Colores: Rojo y verde
+  Camiseta titular tradicional: Bastones verticales rojos y verdes.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Tucumán Central (San Miguel de Tucumán)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con detalles blancos.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Modelo local 2026 de referencia; el rojo también aparece documentado en la historia del club.
+  Fuentes de camiseta: https://www.footballkitarchive.com/es/camiseta-local-club-tucuman-central-2026-467943/
+
+Villa Mitre (Bahía Blanca)
+  Colores: Negro, verde y blanco
+  Camiseta titular tradicional: Bastones verticales negros y verdes separados por blanco.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=93&idpcia=1
+
+PRIMERA C — 28 clubes
+Fuente de la nómina: https://www.afa.com.ar/es/posts/primera-c-fixture-para-la-temporada-2026
+
+Argentino de Rosario
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con detalles azules
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Atlas
+  Colores: Marrón y blanco
+  Camiseta titular tradicional: Marrón con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Observaciones: También existen modelos con detalles celestes.
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Atlético Lugano
+  Colores: Naranja y blanco
+  Camiseta titular tradicional: Naranja con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Lugano
+
+Berazategui
+  Colores: Naranja y negro
+  Camiseta titular tradicional: Naranja con detalles negros
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.berastore.com.ar/productos/camiseta-titular-berazategui-2026-27-kdy/?entry_path=category
+
+Cañuelas
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-b-2024/
+
+Central Ballester
+  Colores: Amarillo y azul
+  Camiseta titular tradicional: Bastones verticales amarillos y azules
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.pagina12.com.ar/98522-central-ballester-se-suma-a-la-lucha-contra-la-violencia-de-/
+
+Central Córdoba (Rosario)
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Azul con detalles rojos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-1/
+
+Centro Español
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Claypole
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Bastones verticales blancos y negros
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.tycsports.com/copa-argentina/la-camiseta-de-claypole-para-enfrentar-a-boca-un-guino-a-river-copa-argentina-id324450.html
+
+Defensores de Cambaceres
+  Colores: Rojo
+  Camiseta titular tradicional: Roja
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Defensores_de_Cambaceres
+
+Deportivo Español
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Deportivo Paraguayo
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+El Porvenir
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Franjas verticales negras y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Estrella del Sur (Alejandro Korn)
+  Colores: Naranja y negro
+  Camiseta titular tradicional: Naranja con detalles negros
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/ | https://es.wikipedia.org/wiki/Club_Estrella_del_Sur
+
+Fénix
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Franjas verticales negras y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.scribd.com/document/1036745650/Guia-de-La-Primera-B-2024-CIHF
+
+General Lamadrid
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con banda diagonal blanca
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Justo José de Urquiza
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Celeste con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Juventud Unida (San Miguel)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Dividida en mitades verticales roja y blanca
+  Patrón: Mitades verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Leandro N. Alem (General Rodríguez)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Azul con franja horizontal amarilla
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Observaciones: La sección histórica describe la franja horizontal; también se han usado modelos con franjas verticales.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_y_Mutual_Leandro_N._Alem
+
+Leones Fútbol Club
+  Colores: Azul, blanco y rojo
+  Camiseta titular tradicional: Azul con detalles blancos y rojos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://rosariofutbol.com/clubes/leones-de-rosario-fc.html
+
+Luján
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con banda diagonal roja
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Mercedes
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Franjas verticales blancas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Muñiz
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Puerto Nuevo
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Azul con rayas amarillas
+  Patrón: Rayas
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Puerto_Nuevo
+
+Sacachispas
+  Colores: Lila y blanco
+  Camiseta titular tradicional: Franjas verticales lilas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/40-anos-de-la-primera-nacional-breve-revision-del-torneo-federal-mas-importante-de-afa-1986-87-2025-parte-2/
+
+Sportivo Barracas
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Bastones azules y blancos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://spbarracas.com.ar/Gerenciamiento
+
+Victoriano Arenas
+  Colores: Azul claro y blanco
+  Camiseta titular tradicional: Franjas verticales azul claro y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+Yupanqui
+  Colores: Celeste y rojo
+  Camiseta titular tradicional: Celeste con detalles rojos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-de-la-primera-c-2024/
+
+TORNEO PROMOCIONAL AMATEUR — 17 clubes
+Fuente de la nómina: https://assets1.afa.com.ar/2026/BOLETINES/Boletin-Especial-6896---Reglamento-del-Torneo-Promocional-Amateur-2026.pdf
+
+Academia Control Orientado
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Amarilla y negra; distribución por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La nota del fundador confirma amarillo y negro. La foto muestra una camiseta amarilla con franjas negras horizontales en el pecho, pero no la identifica expresamente como titular.
+  Fuentes de camiseta: https://el1.com.ar/deportes/nacional/control-orientado-el-club-que-entro-en-afa-con-la-premisa-de-jugar-buen-futbol/
+
+Alumni (Los Hornos)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Blanca y roja a bastones
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: La entrevista menciona los nueve bastones rojos; UACDRA confirma el manto albirrojo.
+  Fuentes de camiseta: https://bolavip.com/ar/amp/entrevista/alumni-vuelve-la-carcel-el-barrio-y-la-ilusion-de-competir-en-afa
+
+Atlético Pilar
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Barrancas Fútbol Club
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Belgrano (Zárate)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Buenos Aires City Fútbol Club
+  Colores: Blanco, negro y dorado
+  Camiseta titular tradicional: Blanca tramada, cuello negro y detalles dorados y azules
+  Patrón: Lisa con trama y detalles
+  Verificación: Referencia gráfica
+  Observaciones: Modelo HOME/local 2026 publicado por su proveedor oficial All Net, usado como referencia disponible para fútbol de campo; los colores institucionales son blanco, negro y dorado según su dirigente.
+  Fuentes de camiseta: https://www.allnet.com.ar/product-page/ba-city-26-home
+
+Defensores de Glew
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Franjas verticales blancas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Deportivo Metalúrgico
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Franjas verticales blancas y azules
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://buscador.ole.com.ar/futbol-ascenso/guia-torneo-promocional-amateur-vieja-primera-d-2024-afa-camisetas-estadios-fixture-data-informacion_0_NBey3tBN2N.html
+
+Estrella de Berisso
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Franjas verticales blancas y negras
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Everton (La Plata)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Bastones verticales azules y amarillos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Everton
+
+Fútbol Club Ezeiza
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Juventud de Bernal
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://uncanio.com.ar/efece/luna-de-bernal/
+
+Las Mandarinas (Brandsen)
+  Colores: Amarillo y verde
+  Camiseta titular tradicional: A bastones verticales verdes y amarillos
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Patrón observado en dos fotografías del equipo de fútbol publicadas por el sitio oficial del club; los detalles de cuello y mangas cambian entre modelos.
+  Fuentes de camiseta: https://clublasmandarinas.com/
+
+Náutico Hacoaj
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con detalles azules
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Provincial de Lobos
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con detalles blancos
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+S.A.T.
+  Colores: Negro, rojo, verde y azul
+  Camiseta titular tradicional: Negra con terminaciones rojas, verdes y azules en las mangas
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/
+
+Uribelarrea Fútbol Club
+  Colores: Verde y amarillo
+  Camiseta titular tradicional: Bastones verdes y amarillos, con detalles blancos
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Se describe la camiseta titular histórica 2013/14.
+  Fuentes de camiseta: https://interiorcamisetero.blogspot.com/2015/04/uribelarrea-futbol-club-uribelarrea.html
+
+TORNEO REGIONAL FEDERAL AMATEUR — 245 clubes
+Fuente de la nómina: https://ascensodelinterior.com.ar/noticias/36571/listado-con-245-equipos-habilitados-para-disputar-el-torneo-regional-federal-amateur-2026/
+
+Estrella del Sur (Alejandro Korn)
+  Colores: Naranja y negro
+  Camiseta titular tradicional: Naranja con detalles negros
+  Patrón: Lisa con detalles
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://cihf.com.ar/guia-torneo-promocional-amateur-2024/ | https://es.wikipedia.org/wiki/Club_Estrella_del_Sur
+
+25 de Mayo (Termas de Río Hondo)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3161&idpcia=21
+
+9 de Julio (Chacabuco)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con una V ancha blanca en el pecho.
+  Patrón: V / chevrón
+  Verificación: Descripción documentada
+  Observaciones: Foto identificada del plantel de 9 de Julio de Chacabuco en prensa local, mayo de 2025. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://chacabucoenred.com/el-lobo-le-gano-a-rivadavia-y-es-el-unico-puntero-del-apertura/
+
+AATEDYC (Ushuaia)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Colores blanco y azul. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/asociacion-atletica-trabajadores-de-entidades-deportivas-y-civiles/
+
+Academia J. Mascherano (Lincoln)
+  Colores: Negro
+  Camiseta titular tradicional: Negra predominante, con inscripciones pequeñas claras.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Foto identificada de Academia Mascherano, archivo mascherano-4e41e0.jpg. Se descartó la otra foto del artículo correspondiente a Rivadavia. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://www.diariodemocracia.com/mas-deportivo/futbol/263693-rivadavia-lincoln-academia-mascherano-abren-undeci/
+
+Alianza (Cutral Co)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Celeste con detalles blancos.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Observaciones: Once Patagónico también confirma la base celeste.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Alianza Fútbolística (Villa Mercedes)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: Ficha del club consultada en Fútbol Interior: la imagen de camiseta es un marcador de no disponible; no se infirieron los colores del escudo.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=2630&idpcia=18
+
+All Boys (Santa Rosa)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Franjas verticales azules y amarillas.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_All_Boys_(Santa_Rosa)
+
+All Boys (Trenel)
+  Colores: Amarillo y azul
+  Camiseta titular tradicional: Bastones verticales amarillos y azules; mangas azules.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Descripción del dibujo de la camiseta titular en Fútbol Interior; no identifica una temporada comercial concreta.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=2005&idpcia=10
+
+Altos Hornos Zapla (Palpalá)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Blanca con detalles negros en cuello y mangas.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Asociaci%C3%B3n_Cultural_y_Deportiva_Altos_Hornos_Zapla
+
+Alumni (Villa María)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Alumni_%28Villa_Mar%C3%ADa%29
+
+Américo Tesorieri (San Fernando del Valle de Catamarca)
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Bastones verticales azules y rojos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Diagrama de uniforme titular en la ficha enciclopédica; no corresponde necesariamente al modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_Am%C3%A9rico_Tesorieri_%28Catamarca%29
+
+Argentino (25 de Mayo)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros; mangas negras.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Descripción del dibujo de la camiseta titular en Fútbol Interior; no identifica una temporada comercial concreta.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=779&idpcia=1
+
+Argentino (Marcos Juárez)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Argentino_%28Marcos_Ju%C3%A1rez%29
+
+Argentino (San José)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atlético_Argentino_(Mendoza)
+
+Asociación Cristiana (José Ingenieros)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se encontró una descripción o imagen identificada de la camiseta titular suficiente para asignar colores y patrón sin inferirlos del escudo. Búsqueda dirigida: Cristiana Ingenieros.
+
+Asociación Deportiva Juventud (Esperanza)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Bastones verticales rojos y negros.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: La historia local describe expresamente estos colores y las rayas verticales de la casaca desde sus comienzos.
+  Fuentes de camiseta: https://esperancino.com.ar/la-historia-de-asociacion-deportiva-juventud-que-hoy-juega-su-partido-mas-importante/
+
+Ateneo Alderetes
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3200&idpcia=23
+
+Atlético Baradero
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Bastones verticales negros y blancos.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Foto del plantel de Atlético Baradero publicada por Ascenso del Interior, archivo de 2017; la historia local consultada confirma los colores. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://www.ascensodelinterior.com.ar/equipos/475/atl.-baradero-baradero/
+
+Atlético Campo Gallo
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=5985&idpcia=21
+
+Atlético Canalense (Canals)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde con detalles blancos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Descripción explícita en ficha del blog especializado Estadios Cordobeses; fuente secundaria.
+  Fuentes de camiseta: https://estadioscordobeses.blogspot.com/2019/01/ca-canalense-de-canals.html
+
+Atlético Casares (Carlos Casares)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Blanca lisa con cuello y puños negros.
+  Patrón: Lisa con vivos
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=189&idpcia=1
+
+Atlético Central Norte (Libertador General San Martín)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+
+Atlético Chascomús
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Foto identificada del equipo de Atlético Chascomús en crónica local. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://www.chascomusciudad.info/Atletico-Chascomus-se-trajo-un-triunfazo-de-Magdalena-9402
+
+Atlético Chimpay
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Colores blanco y rojo. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-chimpay/
+
+Atlético Frías
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Dividida verticalmente en dos mitades, roja y negra.
+  Patrón: Mitades verticales
+  Verificación: Descripción documentada
+  Observaciones: La reseña histórica describe un diseño como Newell’s Old Boys, adoptado con rojo y negro por sus fundadores.
+  Fuentes de camiseta: https://www.elliberal.com.ar/nota/-271416/2016/08/atletico-frias-en-la-hora-mas-gloriosa-de-su-historia
+
+Atlético Monte Grande
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Crónica del centenario identifica rojo y negro en la indumentaria institucional. No se traslada el diseño de otras disciplinas a fútbol.
+  Fuentes de camiseta: https://www.eldiariosur.com/esteban-echeverria/2022/8/22/el-club-atletico-monte-grande-tiro-la-casa-por-la-venta-fotos-videos-emocion-por-el-centenario-55458.html
+
+Atlético Neuquén (Paraná)
+  Colores: Rojo y amarillo
+  Camiseta titular tradicional: Bastones verticales rojos y amarillos.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1541&idpcia=7
+
+Atlético Palmira
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atlético_Palmira
+
+Atlético Paraná
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Tabla de colores de clubes argentinos de Pablo Aro Geraldes (RSSSF): identifica club y ciudad y describe la camiseta.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Atlético Paraná (San Nicolás de los Arroyos)
+  Colores: Blanco y celeste; azul en variantes
+  Camiseta titular tradicional: Blanca con banda diagonal celeste/azul como diseño histórico; se documentan otras variantes.
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Observaciones: Historia específica de la camiseta del Atlético Paraná de San Nicolás: registra banda diagonal desde 1949, periodos granates y otras variantes. Diario El Norte confirma el retorno a celeste/blanco y el añadido de azul; no se confunde con Paraná de Entre Ríos.
+  Fuentes de camiseta: https://pasionparanaense.blogspot.com/2021/12/la-camiseta-club-atletico-parana-de-san.html
+
+Atlético Rada Tilly
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Colores amarillo y negro. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-rada-tilly/
+
+Atlético Regina (Villa Regina)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con vivos azules.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Observaciones: Presentación de la titular 2021: base blanca, vivos azul Francia y detalles grises sublimados.
+  Fuentes de camiseta: https://elreginense.blogspot.com/2021/03/futbol-car-la-subcomision-de-futbol.html
+
+Atlético San Jorge
+  Colores: Verde y rojo
+  Camiseta titular tradicional: Mitad verde y mitad roja, divididas verticalmente.
+  Patrón: Mitades verticales
+  Verificación: Descripción documentada
+  Observaciones: La historia institucional cita el acta de 1922 que establece la indumentaria por mitades verde y roja.
+  Fuentes de camiseta: https://www.clubsanjorge.com.ar/club-atletico-san-jorge/la-institucion
+
+Atlético San Julián (Puerto San Julián)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Colores blanco y azul. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/asociacion-club-atletico-san-julian/
+
+Atlético San Pablo
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Azul y amarillo; disposición de los colores por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La prensa documenta los colores de la camiseta, pero no se confirmó su distribución en el diseño titular tradicional.
+  Fuentes de camiseta: https://www.lagaceta.com.ar/nota/1122725/informacion-general/san-pablo-campeon-anos-20-historia-club-quebro-hegemonia-tucuman.html
+
+Atlético San Patricio (San Patricio del Chañar)
+  Colores: Naranja y blanco
+  Camiseta titular tradicional: Colores naranja y blanco. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-san-patricio-del-chanar/
+
+Atlético San Pedro (San Pedro de Jujuy)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Roja con bordes blancos en las mangas.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Diagrama de uniforme titular en la ficha enciclopédica; no corresponde necesariamente al modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_San_Pedro_%28Jujuy%29
+
+Atlético Santa Rosa
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Blanca con vivos negros.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.lapampanoticias.com.ar/atletico-santa-rosa-otro-club-pampeano-en-la-antesala-del-centenario/
+
+Atlético Sauce (Colón)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La historia del club de Colón describe la primera camisa blanca con cuello y puños rojos y luego lo denomina Rojo. Diseño titular tradicional posterior por verificar.
+  Fuentes de camiseta: https://cms.interiorfutbolero.com.ar/club/atletico-sauce/
+
+Atlético Tigre de Villa Nueva (Monte Quemado)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+
+Atlético Trancas
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+
+Atlético Vialidad (Rosario de la Frontera)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Fotografía identificada del plantel campeón de Vialidad de Rosario de la Frontera. Referencia de uso en competencia; el modelo puede variar por temporada.
+  Fuentes de camiseta: https://elvocerohoy.com/contenido/31755/vialidad-rompio-una-sequia-de-27-anos-y-se-consagro-campeon-del-futbol-rosarino
+
+Atlético Villegas (General Villegas)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Colores celeste y blanco. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://diarioactualidad.com/blog/2025/11/25/memoria-gloria-y-emocion-atletico-vivio-un-reencuentro-historico/
+
+Avenida F.C. (Villa Ángela)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde con detalles blancos en las mangas.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1013&idpcia=3
+
+Bajo San Isidro
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: CIHF identifica a Club Atlético Bajo San Isidro, localidad y colores verde/blanco. La ficha es institucional y de fútbol playa: patrón de camiseta de fútbol once pendiente.
+  Fuentes de camiseta: https://cihf.com.ar/guia-sobre-otros-clubes-afiliados-a-afa/
+
+Balonpié (Bolívar)
+  Colores: Celeste y azul
+  Camiseta titular tradicional: Colores celeste y azul. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Referencia fotográfica de Primera División, junio de 2025; el patrón tradicional de la titular queda por verificar.
+  Fuentes de camiseta: https://www.diariolamanana.com.ar/contenido/pdfs/10-06-25-1749550474.pdf#page=10
+
+Bancruz (Río Gallegos)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Predominantemente azul.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-bancruz/ | https://es.wikipedia.org/wiki/Club_Social_y_Deportivo_Bancruz
+
+Barrio Obrero (Puerto Esperanza)
+  Colores: Verde y amarillo
+  Camiseta titular tradicional: Verde y amarillo; distribución de la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La reseña local identifica expresamente los colores de la camiseta del club de Puerto Esperanza; falta confirmar su distribución.
+  Fuentes de camiseta: https://www.elterritorio.com.ar/noticias/2004/09/25/16904-en-busca-de-nuevos-horizontes
+
+Belgrano (Paraná)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Blanca con bastones verticales celestes.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atlético_Belgrano_(Paraná)
+
+Boxing Club (Río Gallegos)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Camiseta rayada verde y blanca.
+  Patrón: Rayas
+  Verificación: Descripción documentada
+  Observaciones: Modelo local histórico documentado de 2014; no se afirma que sea el diseño exacto de 2026.
+  Fuentes de camiseta: https://www.footballkitarchive.com/es/camiseta-local-boxing-club-2014-191355/
+
+Camioneros (Córdoba)
+  Colores: Verde y negro
+  Camiseta titular tradicional: Verde con amplios sectores gráficos negros y detalles blancos.
+  Patrón: Gráfico
+  Verificación: Referencia gráfica
+  Observaciones: Modelo presentado para el Regional Amateur 2026, observado en la fotografía de la nota.
+  Fuentes de camiseta: https://futboldecordoba.com.ar/la-nueva-camiseta-de-camioneros-para-el-torneo-regional-amateur/
+
+Camioneros (Río Grande)
+  Colores: Verde
+  Camiseta titular tradicional: Predominantemente verde.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-cultural-y-deportivo-camioneros/
+
+Camioneros (Ushuaia)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Colores verde y blanco. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-social-y-deportivo-camioneros-de-ushuaia/
+
+Ceferino F.C. (Salta)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=13594&idpcia=16
+
+Central Argentino (La Banda)
+  Colores: Blanco y celeste
+  Camiseta titular tradicional: Blanca con detalles celestes en cuello, hombros y mangas.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Presentación identificada de la indumentaria 2025 en prensa local. El blanco también está documentado en la reseña histórica del club; se descartó un dibujo inconsistente de Fútbol Interior.
+  Fuentes de camiseta: https://www.nuevodiarioweb.com.ar/deportes/central-argentino-presento-su-nueva-camiseta-y-marca-deportiva-en-un-evento-cargado-de-emocion.htm
+
+Central Norte Argentino (Resistencia)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una franja horizontal azul sobre el pecho.
+  Patrón: Franja horizontal
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=925&idpcia=3
+
+Central Norte (San Miguel de Tucumán)
+  Colores: Negro
+  Camiseta titular tradicional: Negra.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: La descripción textual del club señala camiseta negra. Fútbol Interior representa una variante a bastones negros y blancos; se conserva la referencia textual y no se asigna modelo 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Central_Norte_%28Tucum%C3%A1n%29
+
+Ciclón Racing (Santa Fe)
+  Colores: Celeste; detalles negros
+  Camiseta titular tradicional: Celeste lisa con cuello y puños negros en la referencia consultada.
+  Patrón: Lisa con vivos
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=2690&idpcia=20
+
+Club 11 de Febrero (Zárate)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se encontró una descripción o imagen identificada de la camiseta titular suficiente para asignar colores y patrón sin inferirlos del escudo. Búsqueda dirigida: 11 Febrero Zarate.
+
+Club Recreativo (Carmen de Areco)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: Ficha del club consultada en Fútbol Interior: la imagen de camiseta es un marcador de no disponible; no se infirieron los colores del escudo. El único candidato del buscador fue Centro Recreativo El Tala; no se dio por probada la equivalencia con Club Recreativo del listado.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3512&idpcia=1
+
+Colocasi (San Francisco de Monte de Oro)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: Ficha del club consultada en Fútbol Interior: la imagen de camiseta es un marcador de no disponible; no se infirieron los colores del escudo.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=11414&idpcia=18
+
+Colón (San Justo)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=2692&idpcia=20
+
+Comisión de Actividades Infantiles (CAI) (Comodoro Rivadavia)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul oscuro con vivos blancos.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Observaciones: Once Patagónico confirma el azul como color principal; los vivos cambian entre modelos.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Compañía General (Salto)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde lisa con vivos blancos.
+  Patrón: Lisa con vivos
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=657&idpcia=1
+
+Comunicaciones (Concordia)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Amarilla lisa con cuello y puños negros.
+  Patrón: Lisa con vivos
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1607&idpcia=7
+
+Concepción F.C.
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Negra con cuello y puños blancos.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3177&idpcia=23
+
+Cosmos FC (Santa Fe)
+  Colores: Blanco, negro y naranja
+  Camiseta titular tradicional: Colores blanco, negro y naranja. Patrón de la camiseta titular tradicional por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La presentación de 2019 describe una camiseta blanca con detalles grises, negros y naranjas, y otra negra; no identifica inequívocamente la titular. Corresponde a Cosmos de Santa Fe.
+  Fuentes de camiseta: https://defensoresdelbarrio742283872.wordpress.com/page/3/ | https://www.ellitoral.com/pasion-liga-santafesina/talento-infantil-futbol-chicos-cosmos-torneo-santafe_0_rdJ5NLwex3.html
+
+Crucero del Norte (Garupá)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Amarilla con detalles negros.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Descripción del uniforme titular en la ficha enciclopédica. Los vivos cambian entre temporadas; también existen diseños con naranja.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Mutual_Crucero_del_Norte
+
+Cruz del Sur (Bariloche)
+  Colores: Rojo y amarillo
+  Camiseta titular tradicional: Predominantemente roja.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: La presentación de indumentaria identifica la roja como titular clásica; los detalles varían entre temporadas.
+  Fuentes de camiseta: https://www.barilocheopina.com/noticias/2019/09/01/42917-se-inauguro-la-sede-de-cruz-del-sur/
+
+Defensores de Belgrano (Justo Daract)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La crónica identifica expresamente a Defensores de Belgrano de Justo Daract como Rojinegro. No se asignó patrón a partir del escudo.
+  Fuentes de camiseta: https://deportesanluis.com.ar/defensores-de-belgrano-es-el-campeon-del-provincial/
+
+Defensores de Esquiú (San José de Piedra Blanca)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Dividida verticalmente en dos mitades, roja y negra.
+  Patrón: Mitades verticales
+  Verificación: Referencia gráfica
+  Observaciones: Presentación identificada de la indumentaria 2022/2023 en prensa local: se observan modelos de juego rojo/negro a mitades, junto a alternativas grises.
+  Fuentes de camiseta: https://revistabotineros.com/liga-chacarera/el-sagrado-presento-su-nueva-camiseta/
+
+Defensores de la Boca (La Rioja)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Bastones verticales azules y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=2040&idpcia=11
+
+Defensores (Fraile Pintado)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1925&idpcia=9
+
+Defensores (Pronunciamiento)
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Rayas verticales azules y rojas.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: El Centro para la Investigación de la Historia del Fútbol la describe explícitamente como Camiseta Tradicional del club Defensores de Pronunciamiento.
+  Fuentes de camiseta: https://cihf.com.ar/guia-del-torneo-federal-2024/
+
+Defensores (Salto)
+  Colores: Verde y amarillo
+  Camiseta titular tradicional: Bastones verticales verdes y amarillos.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: La reseña y el gráfico de camiseta de Fútbol Interior coinciden en rayas verticales verdes y amarillas; Wikipedia confirma los colores del primer equipo.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=655&idpcia=1
+
+Defensores (Valeria del Mar)
+  Colores: Verde y negro
+  Camiseta titular tradicional: Franjas verticales verdes y negras.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Valeria_del_Mar
+
+Deportivo Beltrán (Luis Beltrán)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Colores rojo y blanco. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-luis-beltran/
+
+Deportivo Comercio (Santa Sylvina)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una V azul en el pecho.
+  Patrón: V en el pecho
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1017&idpcia=3
+
+Deportivo Darwin
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Colores blanco y negro. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-social-y-deportivo-darwin/
+
+Deportivo el Galpón
+  Colores: Rojo
+  Camiseta titular tradicional: Rojo; distribución y detalles de la camiseta por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente confirma el color de la camiseta, pero no permite fijar su distribución y detalles.
+  Fuentes de camiseta: https://ligasdeargentina.com.ar/metan/liga-metanense-cabezon-ares-debuto-como-nuevo-de-dt-del-rojo-con-un-triunfo-ante-obrero/
+
+Deportivo Escorpión F.C. (Río Gallegos)
+  Colores: Rojo, negro y blanco
+  Camiseta titular tradicional: Colores rojo, negro y blanco. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/escorpion-fc/
+
+Deportivo Esperanza (El Calafate)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Franjas verticales rojas y blancas.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-deportivo-esperanza-de-el-calafate/
+
+Deportivo Estrella Austral (Río Grande)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Colores verde y blanco. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-deportivo-estrella-austral/
+
+Deportivo Fontana (Trevelin)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Colores rojo y negro. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-coronel-fontana/
+
+Deportivo Independiente (Río Colorado)
+  Colores: Rojo, blanco y azul
+  Camiseta titular tradicional: Roja con detalles blancos y azules.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-deportivo-independiente-de-rio-colorado/
+
+Deportivo la Libertad
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La previa regional identifica al club La Libertad de Rivadavia como albirrojo; distribución titular pendiente.
+  Fuentes de camiseta: https://radioregional.com.ar/futbol-palmira-montecaseros-y-la-libertad-confirmaron-su-participacion-en-el-regional-amateur/
+
+Deportivo Luján (Resistencia)
+  Colores: Amarillo y verde
+  Camiseta titular tradicional: Amarilla con detalles verdes en cuello y mangas.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=4847&idpcia=3
+
+Deportivo Luján (San Salvador de Jujuy)
+  Colores: Granate y blanco
+  Camiseta titular tradicional: Granate con detalles blancos en laterales, cuello y mangas.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño tradicional de referencia; pueden variar los detalles según la temporada.
+  Fuentes de camiseta: https://unjudiario.unju.edu.ar/mas/deportes/lujan-presento-su-nueva-indumentaria
+
+Deportivo Malargüe
+  Colores: Azul y amarillo; vivos blancos
+  Camiseta titular tradicional: Azul con franja horizontal amarilla y vivos blancos.
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Observaciones: La presentación oficial de camisetas 2025 reseñada por prensa local identifica la titular y declara tradicional la franja horizontal amarilla sobre azul.
+  Fuentes de camiseta: https://seryhacerdemalargue.online/57453/
+
+Deportivo Malvinas (Adolfo Sourdeaux)
+  Colores: Celeste, blanco y negro
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: CIHF identifica al Club Social, Cultural y Deportivo Malvinas de Ingeniero Adolfo Sourdeaux y estos tres colores. No se traslada el patrón de otra disciplina.
+  Fuentes de camiseta: https://cihf.com.ar/guia-sobre-otros-clubes-afiliados-a-afa/
+
+Deportivo Mandiyú (Corrientes)
+  Colores: Blanco y verde
+  Camiseta titular tradicional: Blanca con detalles verdes.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_Mandiy%C3%BA
+
+Deportivo Montecaseros
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La página de prensa de Montecaseros utiliza expresamente blanquinegro para sus colores. No se asignó patrón desde el escudo.
+  Fuentes de camiseta: https://prensamontecaseros.weebly.com/noticias/archives/11-2015
+
+Deportivo Municipal (La Leonesa)
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Roja con detalles negros en cuello y mangas.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=10311&idpcia=3
+
+Deportivo Naschel Unidos
+  Colores: Naranja
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La crónica del clásico distingue a Naschel Unidos (Naranja) de Deportivo Naschel; patrón y posibles colores secundarios pendientes.
+  Fuentes de camiseta: https://www.infomerlo.com/noticias/2018/02/05/24209-el-clasico-de-naschel-se-tino-de-naranja
+
+Deportivo Norte (Mar del Plata)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros; mangas negras.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Descripción del dibujo de la camiseta titular en Fútbol Interior; no identifica una temporada comercial concreta.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=472&idpcia=1
+
+Deportivo Río Mayo
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Franjas verticales celestes y blancas.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/deportivo-rio-mayo/
+
+Deportivo Roca (General Roca)
+  Colores: Naranja y azul
+  Camiseta titular tradicional: Naranja con vivos azules.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-general-roca/
+
+Deportivo Roca (Rawson)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una V azul sobre el pecho.
+  Patrón: V en el pecho
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-roca-de-rawson/
+
+Deportivo Tricolor (Wilde)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se encontró una descripción o imagen identificada de la camiseta titular suficiente para asignar colores y patrón sin inferirlos del escudo. Búsqueda dirigida: Tricolor Wilde.
+
+Deportivo Villa San Antonio (Salta)
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Bastones verticales azules y rojos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Diagrama de uniforme titular y texto histórico de adopción de los colores azulgranas en 1955.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_Villa_San_Antonio
+
+Deportivo Villalonga
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con una V blanca en el pecho; también se registra la combinación inversa.
+  Patrón: V en el pecho
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-villalonga/
+
+Don Bosco (Paraná)
+  Colores: Blanco y celeste
+  Camiseta titular tradicional: Blanca con banda diagonal celeste.
+  Patrón: Banda diagonal
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1539&idpcia=7
+
+El Fortín (Olavarría)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con detalles blancos.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://futboldeloeste.com.ar/conoce-a-el-fortin-el-proximo-rival-de-huracan/
+
+El Frontón (San Andrés de Giles)
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Bastones verticales azules y rojos.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: CIHF identifica a El Frontón de San Andrés de Giles y su Camiseta Tradicional: azul y rojo a rayas verticales.
+  Fuentes de camiseta: https://cihf.com.ar/guia-sobre-otros-clubes-afiliados-a-afa/
+
+Embajadores (Olavarría)
+  Colores: Verde y azul
+  Camiseta titular tradicional: Colores verde y azul. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://www.verte.tv/noticias/39537-Cada-color-de-camiseta-tiene-su-historia-en-Olavarria
+
+Empleados de Comercio (Trelew)
+  Colores: Celeste, blanco y azul
+  Camiseta titular tradicional: Colores celeste, blanco y azul. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-empleados-de-comercio-de-trelew/
+
+Escuela Presidente Roca (Córdoba)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Blanca con una franja horizontal negra sobre el pecho.
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Observaciones: La reseña histórica describe la incorporación de una franja negra horizontal a la camiseta blanca.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1077&idpcia=5
+
+Estación Experimental (Las Talitas)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Bastones verticales azules y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Estaci%C3%B3n_Experimental
+
+Estrella Roja (Candelaria)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Prensa del norte puntano menciona expresamente rojo y blanco para Estrella Roja de Candelaria; falta comprobar la distribución de la camiseta.
+  Fuentes de camiseta: https://www.nortepuntano.com/historico-estrella-roja-se-metio-en-semifinales-del-provincial/
+
+Estrellas (San Francisco de Laishi)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+
+Estudiantes (Olavarría)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Bastones verticales blancos y negros.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3270
+
+Estudiantes (Pirané)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Bastones verticales azules y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Descripción explícita de camiseta en un blog especializado de historia del fútbol; fuente secundaria.
+  Fuentes de camiseta: https://racinghistoriafutbol.wordpress.com/2026/08/20/efemerides-futbolisticas-20-de-agosto/
+
+Estudiantes Unidos (Bariloche)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-estudiantes-unidos/
+
+F.I.D.A. (El Arenal)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=13894&idpcia=21
+
+Ferro Carril Oeste (General Pico)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde con vivos blancos.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Observaciones: Referencia tradicional de RSSSF; algunas representaciones secundarias muestran terminaciones negras.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Ferro Carril Sud (Olavarría)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Presentación oficial de indumentaria 2024: la nota identifica la albiceleste como titular y la fotografía permite observar sus bastones.
+  Fuentes de camiseta: https://cdnoticias.com/index.php/2024/10/12/ferro-con-indumentaria-lista-para-el-regional-amateur/
+
+Fomento los Hornos
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con banda diagonal azul.
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Observaciones: Foto de equipo publicada por la cuenta de Centro Fomento Los Hornos; imagen GVd6knNW8AAaR0t.jpg con identificación CFLH. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://x.com/cfloshornos
+
+Fútbol Club (Trenque Lauquen)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: La institución es Trenque Lauquen Fútbol Club (Team Sport), distinta de Foot Ball Club Argentino y de Fútbol Club Tres Algarrobos. No se trasladaron colores de esos homónimos.
+
+General Belgrano (Media Agua)
+  Colores: Celeste
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La crónica identifica expresamente como celeste a General Belgrano de Media Agua; patrón y posibles colores secundarios pendientes.
+  Fuentes de camiseta: https://www.tiempodesanjuan.com/deportes/desde-adentro-el-detras-de-escena-del-partido-mas-importante-de-la-historia_1790787174/amp
+
+General Paz Juniors (Córdoba)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con detalles azules.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_General_Paz_Juniors
+
+General Pizarro (San Ramón de la Nueva Orán)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una V azul en el pecho.
+  Patrón: V en el pecho
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=2446&idpcia=16
+
+General San Martín (Villa de Merlo)
+  Colores: Rojo
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La crónica identifica al General San Martín de Merlo como Rojo/Santo. Patrón y colores secundarios de camiseta pendientes.
+  Fuentes de camiseta: https://ascensodelinterior.com.ar/noticias/36900/torneo-regional---regin-cuyo---tercera-ronda---ida/
+
+Gimnasia y Tiro (Yavi)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=5922&idpcia=9
+
+Guaraní Antonio Franco (Posadas)
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con una banda diagonal roja.
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_Guaran%C3%AD_Antonio_Franco
+
+Huracán (Comodoro Rivadavia)
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con vivos rojos.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Observaciones: También se han usado versiones predominantemente rojas.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Huracán (Corrientes)
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Bastones verticales azules y rojos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Hurac%C3%A1n_Corrientes
+
+Huracán (Goya)
+  Colores: Celeste y azul oscuro
+  Camiseta titular tradicional: Celeste con detalles azul oscuro en cuello y laterales.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Diagrama de uniforme titular observado en la ficha enciclopédica; no se fija un modelo 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Hurac%C3%A1n_Football_Club_%28Goya%29
+
+Huracán (Ingeniero White)
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con cuello y puños rojos.
+  Patrón: Lisa con vivos
+  Verificación: Referencia gráfica
+  Observaciones: Descripción del dibujo de la camiseta titular en Fútbol Interior; no identifica una temporada comercial concreta.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=88&idpcia=1
+
+Huracán (San Rafael)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Azul con franja horizontal amarilla; existen versiones azules con vivos amarillos.
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Observaciones: RSSSF describe el diseño azul con franja amarilla; Wikipedia muestra otra versión azul con vivos laterales amarillos. Se registra el diseño tradicional sin fijar un modelo comercial único.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Independencia FC (San Pedro)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La reseña de aniversario explica explícitamente los colores azul y amarillo del primer juego de camisetas y su origen; no se infiere el patrón solo por la referencia a Boca.
+  Fuentes de camiseta: https://www.laopinionsemanario.com.ar/noticia/independencia-futbol-club-celebra-un-nuevo-aniversario-de-su-fundacion
+
+Independiente (Neuquén)
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con rayas verticales rojas.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-independiente-de-neuquen/
+
+Independiente (San Cayetano)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con cuello azul.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://caynet.com.ar/el-club-independiente-celebra-su-centenario/
+
+Jorge Gibson Brown (Posadas)
+  Colores: Verde y rojo
+  Camiseta titular tradicional: Bastones verticales verdes y rojos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Deportivo_Jorge_Gibson_Brown
+
+Jorge Newbery (Carmen de Patagones)
+  Colores: Celeste, blanco y azul
+  Camiseta titular tradicional: Colores celeste, blanco y azul. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-jorge-newbery-carmen-de-patagones/
+
+Jorge Newbery (Comodoro Rivadavia)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una franja horizontal azul sobre el pecho.
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.eldia.com/nota/2026-3-9-9-26-0-cuantos-y-que-clubes-usan-camiseta-al-estilo-estudiantes-o-gimnasia-en-el-futbol-argentino-deportes/amp
+
+Juan José Moreno (Puerto Madryn)
+  Colores: Naranja
+  Camiseta titular tradicional: Predominantemente naranja.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-juan-jose-moreno/
+
+Juventud (Pergamino)
+  Colores: Celeste y rojo; blanco en algunas versiones
+  Camiseta titular tradicional: Celeste con franja horizontal roja en la referencia histórica; también se registran variantes sin franja.
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Observaciones: RSSSF describe celeste con franja roja. Fútbol Interior muestra celeste con puños rojos y Wikipedia una variante con mangas blancas; no se fija un único modelo actual.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Juventud Unida el Triángulo (Monte Quemado)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=9795&idpcia=21
+
+Juventud Unida (Gualeguaychú)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: RSSSF describe rayas celestes y blancas; corroborado con el catálogo de equipación local de Football Kit Archive consultado.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Juventud Unida (Mina Clavero)
+  Colores: Blanco y verde
+  Camiseta titular tradicional: Blanca con una banda diagonal verde.
+  Patrón: Banda diagonal
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1219&idpcia=5
+
+Juventus (Humahuaca)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=12391&idpcia=9
+
+La Amistad (Cipolletti)
+  Colores: Celeste
+  Camiseta titular tradicional: Predominantemente celeste.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/asociacion-civil-y-deportiva-la-amistad/
+
+La Cantera F.C. (Posadas)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=12113&idpcia=13
+
+La Ensenada (Quimilí)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=10870&idpcia=21
+
+La Florida (Loro Huasi)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3347&idpcia=2
+
+La Fraternidad (Ingeniero Maschwitz)
+  Colores: Amarillo y azul
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Foto identificada del plantel de La Fraternidad: camiseta amarilla con detalles azules y pantalón azul. Otra crónica de Día 32 muestra al equipo de azul; las fuentes no distinguen inequívocamente cuál es la titular tradicional, por lo que el patrón queda pendiente.
+  Fuentes de camiseta: https://www.ascensodelinterior.com.ar/noticias/32481/torneo-regional---regin-pampeana-norte---segunda-fase-eliminatoria---ida/
+
+La Mona 44 (Perico)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con líneas verticales blancas.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Colores azul y blanco documentados en la historia del club y disposición observada en el diagrama de uniforme titular de la ficha enciclopédica.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Asociaci%C3%B3n_Atl%C3%A9tica_La_Mona_44
+
+La Picada (Posadas)
+  Colores: Verde y amarillo
+  Camiseta titular tradicional: Verde y amarillo en grandes sectores diagonales.
+  Patrón: Sectores diagonales
+  Verificación: Referencia gráfica
+  Observaciones: Presentación de indumentaria del plantel para el Regional Amateur 2022; referencia visual de esa edición, sin afirmar un modelo comercial actual.
+  Fuentes de camiseta: https://www.noticiasdelacalle.com.ar/noticias/2022/09/25/81527-la-picada-presento-indumentaria-y-refuerzos-para-el-federal-amateur
+
+La Totora (Candelaria)
+  Colores: Granate
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La nota del aniversario identifica expresamente la camiseta granate de La Totora. Patrón y detalles pendientes.
+  Fuentes de camiseta: https://www.nortepuntano.com/pasion-historia-y-pertenencia-la-totora-f-c-de-candelaria-celebro-sus-30-anos/
+
+Lasserre (Ushuaia)
+  Colores: Verde flúo
+  Camiseta titular tradicional: Predominantemente verde flúo.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/asociacion-civil-y-deportiva-augusto-lasserre-futbol-club/
+
+Libertad (Campo Santo)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Verde y blanco; distribución y detalles de la camiseta por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente confirma el color de la camiseta, pero no permite fijar su distribución y detalles.
+  Fuentes de camiseta: https://informatesalta.com.ar/sociedad/ryuji-harada--un-japones-que-aposto-al-futbol-salteno_a695d4dab583e698128ab3732
+
+Libertad (Clorinda)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1835&idpcia=8
+
+Libertad (Concordia)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1617&idpcia=7
+
+Libertad (San José de Metán)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul y blanco; distribución y detalles de la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Reseña histórica con los colores adoptados en el acta fundacional; una presentación posterior muestra más de una camiseta sin identificar cuál es titular.
+  Fuentes de camiseta: https://www.eltribuno.com/nota/2020-7-8-20-40-0-libertad-de-metan-cumple-104-anos/amp
+
+Lipton F.C. (Corrientes)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con cuello y puños blancos.
+  Patrón: Lisa
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1421&idpcia=6
+
+Loma Negra (Olavarría)
+  Colores: Celeste
+  Camiseta titular tradicional: Predominantemente celeste.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.verte.tv/noticias/39537-Cada-color-de-camiseta-tiene-su-historia-en-Olavarria
+
+Los Andes (Alcorta)
+  Colores: Celeste y blanco; vivos verdes y rojos
+  Camiseta titular tradicional: Celeste con una franja horizontal blanca, ribeteada en verde y rojo en la referencia.
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Observaciones: Foto identificada del plantel de Los Andes de Alcorta, publicada por Sur24 en 2023; corresponde al club actual, posterior a la fusión. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://www.sur24.com.ar/tag/los-andes-de-alcorta
+
+Los Cachorros (Salta)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Los_Cachorros
+
+Los Perales (San Salvador de Jujuy)
+  Colores: Azul
+  Camiseta titular tradicional: Azul; distribución y detalles de la camiseta por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La presentación de 2017 identifica expresamente las camisetas titulares como azules; las fotografías de la nota corresponden a alternativas y entrenamiento, por lo que no se infiere el diseño.
+  Fuentes de camiseta: https://www.jujuyalmomento.com/federal-c/el-gaucho-pilcha-nueva-n39811
+
+Los Verdes F.C. -Matadero- (El Mojón)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+
+Maronese (Neuquén)
+  Colores: Verde, azul y blanco
+  Camiseta titular tradicional: Colores verde, azul y blanco. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La fuente permite confirmar los colores, pero no describe suficientemente el patrón de la titular.
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-maronese/
+
+Martínez Moreno (El Jagüel)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: Ficha del club consultada en Fútbol Interior: la imagen de camiseta es un marcador de no disponible; no se infirieron los colores del escudo.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=15024&idpcia=1
+
+Ministerio de Obras Públicas (Quequén)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una franja azul; la fuente no precisa la orientación.
+  Patrón: Franja
+  Verificación: Descripción documentada
+  Observaciones: Se registran cambios de diseño a lo largo de la historia.
+  Fuentes de camiseta: https://elecos.com.ar/como-eligieron-sus-colores-los-clubes-de-la-liga-necochea
+
+Mitre (Salta)
+  Colores: Rojo y amarillo
+  Camiseta titular tradicional: Bastones verticales rojos y amarillos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Fotografía del equipo de Mitre de Salta identificada en prensa deportiva; referencia histórica.
+  Fuentes de camiseta: https://www.pasionydeporte.com.ar/periodicos_pdf/diario188.pdf
+
+Mitre (San Pedro)
+  Colores: Rojo
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Prensa local identifica al Atlético Mitre de San Pedro como Rojo; faltan patrón y detalles secundarios de camiseta.
+  Fuentes de camiseta: https://www.laopinionsemanario.com.ar/noticia/mundialdeclubes-los-duelos-de-la-primera-ronda-que-arranca-el-lunes-107919
+
+Municipal (San Francisco de Laishi)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+
+Nacional (Puerto Piray)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul oscuro con líneas blancas finas verticales.
+  Patrón: Rayas verticales finas
+  Verificación: Referencia gráfica
+  Observaciones: Fotografía identificada del plantel campeón de Nacional de Puerto Piray. Referencia de uso en competencia; el modelo puede variar por temporada.
+  Fuentes de camiseta: https://delatribunatv.com/deportes/futbol/nacional-de-puerto-piray-el-gigante-del-alto-parana-que-ya-no-es-sorpresa/
+
+Nápoli Argentino (Ranelagh)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Predominantemente celeste; la intensidad del tono cambia entre modelos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: La crónica del club describe la nueva indumentaria celeste estrenada en abril de 2024 y la diferencia de la alternativa negra. No se describe un diseño comercial específico de 2026.
+  Fuentes de camiseta: https://napoliargentino.blogspot.com/p/temporada-2024-interminabile-amistosos.html | https://elsuplente.com/napoli-argentino-recibe-a-deportivo-tandil-por-los-cuartos-de-final-de-la-region-sur-del-pre-federal/
+
+Obras Sanitarias (Mina Clavero)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1221&idpcia=5
+
+P.S.M. Fútbol (Puerto General San Martín)
+  Colores: Verde y negro
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Copa Argentina confirma que adoptó verde y negro. La ficha de Fútbol Interior tiene un marcador de camiseta no disponible; no se asignó patrón.
+  Fuentes de camiseta: https://www.copaargentina.org/es/news/10562_Puerto-General-San-Martin-Futbol-3-de-septiembre-de-2013.html
+
+Paraná FC (San Pedro)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Entrevista al ex presidente identifica expresamente los colores albirrojos de Paraná F.C. de San Pedro; patrón pendiente.
+  Fuentes de camiseta: https://www.laopinionsemanario.com.ar/noticia/siempre-llevamos-muy-adentro-los-colores-albirrojos-77581352932462
+
+Parque Sur (Concepción del Uruguay)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con banda diagonal azul.
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Observaciones: Efeméride histórica identifica al Parque Sur de Concepción del Uruguay y describe la camiseta. Fuente histórica no oficial.
+  Fuentes de camiseta: https://racinghistoriafutbol.wordpress.com/2026/09/08/efemerides-futbolisticas-8-de-septiembre/
+
+Polideportivo Gonnet
+  Colores: Amarillo y blanco; detalles negros
+  Camiseta titular tradicional: Franjas verticales finas amarillas y blancas, con cuello y puños negros.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Foto identificada de futbolistas del Polideportivo Gonnet en la crónica local. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://www.0221.com.ar/la-plata/el-conflicto-el-predio-del-polideportivo-gonnet-llego-al-concejo-y-buscan-evitar-el-desalojo-ordenanza-n116397
+
+Progreso (Tinogasta)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=890&idpcia=2
+
+Puerto Moreno (Bariloche)
+  Colores: Naranja
+  Camiseta titular tradicional: Predominantemente naranja.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-puerto-moreno/
+
+Quilmes (Mar del Plata)
+  Colores: Rojo, blanco y negro
+  Camiseta titular tradicional: Franjas verticales rojas, blancas y negras; mangas negras.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Descripción del dibujo de la camiseta titular en Fútbol Interior; no identifica una temporada comercial concreta.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=484&idpcia=1
+
+Quilmes (Villa Allende)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Descripción explícita en ficha del blog especializado Estadios Cordobeses; fuente secundaria.
+  Fuentes de camiseta: https://estadioscordobeses.blogspot.com/2009/11/ca-quilmes.html
+
+Racing AC (Olavarría)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una estrella azul en el pecho.
+  Patrón: Lisa con estrella
+  Verificación: Descripción documentada
+  Observaciones: La descripción corresponde a la divisa tradicional adoptada en 1921.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Racing_Athletic_Club_de_Olavarr%C3%ADa
+
+Racing Club (Pergamino)
+  Colores: Rojo, negro y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y negros, con mangas blancas.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=596&idpcia=1
+
+Recreativo San Jorge (Villa Elisa)
+  Colores: Azul y amarillo
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Reseña histórica identifica azul y amarillo, inicialmente a bastones y con posterior cambio de distribución. La camiseta conmemorativa de 2025 y la foto de 2023 muestran amarillo predominante; no se fija esa edición especial como única titular tradicional.
+  Fuentes de camiseta: https://futbolistasderosariocentral.blogspot.com/2019/07/justo-lescano.html
+
+Redes de la Patria (El Bordo)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Rojo y blanco; distribución y detalles de la camiseta por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: El sitio dedicado al club describe la camiseta rojiblanca; no se confirmó una disposición única del diseño.
+  Fuentes de camiseta: https://caredesdelapatria.blogspot.com/2009/10/
+
+Regatas (San Nicolás de los Arroyos)
+  Colores: Azul y naranja
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Wikipedia identifica los colores azul y naranja del club. No presenta descripción suficiente de la camiseta de fútbol; no se trasladó un diseño de otra disciplina.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_de_Regatas_San_Nicolás
+
+Resistencia Central
+  Colores: Blanco y rojo
+  Camiseta titular tradicional: Blanca con detalles rojos en hombros y mangas.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Resistencia_Central
+
+Río Grande (Neuquén)
+  Colores: Azul y negro
+  Camiseta titular tradicional: Azul con una V negra sobre el pecho.
+  Patrón: V en el pecho
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-rio-grande-de-neuquen/
+
+Rivadavia (Lincoln)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Rivadavia
+
+San Antonio (Ranchillos)
+  Colores: Rojo
+  Camiseta titular tradicional: Roja; detalles y distribución de la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La prensa local vincula expresamente el nombre Carnaval al Rojo Vivo con el color rojo de la camiseta de San Antonio de Ranchillos.
+  Fuentes de camiseta: https://www.lagaceta.com.ar/nota/717075/sociedad/null
+
+San Jorge (El Arenal)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=13892&idpcia=21
+
+San Lorenzo de Villa Castells (Gonnet)
+  Colores: Azul y rojo
+  Camiseta titular tradicional: Bastones verticales azules y rojos.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=5153&idpcia=1
+
+San Lorenzo FBC (Esperanza)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Blanca con franjas verticales celestes.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: La página de indumentaria del club la identifica como Camiseta Oficial. Referencia tradicional.
+  Fuentes de camiseta: https://clubsanlorenzoesperanza.wordpress.com/indumentaria/
+
+San Lorenzo (Monte Caseros)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Reseña histórica local explícita; se descartó el dibujo inconsistente de Fútbol Interior.
+  Fuentes de camiseta: https://www.montecaserosonline.com/vernota.asp?id_noticia=6506
+
+San Lorenzo (Villa de Pomán)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=912&idpcia=2
+
+San Luis (La Puntilla)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_San_Luis_%28Bel%C3%A9n%29
+
+San Martín (Chacabuco)
+  Colores: Verde y blanco; mangas oscuras en la referencia
+  Camiseta titular tradicional: Verde predominante, con mangas oscuras y cuello y puños blancos.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Observaciones: Foto identificada del San Martín de Chacabuco en la crónica del partido de julio de 2023. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://chacabucoenred.com/murillo-le-dio-la-victoria-a-san-martin-ante-9-de-julio/
+
+San Martín (El Bañado)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Bastones verticales verdes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño tradicional de referencia; pueden variar los detalles según la temporada.
+  Fuentes de camiseta: https://www.elancasti.com.ar/deportes/san-martin-presento-su-nueva-indumentaria-el-torneo-provincial-2026-n602495
+
+San Martín (El Ojito)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=8010&idpcia=21
+
+San Martín (Río Grande)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con una V blanca sobre el pecho; también se registra la combinación inversa.
+  Patrón: V en el pecho
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/san-martin-rio-grande/
+
+Sanjustino (San Justo)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Blanca con bastones verticales verdes.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Sanjustino
+
+Santa Cruz F.C. (Río Turbio)
+  Colores: Blanco y negro
+  Camiseta titular tradicional: Franjas verticales blancas y negras.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/santa-cruz-fc-rio-turbio/
+
+Santa Rita (Piedritas)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Colores azul y blanco. Distribución de colores en la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: También existen camisetas verdes con azul en fotografías recientes; no se las asigna como titular tradicional.
+  Fuentes de camiseta: https://diarioactualidad.com/blog/2021/07/17/cine-en-casa-licantropos-en-piedritas/
+
+Sarmiento (Pigüé)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Bastones verticales azules y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=293
+
+Sarmiento (Villa Sarmiento)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+
+SETIA FC (Ciudad Evita)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: Ficha del club consultada en Fútbol Interior: la imagen de camiseta es un marcador de no disponible; no se infirieron los colores del escudo. La ficha SETIA localizada indica Ezeiza, mientras la lista de origen dice Ciudad Evita: identidad/localidad requiere cotejo antes de asignar colores.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=15641&idpcia=1
+
+Silvio Pellico (Colonia Silvio Pellico)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Amarilla y negra; disposición de los colores por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La prensa documenta los colores de la camiseta, pero no se confirmó su distribución en el diseño titular tradicional.
+  Fuentes de camiseta: https://conselloastrada.com.ar/web/noticias/index.php?idnoticia=165
+
+Social Achirense (Colonia Las Achiras)
+  Colores: Verde, blanco y negro
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Artículo histórico de Rubén Bourlot: conserva verde y blanco y añade negro al diseñar camiseta/escudo en 2008. No precisa la distribución titular; no se infirió del escudo.
+  Fuentes de camiseta: https://historiasdelasolapa.blogspot.com/2016/04/verde-achirense.html
+
+Social Ascensión
+  Colores: Verde y negro
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La historia publicada por el club confirma los colores verdinegros después de la fusión. No asigna diseño; Fútbol Interior no tiene imagen útil de camiseta.
+  Fuentes de camiseta: https://www.csdascension.com.ar/m/?p=institucional_biografia
+
+Social Pinto
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Dividida verticalmente en dos mitades, roja y negra.
+  Patrón: Mitades verticales
+  Verificación: Descripción documentada
+  Observaciones: Descripción histórica explícita de las camisetas adoptadas en 1916; no se identifica un modelo 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=3146&idpcia=21
+
+Social y Deportivo Goudge
+  Colores: Celeste
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La campaña de socios del club identifica su color celeste; patrón y posibles detalles secundarios pendientes.
+  Fuentes de camiseta: https://diariosanrafael.com.ar/sumate-a-la-familia-celeste-el-club-social-y-deportivo-goudge-organiza-la-campana-de-socios-2024/
+
+Sociedad Tiro y Gimnasia (San Pedro de Jujuy)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Diagrama de uniforme titular en la ficha enciclopédica; no corresponde necesariamente al modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Sociedad_de_Tiro_y_Gimnasia
+
+Somisa (San Nicolás de los Arroyos)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: Ficha oficial de la Confederación Argentina de Básquet confirma azul y blanco para Somisa de San Nicolás. Se toman solo los colores institucionales; patrón de camiseta de fútbol por verificar.
+  Fuentes de camiseta: https://argentina.basketball/liga-federal/equipo/95500/somisa-san-nicolas/informacion
+
+SOMRA (Tortuguitas)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Bastones verticales verdes y blancos, con un tratamiento gráfico irregular en la referencia.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Fotografía de los jugadores de SOMRA identificada en crónica de fútbol de Pilar a Diario. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://www.pilaradiario.com/la-liga/somra-volvio-y-salto-la-cima-fuerza-goles-n5467302
+
+Sport Club Pacífico (General Alvear)
+  Colores: Negro y blanco
+  Camiseta titular tradicional: Bastones verticales negros y blancos.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Sport_Club_Pacífico
+
+Sport Club Quiroga (San Rafael)
+  Colores: Azul
+  Camiseta titular tradicional: Azul predominante.
+  Patrón: Por verificar
+  Verificación: Descripción documentada
+  Observaciones: La crónica de presentación identifica expresamente la camiseta titular azul de Sport Club Quiroga; no especifica todos los ribetes. El texto confirma el color de la titular, pero no explicita un patrón geométrico; no se afirma que sea enteramente lisa.
+  Fuentes de camiseta: https://toquedeportivo.com/el-sport-club-quiroga-presento-pilcha-y-plantel-de-cara-al-federal/
+
+Sport Club San Carlos
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La previa identifica al Sport Club San Carlos como albirrojo. No se confunde con La Consulta, descrito en el mismo artículo como rojo y negro.
+  Fuentes de camiseta: https://www.diariouno.com.ar/ovacion/acerca-federal-c-12212014_HkMprymOkS/amp
+
+Sportivo Alberdi (Libertador General San Martín)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con detalles blancos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Descripción explícita de camiseta en un blog especializado de historia del fútbol; fuente secundaria.
+  Fuentes de camiseta: https://racinghistoriafutbol.wordpress.com/2026/04/05/efemerides-futbolisticas-5-de-abril/
+
+Sportivo Baradero
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una franja horizontal azul y detalles azules en los hombros.
+  Patrón: Franja horizontal
+  Verificación: Descripción documentada
+  Observaciones: Foto del plantel identificado como Sportivo Baradero en crónica de partido de Ascenso del Interior. Se describe el diseño visible en la referencia; no se certifica el modelo 2026 ni su exclusividad histórica.
+  Fuentes de camiseta: https://www.ascensodelinterior.com.ar/noticias/28819/sportivo-baradero-3---1-deportivo-zoe-%28cauelas%29
+
+Sportivo Ben Hur (Rafaela)
+  Colores: Azul marino y blanco
+  Camiseta titular tradicional: Azul marino con una banda diagonal blanca.
+  Patrón: Banda diagonal
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Sportivo_Ben_Hur
+
+Sportivo Cultural (Juan José Castelli)
+  Colores: Celeste y blanco
+  Camiseta titular tradicional: Bastones verticales celestes y blancos.
+  Patrón: Rayas verticales
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=994&idpcia=3
+
+Sportivo Desamparados (San Juan)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Bastones verticales verdes y blancos.
+  Patrón: Bastones verticales
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Sportivo_Desamparados
+
+Sportivo la Consulta
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: El diario local identifica expresamente a Sportivo La Consulta como la roja y negra; falta comprobar la distribución tradicional.
+  Fuentes de camiseta: https://www.elcucodigital.com/se-va-por-la-puerta-grande-anchi-deja-el-club-la-consulta-tras-ocho-anos-de-titulos-y-alegrias/
+
+Sportivo Loreto
+  Colores: Rojo y negro
+  Camiseta titular tradicional: Mitades roja y negra.
+  Patrón: Mitades
+  Verificación: Descripción documentada
+  Observaciones: Archivo especializado identifica expresamente la camiseta local de 2026; la misma distribución figura para 2025.
+  Fuentes de camiseta: https://www.footballkitarchive.com/es/camiseta-local-club-sportivo-loreto-2026-507200/
+
+Sportivo Pocitos (Salvador Mazza)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul y blanco; distribución y detalles de la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La noticia identifica a Sportivo Pocitos como Blanquiazul. La fotografía del refuerzo corresponde a su anterior equipo y no se utiliza para describir el diseño.
+  Fuentes de camiseta: https://www.soloascenso.com.ar/notas/villa-alvear-chaco/el-blanquiazul-anuncio-su-primer-refuerzo-para-el-regional/206283
+
+Sportivo Rivadavia (Venado Tuerto)
+  Colores: Blanco y azul
+  Camiseta titular tradicional: Blanca con una V azul en el pecho.
+  Patrón: V / chevrón
+  Verificación: Descripción documentada
+  Observaciones: Sección Uniforme y/o parámetros del dibujo de la equipación titular de Wikipedia. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Sportivo_Bernardino_Rivadavia
+
+Sportivo Santa Lucía
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1475&idpcia=6
+
+Sportivo Suardi
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Rojo y blanco; distribución y detalles de la camiseta titular por verificar.
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: El sitio oficial del club identifica como rojiblancos los colores del equipo de fútbol campeón de 2021; la foto muestra una camiseta blanca con líneas rojas, sin precisar si es titular o alternativa.
+  Fuentes de camiseta: https://www.clubsportivosuardi.com.ar/noticias/
+
+Sportivo Surubí (Goya)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=14012&idpcia=6
+
+Sportivo Unión (Bella Vista)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1452&idpcia=6
+
+Sportsman (Carmen de Areco)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: Verificación visual del dibujo identificado como «Titular» en la ficha de este club y localidad en Fútbol Interior. Diseño de referencia; no certifica el modelo comercial 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=203&idpcia=1
+
+Sportsman Club (Choele Choel)
+  Colores: Rojo
+  Camiseta titular tradicional: Predominantemente roja.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-social-y-deportivo-sportsman-club/
+
+Studebaker (Villa Cañás)
+  Colores: Verde y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La liga confirma los colores verde y blanco de la camiseta y su continuidad; no especifica el diseño de la titular actual/tradicional.
+  Fuentes de camiseta: https://www.ligavenadensefutbol.com.ar/noticia?id=313&titulo=studebaker-103-anos-de-historia
+
+Talleres FC (Nueva Esperanza)
+  Colores: Por verificar
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Por verificar
+  Observaciones: No se obtuvo una descripción o referencia visual suficiente de la camiseta titular. Las fichas sin dibujo de camiseta, con signo de interrogación, no se utilizaron como evidencia.
+
+Talleres (Perico)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con detalles blancos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_Talleres_%28Perico%29
+
+Talleres (San Antonio Oeste)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Franjas verticales amarillas y negras; se registran otras combinaciones.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-atletico-talleres/
+
+Unión Alem Progresista (Allen)
+  Colores: Blanco, rojo y azul
+  Camiseta titular tradicional: Blanca con una V roja y azul sobre el pecho.
+  Patrón: V en el pecho
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://oncepatagonico.com.ar/club-union-alem-progresista-de-allen/
+
+Unión Lugones
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con mangas blancas.
+  Patrón: Mangas contrastantes
+  Verificación: Descripción documentada
+  Observaciones: Diseño tradicional de referencia; pueden variar los detalles según la temporada.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=6159&idpcia=21
+
+Unión (Oncativo)
+  Colores: Granate y blanco
+  Camiseta titular tradicional: Granate con detalles blancos.
+  Patrón: Lisa
+  Verificación: Descripción documentada
+  Observaciones: Diseño tradicional de referencia; pueden variar los detalles según la temporada.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=1237&idpcia=5
+
+Unión Santiago (Santiago del Estero)
+  Colores: Azul, blanco y rojo
+  Camiseta titular tradicional: Bastones verticales azules y blancos, con cuello y puños rojos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Camiseta titular oficial identificada y observada en la tienda de la marca Adhoc; modelo de referencia 2026.
+  Fuentes de camiseta: https://adhoconline.com.ar/productos/camiseta-titular-caus-2026/
+
+Unión (Villa Krause)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Azul con vivos blancos.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Observaciones: RSSSF identifica expresamente Unión de Villa Krause y su camiseta azul con bordes blancos.
+  Fuentes de camiseta: https://www.rsssf.org/colours/argentina.html
+
+Unión y Fuerza (Corzuela)
+  Colores: Azul, amarillo y rojo
+  Camiseta titular tradicional: Azul con banda diagonal amarilla y roja.
+  Patrón: Banda diagonal
+  Verificación: Referencia gráfica
+  Observaciones: Camiseta identificada visualmente en la ficha de Fútbol Interior; referencia tradicional sin fecha de modelo. No se usó el escudo para inferirla.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=6739&idpcia=3
+
+Unión y Fuerza (Magdalena)
+  Colores: Amarillo y negro
+  Camiseta titular tradicional: Bastones verticales amarillos y negros.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: Dibujo de la camiseta Titular en la ficha de Unión y Fuerza de Magdalena, verificado visualmente; no certifica el modelo 2026.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=4911&idpcia=1
+
+Vialidad Nacional (Malargüe)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Por verificar
+  Patrón: Por verificar
+  Verificación: Parcial (colores)
+  Observaciones: La nota de aniversario identifica como albiazul a Vialidad Nacional de Malargüe; distribución titular pendiente.
+  Fuentes de camiseta: https://www.malargueadiario.com/club-vialidad-nacional-celebra-73-anos-de-pasion-entre-el-sueno-de-un-tetracampeonato-historico-y-obras-que-transforman-la-institucion/
+
+Viamonte FC (Los Toldos)
+  Colores: Azul y blanco
+  Camiseta titular tradicional: Bastones verticales azules y blancos.
+  Patrón: Bastones verticales
+  Verificación: Referencia gráfica
+  Observaciones: La ficha detalla tres bastones azules y cuatro blancos y distingue la alternativa blanca con V; el gráfico coincide.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=436&idpcia=1
+
+Villa Belgrano (Junín)
+  Colores: Blanco y azul celeste
+  Camiseta titular tradicional: Blanca con una V azul/celeste.
+  Patrón: V / chevrón
+  Verificación: Descripción documentada
+  Observaciones: La reseña de Fútbol Interior describe el diseño adoptado en 1929: V azulada sobre fondo blanco; Wikipedia coincide en blanco y azul celeste con franja en V.
+  Fuentes de camiseta: https://www.futbolinterior.com.ar/escudos/ppal/ampesc.php?cod=386&idpcia=1
+
+Villa Cubas (San Fernando del Valle de Catamarca)
+  Colores: Rojo y blanco
+  Camiseta titular tradicional: Bastones verticales rojos y blancos.
+  Patrón: Rayas verticales
+  Verificación: Descripción documentada
+  Observaciones: Diseño titular tradicional de referencia; los detalles pueden variar por temporada.
+  Fuentes de camiseta: https://es.wikipedia.org/wiki/Club_Sportivo_Villa_Cubas
+
+Villa Díaz Vélez (Necochea)
+  Colores: Naranja y negro
+  Camiseta titular tradicional: Naranja con vivos negros.
+  Patrón: Lisa con vivos
+  Verificación: Descripción documentada
+  Fuentes de camiseta: https://elecos.com.ar/como-eligieron-sus-colores-los-clubes-de-la-liga-necochea

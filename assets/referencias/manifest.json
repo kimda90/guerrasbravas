@@ -1,0 +1,122 @@
+{
+  "proyecto": "Guerras Bravas",
+  "fecha_documentacion": "2026-12-02",
+  "referencia_principal": "partida-panoramica-v03.png",
+  "alcance": "Siete referencias raster producidas en la conversación. Las etiquetas de versión organizan las variantes visuales, no una implementación del juego.",
+  "archivos": [
+    {
+      "archivo": "partida-v01.png",
+      "archivo_origen": "exec-e61553e9-6540-44d8-bd89-ea5412296250.png",
+      "origen": "Imagen generada en la conversación de diseño de Guerras Bravas",
+      "fecha": "2026-12-02",
+      "rol": "Primera exploración de vista de partida",
+      "dimensiones_px": {
+        "ancho": 1672,
+        "alto": 941
+      },
+      "formato": "PNG",
+      "bytes": 1927710,
+      "sha256": "c024565e863503b3f95953bdf1887cc240a7962cce64af4fb2333d94625f1fa0",
+      "estado": "exploracion",
+      "transformaciones": "Ninguna. Copia íntegra del archivo generado; solo cambió el nombre."
+    },
+    {
+      "archivo": "terreno-v01.png",
+      "archivo_origen": "exec-c873e389-6f13-42e4-92da-c6b31277f942.png",
+      "origen": "Imagen generada en la conversación de diseño de Guerras Bravas",
+      "fecha": "2026-12-02",
+      "rol": "Primera comparación de terreno intacto y destruido",
+      "dimensiones_px": {
+        "ancho": 1536,
+        "alto": 1024
+      },
+      "formato": "PNG",
+      "bytes": 1898916,
+      "sha256": "b378eef82790baa966a1df83fb107301405f0db282d85350357ec70e8e7b62e1",
+      "estado": "exploracion",
+      "transformaciones": "Ninguna. Copia íntegra del archivo generado; solo cambió el nombre."
+    },
+    {
+      "archivo": "personajes-objetos-v01.png",
+      "archivo_origen": "exec-6edff96d-5e48-4945-88ff-472b87eabf1f.png",
+      "origen": "Imagen generada en la conversación de diseño de Guerras Bravas",
+      "fecha": "2026-12-02",
+      "rol": "Primera lámina de personajes y objetos",
+      "dimensiones_px": {
+        "ancho": 1536,
+        "alto": 1024
+      },
+      "formato": "PNG",
+      "bytes": 1852381,
+      "sha256": "12ec3f33920715df534a367d2af36f6eca060cdc34c19f9583bff22b1680a6bf",
+      "estado": "exploracion",
+      "transformaciones": "Ninguna. Copia íntegra del archivo generado; solo cambió el nombre."
+    },
+    {
+      "archivo": "partida-v02.png",
+      "archivo_origen": "exec-48b16de1-f131-4761-87ff-3659acba59d3.png",
+      "origen": "Imagen generada en la conversación de diseño de Guerras Bravas",
+      "fecha": "2026-12-02",
+      "rol": "Vista de partida utilizada como referencia de estilo para las variantes posteriores",
+      "dimensiones_px": {
+        "ancho": 1672,
+        "alto": 941
+      },
+      "formato": "PNG",
+      "bytes": 1917989,
+      "sha256": "1f2ece9fa055abec78ef97e869e7149bebc523a2164e9fe83cb0b8d425b52dfa",
+      "estado": "exploracion",
+      "transformaciones": "Ninguna. Copia íntegra del archivo generado; solo cambió el nombre."
+    },
+    {
+      "archivo": "personajes-objetos-v02.png",
+      "archivo_origen": "exec-1bca6339-0fc9-41d3-a2e4-f41a353b43ae.png",
+      "origen": "Imagen generada en la conversación de diseño de Guerras Bravas",
+      "fecha": "2026-12-02",
+      "rol": "Lámina de personajes y objetos derivada de la referencia de estilo v02",
+      "dimensiones_px": {
+        "ancho": 1536,
+        "alto": 1024
+      },
+      "formato": "PNG",
+      "bytes": 1827615,
+      "sha256": "cfda7871138dabafbee5bb4c4b0a399622a8d61459c2dd2bfaceaf912f9f4e6c",
+      "estado": "exploracion",
+      "transformaciones": "Ninguna. Copia íntegra del archivo generado; solo cambió el nombre."
+    },
+    {
+      "archivo": "terreno-v02.png",
+      "archivo_origen": "exec-35e2f747-adaf-4428-b71e-402a46abd9c4.png",
+      "origen": "Imagen generada en la conversación de diseño de Guerras Bravas",
+      "fecha": "2026-12-02",
+      "rol": "Comparación antes y después de destruir el terreno, con la referencia de estilo v02",
+      "dimensiones_px": {
+        "ancho": 1536,
+        "alto": 1024
+      },
+      "formato": "PNG",
+      "bytes": 1897113,
+      "sha256": "83477ea2170fa58d56b764767f5a9b5a3d024e9c5937b4b5ddfa8f6dd914fd33",
+      "estado": "exploracion",
+      "transformaciones": "Ninguna. Copia íntegra del archivo generado; solo cambió el nombre."
+    },
+    {
+      "archivo": "partida-panoramica-v03.png",
+      "archivo_origen": "exec-e77799fe-5dfc-4de5-aedd-6d8a528597e2.png",
+      "origen": "Imagen generada en la conversación de diseño de Guerras Bravas",
+      "fecha": "2026-12-02",
+      "rol": "Vista general más alejada con muchas unidades dispersas",
+      "dimensiones_px": {
+        "ancho": 1672,
+        "alto": 941
+      },
+      "formato": "PNG",
+      "bytes": 1851753,
+      "sha256": "355fd8e8784638910d4d405cefda0a76d4bff4a36d06776c01e040fa0fe3caa8",
+      "estado": "direccion_aprobada",
+      "transformaciones": "Ninguna. Copia íntegra del archivo generado; solo cambió el nombre.",
+      "aprobacion": "El usuario respondió «Ok, me parece espectacular» después de la vista más alejada con más unidades.",
+      "nota_cantidad": "La solicitud de generación mencionó aproximadamente 18 unidades; no se fija un conteo exacto ni una configuración de partida a partir de la imagen."
+    }
+  ]
+}
