@@ -626,7 +626,7 @@ export class Game {
       candidate.y = position.y;
       const velocity = candidate.body.linvel();
       const ray = new RAPIER.Ray({ x: candidate.x, y: candidate.y - 0.42 }, { x: 0, y: -1 });
-      const grounded = !!this.world.castRay(ray, 0.43, true, undefined, undefined, candidate.collider, candidate.body)
+      const grounded = !!this.world.castRay(ray, 0.43, true, undefined, 0x0001ffff, candidate.collider, candidate.body)
         && velocity.y < 1;
       candidate.peak = Math.max(candidate.peak, candidate.y);
       if (grounded && !candidate.grounded) {

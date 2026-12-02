@@ -8,10 +8,13 @@ import { createAudio } from './audio.js';
 import { applyPlayerCommand } from './commands.js';
 import { makeMatchFrame } from './match-frame.js';
 import { RemoteMatch } from './remote-match.js';
+import { PLATFORMS } from './config.js';
+import { canPlacePlatform } from './rules.js';
 import './styles.css';
 
 let game, view, network, voice, remote;
 let gesture = null, pausedLocally = false, pendingAction = null, localMove = 0;
+let placementPoint = null;
 let matchPlayers = [], lastMembers = [], acks = {}, feedback = {}, feedbackSerial = 0, lastFeedback = 0;
 let executingPeer = null, lastRemoteMoveAt = 0, lastMoveSent = 0, lastTurn = '';
 let voiceStatus = 'off';
@@ -77,9 +80,39 @@ function aim(angle, power = state()?.power) {
   dispatch({ type: 'aim', angle: Math.max(-90, Math.min(270, Number(angle))), power: Math.max(0, Math.min(100, Number(power))) });
 }
 
+function placementKind(current = state()) {
+  return canControl(current) && !current.active.acted && PLATFORMS[current.selectedWeapon] ? current.selectedWeapon : null;
+}
+
+function validPlacement(kind, point, current = state()) {
+  return canPlacePlatform(kind, point, current?.active, current?.units || [],
+    remote?.playback.latest?.barriers || game.barriers, (x, y) => game.terrain.solidAt(x, y), current.waterY);
+}
+
+function updatePlacement(point = placementPoint) {
+  const current = state(), kind = placementKind(current);
+  placementPoint = kind ? point : null;
+  view?.setPlacementPreview(kind ? current.active : null, placementPoint, kind,
+    Boolean(kind && placementPoint && validPlacement(kind, placementPoint, current)));
+}
+
+function placeAt(point) {
+  const current = state(), kind = placementKind(current);
+  if (!kind) return;
+  if (!validPlacement(kind, point, current)) { ui.toast('Buscá un espacio libre dentro del círculo.'); return; }
+  dispatch({ type: 'place', weapon: kind, x: point.x, y: point.y });
+  updatePlacement(null);
+}
+
 function fire() {
   const current = state();
   cancelGesture();
+  if (!current || current.active?.acted) return;
+  if (placementKind(current)) {
+    if (placementPoint) placeAt(placementPoint);
+    else ui.toast('Hacé clic en el mapa dentro del radio de colocación.');
+    return;
+  }
   if (current) dispatch({ type: 'fire', angle: current.angle, power: current.power, weapon: current.selectedWeapon });
 }
 
@@ -128,10 +161,10 @@ const ui = new GameUI({
     if (network?.connected) network.leave();
     remote?.dispose(); remote = null;
     pausedLocally = false; pendingAction = null; matchPlayers = [];
-    cancelGesture(); game?.reset(count, true);
+    cancelGesture(); lastTurn = ''; placementPoint = null; game?.reset(count, true);
   },
   onSelectUnit: id => { cancelGesture(); dispatch({ type: 'unit', id }); },
-  onWeapon: id => { cancelGesture(); sound.play('ui'); dispatch({ type: 'weapon', id }); },
+  onWeapon: id => { cancelGesture(); placementPoint = null; sound.play('ui'); dispatch({ type: 'weapon', id }); },
   onConsume: id => { cancelGesture(); dispatch({ type: 'consume', id }); },
   onFire: fire,
   onSkip: () => { cancelGesture(); dispatch({ type: 'skip' }); },
@@ -141,9 +174,10 @@ const ui = new GameUI({
   onPower: power => aim(state()?.angle, power),
   onZoom: delta => view?.zoom(delta),
   onOverview: () => view?.overview(),
+  onFocus: () => { const active = state()?.active; if (active?.health > 0) view?.focus(active); },
   onRestart: () => {
     if (online()) { if (network.isHost) network.endMatch(); return; }
-    cancelGesture(); pausedLocally = false; game?.reset(game.teams.length, true);
+    cancelGesture(); pausedLocally = false; lastTurn = ''; placementPoint = null; game?.reset(game.teams.length, true);
   },
   onPause: pause,
   onMainMenu: () => { releaseControls(); voice?.reset(); network?.leave(); resetMatch(); },
@@ -240,7 +274,7 @@ try {
 
   const canvas = view.renderer.domElement;
   const canUseCamera = () => ['aiming', 'resolving'].includes(state()?.phase);
-  const canFinishAttack = () => gesture?.type === 'attack' && canControl()
+  const canFinishAttack = () => gesture?.type === 'attack' && canControl() && !state()?.active?.acted
     && state().active?.id === gesture.unit && state().turn === gesture.turn && state().selectedWeapon === gesture.weapon;
   const updateAttack = event => {
     if (!canFinishAttack()) return;
@@ -254,6 +288,9 @@ try {
 
   canvas.addEventListener('pointerdown', event => {
     const current = state();
+    if (event.button === 0 && placementKind(current)) {
+      event.preventDefault(); placeAt(view.screenToWorld(event.clientX, event.clientY)); return;
+    }
     if (event.pointerType !== 'mouse') {
       if (event.button === 0 && canControl(current)) {
         const point = view.screenToWorld(event.clientX, event.clientY);
@@ -271,7 +308,7 @@ try {
     if (event.button === 1 && canUseCamera()) {
       gesture = { type: 'pan', pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       ui.viewport.classList.add('is-panning');
-    } else if (event.button === 0 && canControl(current)) {
+    } else if (event.button === 0 && canControl(current) && !current.active.acted) {
       const facing = Math.cos(current.angle * Math.PI / 180) < 0 ? -1 : 1;
       gesture = { type: 'attack', pointerId: event.pointerId, unit: current.active.id, turn: current.turn,
         weapon: current.selectedWeapon, x: event.clientX, y: event.clientY, facing,
@@ -284,6 +321,7 @@ try {
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove', event => {
+    if (!gesture && placementKind()) updatePlacement(view.screenToWorld(event.clientX, event.clientY));
     if (!gesture || event.pointerId !== gesture.pointerId) return;
     const buttonMask = gesture.type === 'pan' ? 4 : 1;
     if (!(event.buttons & buttonMask)) { cancelGesture(); return; }
@@ -300,6 +338,8 @@ try {
     cancelGesture();
     if (shouldFire) fire();
   });
+  canvas.addEventListener('contextmenu', event => { if (!canUseCamera()) return; event.preventDefault(); cancelGesture(); ui.toggleInventory(); });
+  canvas.addEventListener('pointerleave', () => updatePlacement(null));
   canvas.addEventListener('pointercancel', cancelGesture);
   canvas.addEventListener('lostpointercapture', cancelGesture);
   canvas.addEventListener('auxclick', event => { if (event.button === 1) event.preventDefault(); });
@@ -321,6 +361,8 @@ try {
     if (event.repeat) return;
     if (key === ' ' || key === 'w') { event.preventDefault(); dispatch({ type: 'jump' }); }
     if (key === 'Enter') { event.preventDefault(); fire(); }
+    if (key === 'c' && canUseCamera()) { event.preventDefault(); const active = state()?.active; if (active?.health > 0) view.focus(active); }
+    if (key === 'i' && canUseCamera()) { event.preventDefault(); ui.toggleInventory(); }
     if (key === 'Escape' || key === 'p') { event.preventDefault(); pause(); }
     if (key === 'ArrowUp') { event.preventDefault(); aim(state().angle + 2); }
     if (key === 'ArrowDown') { event.preventDefault(); aim(state().angle - 2); }
@@ -363,11 +405,14 @@ try {
       }
     }
     const current = state();
-    const turn = `${current?.turn}:${current?.active?.id}`;
-    if (turn !== lastTurn) {
+    const turn = ['aiming','resolving'].includes(current?.phase) && (!remote || remote.playback.latest) ? `${current.turn}:${current.active?.id}` : '';
+    if (turn && turn !== lastTurn) {
       if (lastTurn) { cancelGesture(); held.clear(); localMove = 0; }
       lastTurn = turn;
-    }
+      placementPoint = null;
+      if (current.active?.health > 0) view.focus(current.active);
+    } else if (!turn && ['menu','victory'].includes(current?.phase)) lastTurn = '';
+    updatePlacement();
     if (gesture && (gesture.type === 'attack' ? !canFinishAttack() : !canUseCamera())) cancelGesture();
     view.render(dt);
     requestAnimationFrame(frame);

@@ -43,7 +43,7 @@ test('the production build starts a rendered match with a running Rapier world',
   expect(errors).toEqual([]);
 });
 
-test('a launched firecracker removes terrain and hands the turn to the next team', async ({ page }) => {
+test('a launched firecracker removes terrain, allows remaining movement and ends on request', async ({ page }) => {
   const errors = captureErrors(page);
   await startMatch(page);
   const before = await snapshot(page);
@@ -53,6 +53,12 @@ test('a launched firecracker removes terrain and hands the turn to the next team
   await page.locator('#fire-button').click();
   await expect.poll(async () => (await snapshot(page)).terrainArea, { timeout: 15_000 })
     .toBeLessThan(before.terrainArea - 0.5);
+  await expect.poll(async () => (await snapshot(page)).phase, { timeout: 15_000 }).toBe('aiming');
+  const afterAttack = await snapshot(page);
+  expect(afterAttack.active.id).toBe(before.active.id);
+  expect(afterAttack.active.acted).toBe(true);
+  await expect(page.locator('#fire-button')).toBeDisabled();
+  await page.locator('#skip-button').click();
   await expect.poll(async () => {
     const state = await snapshot(page);
     return state.phase === 'aiming' && state.active?.teamId !== before.active.teamId;
@@ -207,6 +213,9 @@ test('Escape and lost window focus cancel a pending mouse attack', async ({ page
 test('middle drag pans the map and the wheel zooms without changing the attack', async ({ page }) => {
   const errors = captureErrors(page);
   await startMatch(page);
+  await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBeGreaterThan(1);
+  await page.getByRole('button', { name: 'Ver todo el mapa', exact: true }).click();
+  await expect.poll(async () => Math.abs((await snapshot(page)).camera.zoom - 1)).toBeLessThan(0.01);
   const before = await snapshot(page);
   await page.mouse.move(720, 480);
   await page.mouse.wheel(0, -120);

@@ -186,6 +186,10 @@ test('two players select clubs, share one authoritative battle and return to the
       const state = await snapshot(guest);
       return [state.terrainRevision, state.terrainArea];
     }, { timeout: 30_000 }).toEqual([crater.terrainRevision, crater.terrainArea]);
+    await expect.poll(async () => (await snapshot(guest)).phase, { timeout: 30_000 }).toBe('aiming');
+    expect((await snapshot(guest)).active.acted).toBe(true);
+    await expect(guest.locator('#fire-button')).toBeDisabled();
+    await guest.locator('#skip-button').click();
     await waitTurn(host, guest, 3);
     expect((await snapshot(guest)).localPhysicsSteps).toBe(0);
     expect((await snapshot(host)).localPhysicsSteps).toBeGreaterThan(initialHost.localPhysicsSteps);

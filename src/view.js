@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RULES } from './config.js';
+import { RULES, PLATFORMS } from './config.js';
 
 const C = {
   ink: '#24313d', soil: '#9e6241', cream: '#fff3d5', gold: '#ffcf54',
@@ -289,13 +289,18 @@ export class GameView {
     this.trajectory.renderOrder = 20;
     this.trajectory.frustumCulled = false;
     this.scene.add(this.trajectory);
-    const points = [];
-    for (let i = 0; i <= 80; i++) {
-      const angle = i / 80 * Math.PI * 2;
-      points.push(new THREE.Vector3(Math.cos(angle), Math.sin(angle), 0));
-    }
-    this.selection = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineDashedMaterial({ color: C.gold, transparent: true, opacity: 0.55, dashSize: 0.12, gapSize: 0.09, depthTest: false }));
-    this.selection.computeLineDistances();
+    this.selection = new THREE.Mesh(new THREE.RingGeometry(0.955, 1.025, 96),
+      new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    this.placementRange = new THREE.Mesh(new THREE.RingGeometry(0.984, 1.016, 96),
+      new THREE.MeshBasicMaterial({ color: '#e9f5fb', transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    this.placementRange.visible = false;
+    this.placementRange.renderOrder = 11;
+    this.scene.add(this.placementRange);
+    this.placementPreview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ color: '#98e6a4', transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    this.placementPreview.visible = false;
+    this.placementPreview.renderOrder = 12;
+    this.scene.add(this.placementPreview);
     this.selection.renderOrder = 10;
     this.selection.visible = false;
     this.scene.add(this.selection);
@@ -396,8 +401,24 @@ export class GameView {
     const teamDot = mesh(bar, new THREE.CircleGeometry(0.11, 6), team.accent, -0.75, 0, 0.03, { emissive: team.accent, emissiveIntensity: 0.25 });
     teamDot.material.side = THREE.DoubleSide;
     group.add(bar);
-    const marker = triangle(C.gold, 0.22);
-    marker.position.set(0, 2.12, 0.6);
+    const movementBar = new THREE.Group();
+    movementBar.position.set(0, 1.94, 0.5);
+    box(movementBar, 1.22, 0.14, 0.035, '#24363b');
+    const movementFill = box(movementBar, 1.08, 0.075, 0.015, '#80d8f8', 0, 0, 0.028);
+    group.add(movementBar);
+    const nameCanvas = document.createElement('canvas');
+    nameCanvas.width = 256; nameCanvas.height = 64;
+    const nameTexture = new THREE.CanvasTexture(nameCanvas);
+    nameTexture.colorSpace = THREE.SRGBColorSpace;
+    const nameLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameTexture, transparent: true, depthTest: false, depthWrite: false }));
+    nameLabel.position.set(0, 2.24, 0.7);
+    nameLabel.scale.set(2.35, 0.59, 1);
+    nameLabel.renderOrder = 30;
+    group.add(nameLabel);
+    const marker = triangle(C.gold, 0.48);
+    marker.position.set(0, 2.92, 0.6);
+    marker.material.depthTest = false;
+    marker.renderOrder = 31;
     group.add(marker);
     const aura = new THREE.Mesh(new THREE.RingGeometry(0.64, 0.685, 12), new THREE.MeshBasicMaterial({ color: '#8ee3e0', transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
     aura.position.set(0, 0.78, 0.48);
@@ -408,7 +429,13 @@ export class GameView {
     buffDot.visible = false;
     const effectDot = mesh(group, new THREE.OctahedronGeometry(0.11, 0), '#f5f1db', 1.02, 1.73, 0.5);
     effectDot.visible = false;
-    group.userData = { rig, legs, arms, fill, bar, marker, aura, buffDot, effectDot, width, held, heldKind, team };
+    const buffSecond = mesh(group, new THREE.OctahedronGeometry(0.15, 0), '#a9f2b5', 1.08, 1.97, 0.5, { emissive: '#a9f2b5', emissiveIntensity: 0.6 });
+    buffDot.position.set(0.76, 1.97, 0.5);
+    buffDot.scale.setScalar(1.25);
+    buffSecond.visible = false;
+    effectDot.position.set(1.4, 1.97, 0.5);
+    group.userData = { rig, legs, arms, fill, bar, marker, aura, buffDot, buffSecond, effectDot, width, held, heldKind, team,
+      movementBar, movementFill, nameCanvas, nameTexture, nameLabel, displayedName: null };
     group.position.z = 1.8;
     this.scene.add(group);
     return group;
@@ -431,10 +458,25 @@ export class GameView {
     data.fill.position.x = -(1 - health) * 0.54;
     data.fill.material.color.set(health > 0.55 ? '#b0e79a' : health > 0.25 ? '#ffd36a' : '#ef7465');
     data.marker.visible = Boolean(state.active);
-    data.marker.position.y = 2.12 + Math.sin(time * 4) * 0.065;
+    data.marker.position.y = 2.92 + Math.sin(time * 4) * 0.08;
+    data.movementBar.visible = Boolean(state.active);
+    const remaining = THREE.MathUtils.clamp((state.movement ?? 0) / (state.maxMovement || RULES.movement), 0, 1);
+    data.movementFill.scale.x = Math.max(0.001, remaining);
+    data.movementFill.position.x = -(1 - remaining) * 0.54;
+    if (data.displayedName !== state.name) {
+      data.displayedName = state.name;
+      const ctx = data.nameCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 256, 64);
+      ctx.font = 'bold 42px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 7; ctx.strokeStyle = '#172c39'; ctx.fillStyle = '#fff3d5';
+      ctx.strokeText(state.name || '', 128, 32); ctx.fillText(state.name || '', 128, 32);
+      data.nameTexture.needsUpdate = true;
+    }
     data.aura.visible = Boolean(state.shield > 0);
     data.buffDot.visible = Boolean(state.buff > 0);
     if (data.buffDot.visible) data.buffDot.rotation.z = time;
+    data.buffSecond.visible = (state.neighbors ?? (state.buff >= 0.15 ? 2 : 0)) >= 2;
+    if (data.buffSecond.visible) data.buffSecond.rotation.z = -time;
     data.effectDot.visible = Boolean(state.effect);
     if (data.effectDot.visible) data.effectDot.material.color.set(state.effect === 'smoke' ? '#b7a4dc' : '#f9efcb');
     if (state.weapon) this.setHeldItem(group, state.weapon);
@@ -450,6 +492,33 @@ export class GameView {
     data.held.position.set(0.47, kind === 'flag' ? 0.94 : 0.66, 0.18);
     data.held.rotation.z = -0.16;
     data.rig.add(data.held);
+  }
+
+  createPlatform(kind, color = C.gold) {
+    const group = new THREE.Group(), size = PLATFORMS[kind];
+    if (kind === 'flag') {
+      box(group, size.width, size.height, 0.28, '#a88753');
+      box(group, size.width * 0.72, 0.045, 0.46, color, -0.22, 0.12, 0.06);
+      box(group, 0.13, 0.16, 0.4, '#ece6cf', -size.width / 2 + 0.12, 0, 0);
+    } else {
+      for (const x of [-0.64, 0.64]) box(group, 0.12, 1.2, 0.17, '#6a858c', x, 0, 0);
+      for (const y of [-0.45, 0, 0.51]) box(group, 1.4, 0.18, 0.32, '#e0b750', 0, y, 0);
+      for (const x of [-0.42, -0.14, 0.14, 0.42]) box(group, 0.08, 1.02, 0.12, '#758d91', x, 0, 0);
+    }
+    return group;
+  }
+
+  setPlacementPreview(unit, point, kind, valid) {
+    const size = PLATFORMS[kind];
+    this.placementRange.visible = Boolean(unit && size);
+    this.placementPreview.visible = Boolean(unit && size && point);
+    if (!unit || !size) return;
+    this.placementRange.position.set(unit.x, unit.y, 4.1);
+    this.placementRange.scale.set(RULES.placementRadius, RULES.placementRadius, 1);
+    if (!point) return;
+    this.placementPreview.position.set(point.x, point.y, 4.3);
+    this.placementPreview.scale.set(size.width, size.height, 1);
+    this.placementPreview.material.color.set(valid ? '#91e7a1' : '#ef6556');
   }
 
   createProp(kind, color = C.gold) {

@@ -5,7 +5,7 @@ import RAPIER from '@dimforge/rapier2d-compat';
 import { Game } from '../src/game.js';
 import { applyPlayerCommand } from '../src/commands.js';
 import { makeMatchFrame } from '../src/match-frame.js';
-import { RULES, TEAMS } from '../src/config.js';
+import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint } from '../src/config.js';
 
 await RAPIER.init();
 
@@ -222,4 +222,66 @@ test('network frames preserve real crater geometry, projectile identity and infi
   assert.equal(new Set(after.events.map(event => event.id)).size, after.events.length);
   assert.equal(after.events.filter(event => event.type === 'shot').length, 1);
   assert.equal(after.events.filter(event => event.type === 'impact').length, 1);
+});
+
+test('an attack does not refresh movement or allow another attack or another unit', t => {
+  const game = fixture(t), unit = game.active;
+  const originalTurn = game.turnSerial;
+  game.move(1);
+  for (let i = 0; i < 10; i++) game.update(RULES.fixedStep);
+  game.move(0);
+  const remaining = unit.movement;
+  assert.ok(remaining < RULES.movement);
+  game.selectWeapon('stick');
+  game.fire();
+  settle(game);
+  assert.equal(game.turnSerial, originalTurn);
+  assert.equal(game.active, unit);
+  assert.equal(unit.acted, true);
+  assert.equal(unit.movement, remaining);
+  assert.equal(applyPlayerCommand(game, unit.teamId, { type: 'fire', turn: originalTurn, angle: 42, power: 40, weapon: 'stick' }), false);
+  game.move(-1);
+  for (let i = 0; i < 8; i++) game.update(RULES.fixedStep);
+  assert.ok(unit.movement < remaining);
+  game.skip();
+  settle(game);
+  assert.equal(game.turnSerial, originalTurn + 1);
+});
+
+test('light projectiles drift more than heavy ones and wind is shared in the frame', t => {
+  const game = fixture(t);
+  game.wind = 1;
+  assert.ok(windAcceleration(game.wind, ITEMS.firecracker) > windAcceleration(game.wind, ITEMS.tire));
+  const origin = {x: 0, y: 0}, direction = {x: 0, y: 1};
+  assert.ok(projectilePoint(origin, direction, 10, game.wind, ITEMS.firecracker, 2).x > projectilePoint(origin, direction, 10, game.wind, ITEMS.tire, 2).x);
+  assert.equal(makeMatchFrame(game).ui.wind, 1);
+});
+
+test('platform placement rejects distant coordinates without using inventory; placed flags replicate and break on turn end', t => {
+  const game = fixture(t), unit = game.active;
+  game.selectWeapon('flag');
+  const ammo = unit.inventory.flag;
+  assert.equal(game.placePlatform('flag', {x: 100, y: 100}), false);
+  assert.equal(unit.inventory.flag, ammo);
+  const point = {x: unit.x, y: unit.y + 2.5};
+  assert.equal(game.placePlatform('flag', point), true);
+  assert.equal(unit.inventory.flag, ammo - 1);
+  assert.equal(makeMatchFrame(game).barriers[0].kind, 'flag');
+  unit.body.setTranslation({x: point.x, y: point.y + 0.09 + RULES.unitHalfHeight}, true);
+  unit.body.setLinvel({x: 0, y: 0}, true);
+  Object.assign(unit, unit.body.translation()); unit.grounded = true;
+  assert.equal(game.breakOccupiedFlags(), true);
+  assert.equal(game.barriers.length, 0);
+});
+
+test('a supply crate touching a unit grants its contents without damage or a physical shove', t => {
+  const game = fixture(t), unit = game.active;
+  const before = unit.health, ammo = unit.inventory.chair;
+  game.spawnDrop({x: unit.x, kind: 'ammo'});
+  const crate = game.loot.at(-1); crate.ammoId = 'chair';
+  crate.body.setTranslation({x: unit.x, y: unit.y + 1}, true);
+  game.fixedUpdate();
+  assert.equal(game.loot.length, 0);
+  assert.equal(unit.health, before);
+  assert.equal(unit.inventory.chair, ammo + 1);
 });

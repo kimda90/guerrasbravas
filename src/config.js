@@ -14,7 +14,7 @@ export const RULES = Object.freeze({
   unitHalfHeight: 0.76,
   allyRadius: 3.6,
   placementRadius: 4.5,
-  maxWind: 2.4,
+  maxWind: 1.2,
   suddenDeathRound: 11,
 });
 
