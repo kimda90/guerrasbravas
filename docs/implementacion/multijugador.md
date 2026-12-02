@@ -131,7 +131,7 @@ npm run test:e2e
 
 Los micrófonos del E2E son sintéticos y los permisos se preparan en el contexto de prueba. Esto ejercita el ciclo de voz sin grabar un micrófono real.
 
-**Evidencia disponible en esta revisión, 2026-12-02:** pasaron **43/43 pruebas de Node** y **9/9 escenarios E2E locales de gameplay**. Los dos escenarios E2E multijugador quedaron bloqueados en el entorno local por la falta de interfaces de red detectables para WebRTC; ese resultado no demuestra un fallo ni un éxito de la partida online. Su verificación queda pendiente en CI. El resultado de la revisión que se publique debe comprobarse en [GitHub Actions](https://github.com/kimda90/guerrasbravas/actions/workflows/publish.yml) o en el reporte correspondiente.
+**Evidencia de esta revisión, 2026-12-02:** pasaron **43/43 pruebas de Node** y **11/11 escenarios E2E** en [GitHub Actions, ejecución 46982445178](https://github.com/kimda90/guerrasbravas/actions/runs/46982445178), sin reintentos. Los dos escenarios online establecieron conexiones WebRTC reales entre contextos independientes, verificaron la batalla compartida y transmitieron voz con micrófonos sintéticos. Los nueve escenarios de gameplay local también pasaron en el entorno de desarrollo. Ese entorno no pudo enumerar interfaces de red para WebRTC, por lo que la verificación completa se trasladó al runner de CI. Estas pruebas no equivalen a una medición de latencia ni de calidad de voz entre redes públicas.
 
 ## Reutilización y referencias
 
