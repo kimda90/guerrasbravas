@@ -26,7 +26,7 @@ El humor físico surge de personajes exagerados, sillas volando, caídas y situa
 | Jugadores | De 2 a 4. |
 | Unidades | 4 personajes por jugador: entre 8 y 16 en el mapa. |
 | Turnos | Un turno por jugador, activando un solo personaje. |
-| Elección de unidad | El turno empieza con la siguiente unidad del equipo en orden circular, salteando eliminadas. Se puede cambiar manualmente antes de moverse o consumir. |
+| Elección de unidad | El turno empieza con la siguiente unidad del equipo en orden circular, salteando eliminadas. Se puede cambiar manualmente antes de moverse, consumir o usar la acción principal. |
 | Tiempo | 25 segundos para seleccionar, moverse y actuar. |
 | Vida | 100 puntos por personaje. |
 | Victoria | Gana la última barra con personajes en juego. |
@@ -40,16 +40,16 @@ Tener más unidades proporciona más posiciones desde las que actuar, pero no m�
 ## 4. Secuencia de una activación
 
 1. **Activar el siguiente personaje.** Cada equipo rota por su plantel; la próxima activación continúa después de la unidad que efectivamente jugó. Se puede cambiar manualmente antes de moverse o consumir.
-2. **Consumible opcional.** Usar como máximo uno, antes del primer movimiento. El uso pertenece a la misma activación que el movimiento y el ataque posteriores.
+2. **Consumible opcional.** Usar como máximo uno, antes del primer movimiento o acción principal. El uso pertenece a la misma activación que el movimiento y el ataque posteriores.
 3. **Reposicionarse.** Caminar y saltar dentro de un presupuesto de desplazamiento.
 4. **Elegir arma o herramienta.** El inventario disponible incluye los objetos propios y los de aliados que estén directamente cerca en ese momento.
 5. **Apuntar.** Mantener el botón izquierdo inicia una carga en 0. El arrastre horizontal elige el lado opuesto para el tiro y la distancia al clic determina la potencia. Volver hacia ese punto reduce la carga; cruzarlo invierte el tiro. Arrastrar arriba o abajo ajusta la elevación independientemente de la carga y conserva ese ajuste al invertir el lado.
 6. **Ejecutar una acción principal.** Soltar el botón izquierdo con carga ejecuta una vez el ataque o herramienta y termina la intervención del jugador. Soltar en 0 no consume munición ni termina el turno. Esc cancela la preparación. Los deslizadores y el botón de acción siguen disponibles.
-7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas; después juega el siguiente equipo.
+7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas. Después, la unidad activa puede usar el movimiento restante. Pasar turno o agotar el reloj cierra la activación.
 
-El consumible conserva la acción principal. La bandera de movilidad y la valla son herramientas que sí consumen esa acción. Recoger una entrega no consume el ataque. Un consumible recogido después de comenzar a moverse queda disponible para una activación posterior.
+El consumible conserva la acción principal. La bandera y la valla son plataformas colocables con el mouse que sí consumen esa acción. Recoger una entrega no consume el ataque. Un consumible recogido después de comenzar a moverse queda disponible para una activación posterior.
 
-La propuesta original terminaba el turno al atacar o usar una herramienta, sin una fase adicional de movimiento posterior al ataque. La revisión 0.2 agregó la fase auxiliar de consumibles anterior al movimiento.
+La propuesta original terminaba el turno al atacar. La revisión actual permite caminar antes y después del ataque, sin recargar movimiento ni permitir un segundo ataque.
 
 ### Movimiento
 
@@ -85,7 +85,7 @@ El gesto solicitado es similar al pool: tirar el mouse hacia la izquierda elige 
 
 ### Viento
 
-El viento se propuso como una **variante opcional de partida**. Si se incorpora, sería visible y constante durante una ronda completa. Su intensidad, efecto por objeto y presencia en la primera prueba siguen pendientes.
+El viento es visible y cambia al comienzo de cada turno. Su aceleración horizontal se divide por la masa de cada proyectil; los más livianos se desvían más. Los disparos directos y ataques cuerpo a cuerpo no se desvían. La intensidad y las masas son parámetros de balance del POC.
 
 ## 7. Terreno destructible
 
@@ -185,6 +185,6 @@ La silla se propuso como objeto emblemático; la destrucción genera oportunidad
 - Ajustar tiempos, vida, daño, fuerza de empuje, proyectiles y curva de caída.
 - Definir agotamiento del reloj, paso voluntario y empate por eliminación simultánea.
 - Precisar aparición inicial y condiciones para evitar unidades aisladas desde el comienzo.
-- Decidir viento, materiales, derrumbes y presión de cierre.
+- Ajustar balance del viento y decidir materiales, derrumbes y presión de cierre.
 - Validar el costo de movimiento, salto y comportamiento de cámara con el mapa amplio.
 

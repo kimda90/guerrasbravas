@@ -89,8 +89,8 @@ function validPlacement(kind, point, current = state()) {
     remote?.playback.latest?.barriers || game.barriers, (x, y) => game.terrain.solidAt(x, y), current.waterY);
 }
 
-function updatePlacement(point = placementPoint) {
-  const current = state(), kind = placementKind(current);
+function updatePlacement(point = placementPoint, current = state()) {
+  const kind = placementKind(current);
   placementPoint = kind ? point : null;
   view?.setPlacementPreview(kind ? current.active : null, placementPoint, kind,
     Boolean(kind && placementPoint && validPlacement(kind, placementPoint, current)));
@@ -412,7 +412,7 @@ try {
       placementPoint = null;
       if (current.active?.health > 0) view.focus(current.active);
     } else if (!turn && ['menu','victory'].includes(current?.phase)) lastTurn = '';
-    updatePlacement();
+    updatePlacement(placementPoint, current);
     if (gesture && (gesture.type === 'attack' ? !canFinishAttack() : !canUseCamera())) cancelGesture();
     view.render(dt);
     requestAnimationFrame(frame);

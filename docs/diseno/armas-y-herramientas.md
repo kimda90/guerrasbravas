@@ -47,15 +47,15 @@ Todos se eligen desde el inventario, pero no tienen el mismo costo de acción.
 
 | Objeto | Uso propuesto | Costo de acción vigente | Decisión que genera |
 |---|---|---|---|
-| **Bandera con asta** | Salto con garrocha para cruzar una separación o alcanzar otra plataforma. | Consume la acción principal de la activación. | Invertir el turno en una posición mejor. |
-| **Valla** | Colocar una cobertura pequeña y destructible. | Consume la acción principal de la activación. | Protegerse de líneas de tiro directas, aunque siga siendo posible lanzar por arriba. |
+| **Bandera con asta** | Plataforma horizontal temporal para cruzar un hueco; se parte al terminar el turno encima. | Consume la acción principal de la activación. | Invertir el turno en una posición mejor. |
+| **Valla** | Colocar cobertura destructible y plataforma estable para caminar y terminar el turno encima. | Consume la acción principal de la activación. | Protegerse de líneas de tiro directas, aunque siga siendo posible lanzar por arriba. |
 | **Choripán** | Recuperar 25 puntos de vida hasta el máximo normal. | Un consumible auxiliar antes del primer movimiento; conserva la acción principal. | Recuperarse utilizando la oportunidad de consumible de esa activación. |
 | **Bolsita blanca** | Mejorar temporalmente el presupuesto de movimiento, con vulnerabilidad posterior. | Mismo espacio auxiliar de consumible. | Llegar a una posición o entrega a cambio de exposición. |
 | **Cigarros locos** | Extender la previsualización de la trayectoria a cambio de movilidad. | Mismo espacio auxiliar de consumible. | Preparar un tiro difícil desde una posición favorable. |
 
 Las estadísticas y duraciones de los tres consumibles están en [Power-ups y consumibles](power-ups-y-consumibles.md). El choripán inicialmente consumía el turno completo; esa propuesta fue reemplazada por la fase auxiliar de consumibles de la revisión 0.2.
 
-La bandera aporta movilidad además de identidad visual. No concede un ataque adicional después de usar el salto con asta.
+La bandera y la valla se colocan con clic dentro de un radio de 4,5 unidades, sin lanzarlas. Ambas consumen la acción principal; luego se conserva el movimiento restante. Solo la bandera se rompe al terminar la activación apoyado sobre ella.
 
 ## 4. Disponibilidad e inventario
 
@@ -95,7 +95,7 @@ La primera prueba propuesta utiliza seis objetos:
 | Silla | Empuje desde lejos y amenaza sobre bordes. |
 | Palo | Contacto y empuje cercano. |
 | Petardo | Daño de área y destrucción. |
-| Bandera | Reposicionamiento mediante una herramienta. |
+| Bandera | Plataforma temporal, frágil al terminar encima. |
 | Pistola | Valor de una línea de tiro directa y balance frente a los arrojadizos. |
 
 La revisión 0.2 suma los tres consumibles y el acceso por proximidad. El resto del arsenal permanece como propuesta documentada para futuras pruebas.
@@ -109,7 +109,7 @@ La revisión 0.2 suma los tres consumibles y el acceso por proximidad. El resto 
 - Munición inicial y cantidad que devuelve una entrega.
 - Rebotes, rodamiento, impactos múltiples y resolución de objetos que no se detienen.
 - Duración precisa y condición de daño de la zona de botella.
-- Alcance, costo y puntos válidos del salto con bandera.
+- Balancear ancho, resistencia y alcance de colocación de la bandera.
 - Colocación, tamaño y vida de la valla.
 - Interacciones entre daño, defensa de formación, vulnerabilidad y protección.
 

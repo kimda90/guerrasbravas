@@ -274,3 +274,19 @@ test('mobile menu and match controls fit the viewport and remain usable', async 
     expect(errors).toEqual([]);
   } finally { await context.close(); }
 });
+
+test('the broadcast scoreboard and 5 by 6 inventory toggle leave camera controls available', async ({ page }) => {
+  await startMatch(page, 3);
+  await expect(page.locator('.broadcast-header #match-elapsed')).toBeVisible();
+  await expect(page.locator('.broadcast-header #wind-value')).toBeVisible();
+  await expect(page.locator('#inventory-panel')).toBeVisible();
+  await expect(page.locator('.inventory-slots > *')).toHaveCount(30);
+  await page.mouse.click(720, 480, { button: 'right' });
+  await expect(page.locator('#inventory-panel')).toBeHidden();
+  await page.mouse.click(720, 480, { button: 'right' });
+  await expect(page.locator('#inventory-panel')).toBeVisible();
+  await page.getByRole('button', { name: 'Ver todo el mapa', exact: true }).click();
+  await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBe(1);
+  await page.getByRole('button', { name: 'Centrar unidad activa', exact: true }).click();
+  await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBeGreaterThan(1);
+});

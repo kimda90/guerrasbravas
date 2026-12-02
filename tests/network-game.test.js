@@ -285,3 +285,19 @@ test('a supply crate touching a unit grants its contents without damage or a phy
   assert.equal(unit.health, before);
   assert.equal(unit.inventory.chair, ammo + 1);
 });
+
+test('a fence stays after the active unit ends its turn on top', t => {
+  const game = fixture(t), unit = game.active;
+  unit.inventory.barrier = 1;
+  game.selectWeapon('barrier');
+  const point = {x: unit.x, y: unit.y + 2.5};
+  assert.equal(game.placePlatform('barrier', point), true);
+  unit.body.setTranslation({x: point.x, y: point.y + 0.6 + RULES.unitHalfHeight}, true);
+  unit.body.setLinvel({x: 0, y: 0}, true);
+  Object.assign(unit, unit.body.translation()); unit.grounded = true;
+  assert.equal(game.breakOccupiedFlags(), false);
+  game.skip();
+  settle(game);
+  assert.equal(game.barriers.length, 1);
+  assert.equal(game.barriers[0].kind, 'barrier');
+});
