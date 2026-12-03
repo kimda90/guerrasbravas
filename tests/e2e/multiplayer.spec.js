@@ -164,12 +164,15 @@ test('two players select clubs, share one authoritative battle and return to the
       const [a, b] = await states(host, guest);
       return [a.selectedWeapon, b.selectedWeapon, b.canControl];
     }).toEqual(['firecracker', 'firecracker', true]);
-    await setSlider(guest, '#angle', 90);
+    // Compensate for the authoritative wind on this near-edge spawn.
+    const craterAngle = 90 + Math.round(guestTurn.wind * 10);
+    expect((await snapshot(guest)).wind).toBe(guestTurn.wind);
+    await setSlider(guest, '#angle', craterAngle);
     await setSlider(guest, '#power', 20);
     await expect.poll(async () => {
       const state = await snapshot(host);
       return [state.angle, state.power];
-    }).toEqual([90, 20]);
+    }).toEqual([craterAngle, 20]);
     const ammo = (await snapshot(guest)).inventory.find(item => item.id === 'firecracker').ownCount;
     await guest.locator('#fire-button').click();
     await expect.poll(async () => (await states(host, guest)).map(state =>

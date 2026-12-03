@@ -48,7 +48,9 @@ test('a launched firecracker removes terrain, allows remaining movement and ends
   await startMatch(page);
   const before = await snapshot(page);
   await page.locator('[data-weapon="firecracker"]').click();
-  await setSlider(page, '#angle', 90);
+  // The spawn is near the edge. Compensate for wind so this shot lands on solid terrain.
+  const craterAngle = 90 + Math.round(before.wind * 10);
+  await setSlider(page, '#angle', craterAngle);
   await setSlider(page, '#power', 20);
   await page.locator('#fire-button').click();
   await expect.poll(async () => (await snapshot(page)).terrainArea, { timeout: 15_000 })
@@ -240,11 +242,12 @@ test('middle drag pans the map and the wheel zooms without changing the attack',
   expect(errors).toEqual([]);
 });
 
-test('mobile menu and match controls fit the viewport and remain usable', async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4173', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
-  const page = await context.newPage();
-  const errors = captureErrors(page);
-  try {
+test.describe('mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  test('mobile menu and match controls fit the viewport and remain usable', async ({ page }) => {
+    // Allow the software-rendered browser additional time without changing other test budgets.
+    test.setTimeout(120_000);
+    const errors = captureErrors(page);
     await page.goto('/?test=1');
     const play = page.getByRole('button', { name: 'Jugar', exact: true });
     await expect(play).toBeEnabled();
@@ -272,7 +275,7 @@ test('mobile menu and match controls fit the viewport and remain usable', async 
     await expect(page.locator('.pause-layer')).toBeHidden();
     await expect.poll(async () => (await snapshot(page)).phase).toBe('aiming');
     expect(errors).toEqual([]);
-  } finally { await context.close(); }
+  });
 });
 
 test('the broadcast scoreboard and 5 by 6 inventory toggle leave camera controls available', async ({ page }) => {
