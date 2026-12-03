@@ -50,7 +50,7 @@ Todos se eligen desde el inventario, pero no tienen el mismo costo de acción.
 | **Bandera con asta** | Plataforma horizontal temporal para cruzar un hueco; se parte al terminar el turno encima. | Consume la acción principal de la activación. | Invertir el turno en una posición mejor. |
 | **Valla** | Colocar cobertura destructible y plataforma estable para caminar y terminar el turno encima. | Consume la acción principal de la activación. | Protegerse de líneas de tiro directas, aunque siga siendo posible lanzar por arriba. |
 | **Choripán** | Recuperar 25 puntos de vida hasta el máximo normal. | Un consumible auxiliar antes del primer movimiento; conserva la acción principal. | Recuperarse utilizando la oportunidad de consumible de esa activación. |
-| **Bolsita blanca** | Mejorar temporalmente el presupuesto de movimiento, con vulnerabilidad posterior. | Mismo espacio auxiliar de consumible. | Llegar a una posición o entrega a cambio de exposición. |
+| **Bolsita blanca** | Mejorar temporalmente el velocidad de movimiento, con vulnerabilidad posterior. | Mismo espacio auxiliar de consumible. | Llegar a una posición o entrega a cambio de exposición. |
 | **Cigarros locos** | Extender la previsualización de la trayectoria a cambio de movilidad. | Mismo espacio auxiliar de consumible. | Preparar un tiro difícil desde una posición favorable. |
 
 Las estadísticas y duraciones de los tres consumibles están en [Power-ups y consumibles](power-ups-y-consumibles.md). El choripán inicialmente consumía el turno completo; esa propuesta fue reemplazada por la fase auxiliar de consumibles de la revisión 0.2.

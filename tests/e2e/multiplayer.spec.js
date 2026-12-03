@@ -159,12 +159,10 @@ test('two players select clubs, share one authoritative battle and return to the
       const [a, b] = await states(host, guest);
       return [a.selectedWeapon, b.selectedWeapon, b.canControl];
     }).toEqual(['firecracker', 'firecracker', true]);
-    // Compensate for the authoritative wind on this near-edge spawn.
-    const craterAngle = 90 + Math.round(guestTurn.wind * 10);
+    const craterAngle = -75;
     expect((await snapshot(guest)).wind).toBeCloseTo(guestTurn.wind, 6);
     await prepareShot(guest, craterAngle, 20);
     await expect.poll(async () => (await snapshot(host)).power).toBe(20);
-    // A vertical aim is clamped just below 90 degrees on either side.
     expect(Math.abs((await snapshot(host)).angle - craterAngle)).toBeLessThan(0.5);
     const ammo = (await snapshot(guest)).inventory.find(item => item.id === 'firecracker').ownCount;
     await guest.mouse.up();
@@ -185,7 +183,7 @@ test('two players select clubs, share one authoritative battle and return to the
     await expect.poll(async () => (await snapshot(guest)).phase, { timeout: 30_000 }).toBe('aiming');
     expect((await snapshot(guest)).active.acted).toBe(true);
     await expect(guest.locator('#inventory-toggle')).toBeDisabled();
-    await guest.locator('#skip-button').click();
+    expect((await snapshot(guest)).timeLeft).toBeLessThanOrEqual(3);
     await waitTurn(host, guest, 3);
     expect((await snapshot(guest)).localPhysicsSteps).toBe(0);
     expect((await snapshot(host)).localPhysicsSteps).toBeGreaterThan(initialHost.localPhysicsSteps);

@@ -644,7 +644,7 @@ export class GameUI {
     const ownTurn = !networkOnline || state.localTeamId === currentTeam;
     text(this.elements['turn-status-label'], ownTurn ? 'TU TURNO' : 'ESPERANDO');
     text(this.elements['turn-owner'], networkOnline ? ownerName : teams.find(team => team.id === currentTeam)?.short || '');
-    text(this.elements['action-status'], state.phase === 'resolving' ? 'RESOLVIENDO' : active?.acted ? 'ACCIÓN USADA' : '1 ACCIÓN');
+    text(this.elements['action-status'], state.phase === 'resolving' ? 'RESOLVIENDO' : active?.acted ? 'RETIRADA' : '1 ACCIÓN');
     this.teamCards.forEach(card => {
       const team = teams.find(value => value.id === Number(card.dataset.team));
       card.hidden = !team;

@@ -149,3 +149,45 @@ export function crateTouchesUnit(position, unit) {
 export function movementSpeed(unit) {
   return RULES.speed * (unit.effect === 'bag' ? 1.4 : unit.effect === 'smoke' ? 0.7 : 1);
 }
+
+export function shuffled(values, random = Math.random) {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.min(i, Math.floor(random() * (i + 1)));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+// Choose a complete layout before moving any body. Never create a spawn inside
+// destroyed ground, under water, against cover or in an active damage zone.
+export function roundSpawnPoints(terrain, count, waterY, platforms = [], hazards = [], random = Math.random) {
+  if (!count) return [];
+  const candidates = [...terrain.spawnPoints];
+  for (let x = 1.2; x < RULES.worldWidth - 1.2; x += 1.2) {
+    const height = terrain.heightAt(x);
+    if (height !== null) candidates.push({ x, y: height + 0.04 });
+  }
+  const safe = candidates.filter(({ x, y }) => {
+    if (y <= waterY + 0.5) return false;
+    for (const dx of [-0.3, 0, 0.3]) {
+      if (!terrain.solidAt(x + dx, y - 0.16)) return false;
+      for (const dy of [0.08, 0.5, 1, 1.5, 1.65])
+        if (terrain.solidAt(x + dx, y + dy)) return false;
+    }
+    const center = { x, y: y + RULES.unitHalfHeight };
+    return !platforms.some(item => platformDistance(item, center) < 1)
+      && !hazards.some(item => Math.hypot(item.x - center.x, item.y - center.y) < 2.1);
+  });
+  // Try wider spacing first, with a smaller safe separation for damaged maps.
+  for (const separation of [2.3, 1.8]) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const layout = [];
+      for (const point of shuffled(safe, random)) {
+        if (layout.every(other => Math.hypot(other.x - point.x, other.y - point.y) >= separation)) layout.push(point);
+        if (layout.length === count) return layout;
+      }
+    }
+  }
+  return null;
+}

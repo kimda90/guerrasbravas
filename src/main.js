@@ -380,7 +380,7 @@ try {
     if (key === 'Escape' && (gesture || keyCharge)) { event.preventDefault(); cancelGesture(); return; }
     if (key === 'Escape' && !ui.elements['inventory-panel'].hidden) { event.preventDefault(); ui.toggleInventory(false); return; }
     if (editable(event.target)) return;
-    if (event.target instanceof HTMLElement && event.target.closest('button') && ['Enter', ' '].includes(event.key)) return;
+    if (!canMove() && event.target instanceof HTMLElement && event.target.closest('button') && ['Enter', ' '].includes(event.key)) return;
     if (['a', 'd', 'ArrowLeft', 'ArrowRight'].includes(key)) {
       event.preventDefault();
       if (!held.has(key)) { held.add(key); updateMovement(); }

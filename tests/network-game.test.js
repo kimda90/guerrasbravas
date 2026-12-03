@@ -18,7 +18,7 @@ function fixture(t, teamIds = [3, 1]) {
     setWaterLevel: noop, overview: noop, updateUnit: noop, setSelection: noop,
     setTrajectory: noop, floatText: noop, burst: noop,
   };
-  const game = new Game(view, { render: noop, toast: noop });
+  const game = new Game(view, { render: noop, toast: noop }, () => {}, () => 0.999999);
   game.reset(teamIds.map(teamId => ({ id: `player-${teamId}`, name: `Jugador ${teamId}`, teamId })), true);
   t.after(() => { game.terrain.dispose(); game.events.free(); game.world.free(); });
   return game;
@@ -90,7 +90,7 @@ test('the host rejects foreign, stale and resolving-turn commands while a valid 
   assert.equal(game.active, own);
   const x = own.x;
   assert.equal(applyPlayerCommand(game, 3, { type: 'move', turn: 1, direction: 1 }), true);
-  for (let i = 0; i < 6; i++) game.update(RULES.fixedStep);
+  for (let i = 0; i < 15; i++) game.update(RULES.fixedStep);
   applyPlayerCommand(game, 3, { type: 'move', turn: 1, direction: 0 });
   assert.ok(own.x > x + 0.1, 'valid movement reaches the authoritative physics body');
   applyPlayerCommand(game, 3, { type: 'unit', turn: 1, id: original.active });

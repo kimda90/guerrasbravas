@@ -19,7 +19,7 @@ La conexión online usa servicios de señalización de PeerJS. El flujo de sala,
 | Partida | 2–4 equipos, cuatro unidades cada uno, 100 puntos de vida por unidad. |
 | Sala online | Código de seis caracteres, 2–4 jugadores, selección exclusiva y confirmación de preparación; inicia el anfitrión. |
 | Turnos | 25 segundos; el personaje inicial rota 1 → 2 → 3 → 4 → 1 por equipo, salteando eliminados. Se puede cambiar antes de moverse o consumir. |
-| Movimiento | Caminar y saltar; presupuesto horizontal de 5,4 unidades de mundo y costo de 0,6 por salto. |
+| Movimiento | Caminar y saltar sin límite de distancia; aceleración, frenado y control aéreo. |
 | Artillería | Ángulo de −90° a 270° y potencia de 0 a 100; proyectiles con gravedad, colisiones y empuje. |
 | Destrucción | El petardo resta un área circular al terreno y reconstruye sus mallas y colisiones. Las unidades pierden el apoyo si el suelo desaparece. |
 | Daño | Impactos, explosiones, caídas, zonas de botella rota y agua. Hay fuego amigo. |
@@ -38,7 +38,7 @@ El ataque usa un gesto continuo sobre el escenario, con el botón izquierdo mant
 
 1. Presionar fija el punto inicial del gesto y empieza una **carga nueva en 0**, independientemente de la potencia anterior.
 2. El lado del arrastre horizontal **elige la dirección del tiro**: arrastrar a la izquierda dispara hacia la derecha y arrastrar a la derecha dispara hacia la izquierda, desde cualquier orientación previa. La distancia horizontal absoluta desde el clic carga la potencia entre **0 y 100**. Volver al punto inicial descarga; cruzarlo invierte el tiro sin soltar el botón ni usar deslizadores o teclado.
-3. Arrastrar hacia arriba eleva la trayectoria y hacia abajo la baja. Este ajuste parte de la elevación inicial y es independiente de la carga horizontal; al invertir el lado del tiro se conserva la elevación ajustada. Ambos ejes se pueden combinar.
+3. Arrastrar hacia arriba baja la trayectoria y hacia abajo la eleva. Este ajuste parte de la elevación inicial y es independiente de la carga horizontal; al invertir el lado del tiro se conserva la elevación ajustada. Ambos ejes se pueden combinar.
 4. Soltar con carga ejecuta el arma o herramienta **una sola vez**. Soltar en 0 descarta el gesto sin gastar munición ni terminar el turno.
 5. Esc cancela el gesto sin ejecutar la acción ni gastar el objeto.
 
@@ -46,7 +46,7 @@ Pausar, perder el foco, cambiar de unidad o terminar el turno también cancela u
 
 Mantener el **botón central** y arrastrar desplaza la cámara. La **rueda hacia arriba** acerca y **hacia abajo** aleja, tomando como referencia el punto bajo el cursor. El zoom se limita a 0,85–3,2× y el desplazamiento conserva el escenario dentro de límites con margen. El botón de vista general restablece el encuadre.
 
-Se conservan los deslizadores, el botón de acción y el teclado como alternativas, además de los controles táctiles. El clic izquierdo de mouse sobre el mapa inicia el ataque; la selección manual de unidades usa el plantel o Q/E.
+El teclado usa flechas arriba/abajo para la mira, Espacio para cargar y disparar al soltar, y Enter para saltar, además de los controles táctiles. El clic izquierdo de mouse sobre el mapa inicia el ataque; la selección manual de unidades usa el plantel o Q/E.
 
 La rotación es independiente por equipo y continúa después de la unidad que efectivamente jugó su último turno. Si se selecciona otra manualmente, esa unidad pasa a ser la referencia del próximo turno. Cuando queda un solo personaje, se lo vuelve a activar.
 
@@ -65,7 +65,7 @@ Los valores numéricos viven en [`src/config.js`](../../src/config.js). Son par�
 | Botella | Impacto y pequeña zona de peligro hasta la ronda siguiente. Cada unidad recibe daño de esa zona una sola vez. |
 | Cubierta | Proyectil con rebote; admite tres rebotes en el terreno antes de resolver el impacto. |
 | Bombo | Ataque cercano que empuja a varios personajes dentro del alcance y delante del usuario. |
-| Bandera | Plataforma horizontal de 2,8 unidades y 20 de resistencia. Se rompe si la unidad activa acaba su turno encima. |
+| Bandera | Asta de 2,8 unidades, vertical o inclinada 45°, con bandera de los colores del equipo; 20 de resistencia. Se rompe si la unidad activa acaba su turno encima. |
 | Valla | Cobertura y plataforma fija de 1,4 × 1,2 unidades, 45 de resistencia. Permite acabar el turno encima. |
 
 Los proyectiles tienen una duración máxima de siete segundos. El viento horizontal cambia al iniciar cada turno, permanece fijo durante ese turno y acelera cada proyectil según fuerza/masa. La trayectoria local y remota utiliza la misma fórmula. Tras resolver un ataque, la unidad puede usar el movimiento restante; un solo ataque o herramienta por turno. Pasar turno, agotar el reloj o perder la unidad inicia el cierre. Banderas y vallas se colocan por clic en coordenadas libres, a no más de 4,5 unidades del centro de la unidad activa. La partida deja un intervalo de resolución después de la acción y espera que todas las unidades vivas estén apoyadas y con velocidad menor a 0,35 unidades por segundo, durante un máximo de tres segundos adicionales. Así se resuelven las caídas antes de declarar la victoria sin bloquear indefinidamente el turno.
@@ -81,8 +81,8 @@ Solo se puede usar **un consumible por activación, antes del primer movimiento 
 | Consumible | Efecto del POC |
 |---|---|
 | Choripán | Recupera 25 puntos de vida, con máximo de 100; no se puede gastar con vida completa. |
-| Bolsita blanca | +40 % de presupuesto de movimiento; +20 % de daño de combate recibido hasta el próximo turno del equipo. |
-| Cigarros locos | Extiende la previsualización de trayectoria hasta la primera colisión o el límite del cálculo; −30 % de presupuesto de movimiento. |
+| Bolsita blanca | +40 % de velocidad de movimiento; +20 % de daño de combate recibido hasta el próximo turno del equipo. |
+| Cigarros locos | Extiende la previsualización de trayectoria hasta la primera colisión o el límite del cálculo; −30 % de velocidad de movimiento. |
 
 La previsualización es una ayuda balística. No predice rebotes, movimientos futuros de otras unidades ni cambios posteriores del terreno.
 
@@ -183,10 +183,18 @@ Vite usa `base: './'`, por lo que los recursos funcionan bajo `/guerrasbravas/` 
 
 ### HUD de partida
 
-En la esquina superior izquierda se muestra el marcador tipo transmisión: logo, ronda, tiempo total de simulación de la partida, tiempo del turno, viento y salud de los equipos. El reloj del turno no corre durante la resolución de un disparo. Sobre cada personaje se dibujan nombre, vida, movimiento restante (unidad activa) e indicadores de aguante (uno o dos aliados). El círculo de aguante tiene un trazo visible. El inicio del turno y el cambio manual de unidad enfocan la cámara; C y el botón de enfoque vuelven a centrarla. El inventario está en una caja flotante de 30 posiciones ordenadas por categorías y se abre/cierra con clic derecho, I o un botón; las posiciones vacías quedan reservadas. En pantallas pequeñas empieza cerrado para dejar lugar al juego.
+En la esquina superior izquierda se muestra el marcador tipo transmisión: logo, ronda, tiempo total de simulación de la partida, tiempo del turno, viento y salud de los equipos. El reloj del turno no corre durante la resolución de un disparo. Sobre cada personaje se dibujan nombre, vida e indicadores de aguante (uno o dos aliados). El círculo de aguante tiene un trazo visible. El inicio del turno y el cambio manual de unidad enfocan la cámara; C y el botón de enfoque vuelven a centrarla. El inventario está en una caja flotante de 30 posiciones ordenadas por categorías y se abre/cierra con clic derecho, I o un botón; las posiciones vacías quedan reservadas. En pantallas pequeñas empieza cerrado para dejar lugar al juego.
 
 ### Revisión: turno y HUD compacto
 
-La activación se cierra automáticamente al agotar la única acción principal y el movimiento disponible. Se esperan los impactos y caídas antes de pasar al siguiente personaje. También se puede pasar voluntariamente desde el selector de unidades integrado al marcador.
+La activación se cierra automáticamente al agotar el reloj; usar la acción principal reduce el tiempo restante a un máximo de 3 segundos. Se esperan los impactos y caídas antes de pasar al siguiente personaje. También se puede pasar voluntariamente desde el selector de unidades integrado al marcador.
 
 El HUD de transmisión está arriba a la izquierda, con los nombres de las unidades. El inventario se abre con clic derecho, I o el botón de inventario y aparece junto a la unidad activa, dentro de los límites de la pantalla. Se cierra al iniciar un ataque o cambiar de unidad. Se retiran los deslizadores y el botón de lanzamiento: apuntar y disparar con arrastre y liberación funciona también en pantalla táctil. El cono crece con la carga, sin predecir la trayectoria; solo el efecto de cigarrillos locos muestra la trayectoria balística. El círculo de aguante usa relleno pulsante de 15 a 30% y los indicadores muestran explícitamente ATK y DEF.
+
+### Revisión de controles v4
+
+- El movimiento no tiene presupuesto de distancia. Después de usar un arma o una herramienta quedan como máximo 3 segundos de control; durante la resolución del impacto se conserva el reloj de retirada. Se pasa automáticamente al siguiente turno cuando se agota.
+- A/D o flechas laterales mueven la unidad; Enter (también W) salta. Hay control horizontal durante el salto. ↑/↓ desplazan la mira, incluso si la unidad mira a la izquierda. Mantener Espacio carga hasta 100 y soltar dispara. El arrastre del mouse es inverso en ambos ejes. Escape cancela la carga.
+- La bandera se coloca vertical con un clic o a 45° arrastrando de costado. El asta y la tela de los colores del equipo tienen colisionadores físicos y detienen proyectiles; siguen siendo destructibles. La valla permanece estable.
+- Las posiciones iniciales se mezclan al comenzar cada partida. Al iniciar cada ronda completa, el anfitrión selecciona nuevas posiciones seguras para todas las unidades vivas sobre el terreno disponible, preservando salud, munición y objetos colocados. Si no hay suficiente superficie segura, conserva la distribución anterior. Los invitados reciben las posiciones autoritativas al cambiar de turno.
+- Los consumibles que antes modificaban distancia ahora modifican velocidad: +40% bolsita, −30% cigarrillos. Los demás efectos se conservan. Las salas v4 requieren recargar a todos los participantes.

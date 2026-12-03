@@ -49,8 +49,8 @@ El momento de activación, acumulación y duración de la protección de la camp
 | Consumible | Efecto de juego | Costo o limitación | Situación de uso |
 |---|---|---|---|
 | **Choripán — «Recuperar fuerzas»** | Recupera 25 puntos de vida, hasta el máximo normal. | Consume una unidad y la oportunidad de usar otro consumible en esa activación. | Mantener en juego un personaje importante. |
-| **Bolsita blanca — «Pasado de vueltas»** | Aumenta un 40 % el presupuesto de movimiento durante la activación. | El personaje recibe un 20 % más de daño hasta el próximo turno de su equipo. | Cruzar una zona expuesta, alcanzar una entrega o reunirse con aliados. |
-| **Cigarros locos — «En la suya»** | Amplían la previsualización de la trayectoria hasta la primera colisión prevista. | Reducen un 30 % el presupuesto de movimiento durante la activación. | Preparar un lanzamiento preciso desde una posición ya favorable. |
+| **Bolsita blanca — «Pasado de vueltas»** | Aumenta un 40 % el velocidad de movimiento durante la activación. | El personaje recibe un 20 % más de daño hasta el próximo turno de su equipo. | Cruzar una zona expuesta, alcanzar una entrega o reunirse con aliados. |
+| **Cigarros locos — «En la suya»** | Amplían la previsualización de la trayectoria hasta la primera colisión prevista. | Reducen un 30 % el velocidad de movimiento durante la activación. | Preparar un lanzamiento preciso desde una posición ya favorable. |
 
 ### Choripán
 
@@ -58,7 +58,7 @@ La curación es inmediata y no supera la vida máxima normal. Su función es rec
 
 ### Bolsita blanca
 
-La mejora afecta el presupuesto de movimiento. Permite alcanzar posiciones fuera del desplazamiento normal, pero deja una vulnerabilidad durante la respuesta rival.
+La mejora afecta el velocidad de movimiento. Permite alcanzar posiciones fuera del desplazamiento normal, pero deja una vulnerabilidad durante la respuesta rival.
 
 La propuesta no agrega ataque, acciones adicionales ni una mejora de salto definida. La vulnerabilidad debe ser relevante frente a las armas que producen daño.
 

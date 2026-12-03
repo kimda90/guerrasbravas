@@ -14,7 +14,7 @@ function fixture(t) {
     remove: mesh => mesh.removeFromParent(), setWaterLevel: noop, overview: noop,
     updateUnit: noop, setSelection: noop, setTrajectory: noop, floatText: noop, burst: noop,
   };
-  const game = new Game(view, { render: noop, toast: noop });
+  const game = new Game(view, { render: noop, toast: noop }, () => {}, () => 0.999999);
   game.reset(2, true);
   t.after(() => { game.terrain.dispose(); game.events.free(); game.world.free(); });
   return game;
@@ -67,6 +67,8 @@ test('rotation follows the manually played unit and skips eliminated units acros
 
 test('jump while moving preserves horizontal travel and air steering in both directions', t => {
   const game = fixture(t), unit = game.active;
+  unit.body.setTranslation({ x: 53, y: game.terrain.heightAt(53) + RULES.unitHalfHeight + 0.04 }, true);
+  Object.assign(unit, unit.body.translation()); unit.peak = unit.y;
   const start = { x: unit.x, y: unit.y };
   game.move(1);
   game.jump();
@@ -83,19 +85,21 @@ test('jump while moving preserves horizontal travel and air steering in both dir
 
 test('movement is limited by the clock, not a distance budget', t => {
   const game = fixture(t), unit = game.active;
-  const startX = unit.x;
-  game.move(1);
-  // Keep the controlled unit on a safe flat section to exercise a long walk.
-  advance(game, 65);
-  game.move(-1);
-  advance(game, 45);
-  game.move(1);
-  advance(game, 35);
+  unit.body.setTranslation({ x: 48.5, y: 13 + RULES.unitHalfHeight + 0.04 }, true);
+  Object.assign(unit, unit.body.translation()); unit.peak = unit.y;
+  let travel = 0;
+  for (const direction of [1, -1, 1, -1]) {
+    const x = unit.x;
+    game.move(direction);
+    advance(game, 40);
+    travel += Math.abs(unit.x - x);
+  }
+  assert.ok(travel > 5.4, 'travel can exceed the old budget');
   assert.equal(game.active, unit);
   assert.equal(game.phase, 'aiming');
   assert.ok(game.timeLeft > 20);
   assert.ok(unit.body && Math.abs(unit.body.linvel().x) > 1);
-  assert.notEqual(unit.x, startX);
+  assert.ok(Number.isFinite(unit.x));
   assert.equal('movement' in game.snapshot().active, false);
 });
 
@@ -143,4 +147,37 @@ test('announcing another drop does not change the contents of an existing ammo c
   assert.equal(game.loot.length, 0);
   assert.equal(unit.inventory.firecracker, firecrackers + 1);
   assert.equal(unit.inventory.chair, chairs);
+});
+
+test('new rounds relocate living units onto safe ground without resetting health or items', t => {
+  const game = fixture(t);
+  const unit = game.active;
+  unit.health = 73;
+  unit.inventory.chair = 1;
+  const eliminated = game.units.at(-1);
+  game.eliminate(eliminated);
+  const before = game.units.filter(u => u.health > 0).map(u => [u.x, u.y]);
+  passTurn(game);
+  assert.equal(game.round, 1);
+  passTurn(game);
+  assert.equal(game.round, 2);
+  const living = game.units.filter(u => u.health > 0);
+  assert.ok(living.some((u, i) => Math.hypot(u.x - before[i][0], u.y - before[i][1]) > 1));
+  assert.equal(unit.health, 73);
+  assert.equal(unit.inventory.chair, 1);
+  assert.equal(eliminated.health, 0);
+  for (const u of living) {
+    assert.ok(u.y > game.waterY + RULES.unitHalfHeight);
+    assert.equal(game.terrain.solidAt(u.x, u.y), false);
+    assert.equal(game.terrain.solidAt(u.x, u.y - RULES.unitHalfHeight - 0.16), true);
+  }
+  assert.ok(living.every((u, i) => living.slice(i + 1).every(v => Math.hypot(u.x - v.x, u.y - v.y) >= 1.79)));
+});
+
+test('new matches can use different randomized starting positions', t => {
+  const game = fixture(t);
+  const before = game.units.map(u => u.x);
+  game.spawnRandom = () => 0;
+  game.reset(2, true);
+  assert.notDeepEqual(game.units.map(u => u.x), before);
 });
