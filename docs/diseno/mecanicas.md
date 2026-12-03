@@ -43,9 +43,9 @@ Tener más unidades proporciona más posiciones desde las que actuar, pero no m�
 2. **Consumible opcional.** Usar como máximo uno, antes del primer movimiento o acción principal. El uso pertenece a la misma activación que el movimiento y el ataque posteriores.
 3. **Reposicionarse.** Caminar y saltar dentro de un límite de tiempo.
 4. **Elegir arma o herramienta.** El inventario disponible incluye los objetos propios y los de aliados que estén directamente cerca en ese momento.
-5. **Apuntar.** Mantener el botón izquierdo inicia una carga en 0. El arrastre horizontal elige el lado opuesto para el tiro y la distancia al clic determina la potencia. Volver hacia ese punto reduce la carga; cruzarlo invierte el tiro. Arrastrar arriba o abajo ajusta la elevación independientemente de la carga y conserva ese ajuste al invertir el lado.
+5. **Apuntar.** Mantener el botón izquierdo inicia una carga en 0. El arrastre horizontal elige el lado opuesto para el tiro y la distancia al clic determina la potencia. Volver hacia ese punto reduce la carga; cruzarlo invierte el tiro. La dirección del tiro es opuesta al vector completo del arrastre, sin depender del ángulo anterior. Mantener ↑ o ↓ ajusta el ángulo a 70° por segundo.
 6. **Ejecutar una acción principal.** Soltar el botón izquierdo con carga ejecuta una vez el ataque o herramienta y termina la intervención del jugador. Soltar en 0 no consume munición ni termina el turno. Esc cancela la preparación. Los deslizadores y el botón de acción siguen disponibles.
-7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas. Después, la unidad activa puede usar el movimiento restante. Pasar turno o agotar el reloj cierra la activación.
+7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas. Después, la unidad activa dispone de hasta tres segundos de retirada; si una tecla de movimiento sigue presionada, continúa automáticamente. Pasar turno o agotar el reloj cierra la activación.
 
 El consumible conserva la acción principal. La bandera y la valla son plataformas colocables con el mouse que sí consumen esa acción. Recoger una entrega no consume el ataque. Un consumible recogido después de comenzar a moverse queda disponible para una activación posterior.
 

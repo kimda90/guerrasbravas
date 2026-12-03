@@ -2,9 +2,10 @@ import { WEAPONS, CONSUMABLES, PLATFORMS, validPlatformTilt } from './config.js'
 
 // Every action is checked against the host's current turn, never the sender's view.
 export function applyPlayerCommand(game, teamId, command) {
-  if (!command || command.turn !== game.turnSerial || game.phase !== 'aiming'
+  if (!command || command.turn !== game.turnSerial
     || game.active?.health <= 0 || game.active?.teamId !== teamId) return false;
   const { type } = command;
+  if (type === 'move' ? !game.movementOpen() : game.phase !== 'aiming') return false;
   if (type === 'move') {
     if (![-1, 0, 1].includes(command.direction)) return false;
     game.move(command.direction);

@@ -234,9 +234,14 @@ export class Game {
   }
 
   setPower(power) { this.power = clamp(Number(power), 0, 100); this.dirty = true; }
+  movementOpen() {
+    return this.active?.health > 0 && (this.phase === 'aiming'
+      || (this.phase === 'resolving' && !this.endAfterResolve && this.timeLeft > 0));
+  }
+
   move(direction) {
-    this.moveInput = this.phase === 'aiming' && isAlive(this.active) ? direction : 0;
-    if (this.moveInput) {
+    this.moveInput = this.movementOpen() ? direction : 0;
+    if (this.phase === 'aiming' && this.moveInput) {
       // Turning preserves the vertical elevation of the aiming target.
       const facing = Math.cos(this.angle * Math.PI / 180) < 0 ? -1 : 1;
       if (facing !== this.moveInput) this.aim(180 - this.angle);
@@ -284,7 +289,7 @@ export class Game {
     this.endAfterResolve = false;
     this.lastUnits.set(unit.teamId, unit.id);
     this.phase = 'resolving';
-    this.moveInput = 0;
+    // Retain the input, but wait for physics resolution before applying it.
     this.resolveTimer = 1.5;
     this.setTrajectory([]);
     this.attackBonus = formationOf(unit, this.units, this.lineClear).attack;
@@ -680,7 +685,7 @@ export class Game {
     // The turn clock follows elapsed time, not the rendering/physics frame rate.
     // Physics stays bounded and continues resolving before advancing the turn.
     elapsed = Number.isFinite(elapsed) ? Math.max(0, elapsed) : 0;
-    dt = Math.max(0, Math.min(dt, 0.08));
+    dt = Math.max(0, Math.min(dt, RULES.maxPhysicsFrame));
     this.clock += dt;
     if (this.phase === 'aiming' || this.phase === 'resolving') {
       this.matchElapsed += elapsed;
@@ -715,6 +720,7 @@ export class Game {
               else this.finishTurn();
             } else if (!this.checkVictory()) {
               this.phase = 'aiming';
+              this.move(this.moveInput);
               this.turnMessage = '';
               this.refreshUi();
             }
@@ -792,7 +798,7 @@ export class Game {
       phase: this.phase, round: this.round, turn: this.turnSerial, teamIndex: this.teamIndex, leaderboard: this.leaderboard(),
       teams: this.teams.map(team => ({ ...team, alive: this.units.filter(unit => unit.teamId === team.id && isAlive(unit)).length,
         totalHealth: this.units.filter(unit => unit.teamId === team.id).reduce((sum, unit) => sum + unit.health, 0) })),
-      timeLeft: this.timeLeft, matchElapsed: this.matchElapsed, wind: this.wind,
+      timeLeft: this.timeLeft, matchElapsed: this.matchElapsed, wind: this.wind, movementOpen: this.movementOpen(),
       active: unit ? { id: unit.id, name: unit.name, teamId: unit.teamId, health: unit.health, shield: unit.shield, speed: movementSpeed(unit),
         grounded: unit.grounded, jumping: unit.jumping, buff, consumed: unit.consumed, moved: unit.moved, acted: unit.acted, effect: unit.effect, x: unit.x, y: unit.y } : null,
       units: this.units.map(candidate => ({ id: candidate.id, name: candidate.name, teamId: candidate.teamId, health: candidate.health,
