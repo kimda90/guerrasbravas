@@ -1,8 +1,8 @@
 import Peer from 'peerjs';
 import { WEAPONS, CONSUMABLES } from './config.js';
 
-const PREFIX = 'guerras-bravas-v1-';
-const CHANNEL = 'guerras-bravas-v1';
+const PREFIX = 'guerras-bravas-v2-';
+const CHANNEL = 'guerras-bravas-v2';
 const MAX_PLAYERS = 4;
 const CONNECT_TIMEOUT = 15_000;
 const HEARTBEAT = 5_000;
@@ -39,6 +39,9 @@ function commandValue(command) {
       if (!weapons.has(command.weapon)) return null;
       result.weapon = command.weapon;
     }
+  } else if (type === 'place' && ['flag', 'barrier'].includes(command.weapon)
+    && Number.isFinite(command.x) && Number.isFinite(command.y) && Math.abs(command.x) <= 100 && Math.abs(command.y) <= 100) {
+    result.weapon = command.weapon; result.x = command.x; result.y = command.y;
   } else if (type === 'weapon' && weapons.has(command.id)) result.id = command.id;
   else if (type === 'consume' && consumables.has(command.id)) result.id = command.id;
   else if (type === 'unit' && Number.isInteger(command.id) && command.id >= 0 && command.id < 16) result.id = command.id;

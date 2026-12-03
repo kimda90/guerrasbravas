@@ -1,7 +1,7 @@
 import RAPIER from '@dimforge/rapier2d-compat';
-import { RULES, TEAMS, WEAPONS, CONSUMABLES, ITEMS, initialInventory } from './config.js';
+import { RULES, TEAMS, WEAPONS, CONSUMABLES, ITEMS, initialInventory, PLATFORMS, projectileSpeed, projectilePoint, windAcceleration } from './config.js';
 import { Terrain } from './terrain.js';
-import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, isAlive, nextLivingTeam, spendItem } from './rules.js';
+import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, isAlive, nextLivingTeam, spendItem, canPlacePlatform, crateTouchesUnit } from './rules.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const names = ['Tano', 'Rulo', 'Pela', 'Toto'];
@@ -43,6 +43,9 @@ export class Game {
       : TEAMS.slice(0, clamp(Number(teamCount), 2, 4)).map(team => ({ ...team }));
     this.stats = new Map(this.teams.map(team => [team.id, { kills: 0, damage: 0, eliminatedAt: null, disconnected: false }]));
     this.turnSerial = 1;
+    this.wind = this.nextWind();
+    this.matchElapsed = 0;
+    this.endAfterResolve = false;
     this.entitySerial = 0;
     this.effectSerial = 0;
     this.effectEvents = [];
@@ -77,12 +80,12 @@ export class Game {
         .setTranslation(point.x, point.y + RULES.unitHalfHeight)
         .lockRotations().setLinearDamping(0.8).setCcdEnabled(true));
       const collider = this.world.createCollider(RAPIER.ColliderDesc.capsule(0.42, RULES.unitRadius)
-        .setFriction(0.8).setRestitution(0).setDensity(1), body);
+        .setFriction(0.8).setRestitution(0).setDensity(1).setCollisionGroups(0x0001ffff), body);
       const unit = {
         id: i, name: names[index], teamId, index, body, collider,
         x: point.x, y: point.y + RULES.unitHalfHeight, health: 100, shield: 0,
         inventory: initialInventory(index), facing: point.x > 44 ? -1 : 1,
-        moved: false, consumed: false, effect: null, movement: RULES.movement,
+        moved: false, consumed: false, acted: false, effect: null, movement: RULES.movement,
         maxMovement: RULES.movement, peak: point.y + RULES.unitHalfHeight,
         grounded: true, jumping: false,
         mesh: this.view.createUnit(this.teams[slot], index),
@@ -108,6 +111,8 @@ export class Game {
       this.emit('start');
     }
   }
+
+  nextWind() { return Math.round((Math.random() * 2 - 1) * RULES.maxWind * 10) / 10; }
 
   teamFor(id) { return this.teams.find(team => team.id === id); }
 
@@ -162,7 +167,8 @@ export class Game {
       const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.15));
       for (let i = 0; i <= steps; i += 1) {
         const t = i / steps, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-        if (Math.abs(x - barrier.x) < 0.18 && Math.abs(y - barrier.y) < 1.05) return false;
+        const size = PLATFORMS[barrier.kind] || PLATFORMS.barrier;
+        if (Math.abs(x - barrier.x) < size.width / 2 && Math.abs(y - barrier.y) < size.height / 2) return false;
       }
     }
     return true;
@@ -172,6 +178,7 @@ export class Game {
     this.active = unit;
     unit.moved = false;
     unit.consumed = false;
+    unit.acted = false;
     unit.movement = RULES.movement;
     unit.maxMovement = RULES.movement;
     this.angle = unit.facing < 0 ? 138 : 42;
@@ -181,7 +188,7 @@ export class Game {
   }
 
   selectUnit(id) {
-    if (this.phase !== 'aiming' || this.active.moved || this.active.consumed) return;
+    if (this.phase !== 'aiming' || this.active.moved || this.active.consumed || this.active.acted) return;
     const unit = this.units.find(candidate => candidate.id === id);
     if (!unit || !this.selectable(unit)) return;
     this.activate(unit);
@@ -195,7 +202,7 @@ export class Game {
   }
 
   selectWeapon(id) {
-    if (this.phase !== 'aiming' || !WEAPONS.some(item => item.id === id)) return;
+    if (this.phase !== 'aiming' || this.active.acted || !WEAPONS.some(item => item.id === id)) return;
     if (!inventoryFor(this.active, this.units, this.lineClear, id).count) return;
     this.selectedWeapon = id;
     this.view.setHeldItem?.(this.active.mesh, id);
@@ -259,24 +266,19 @@ export class Game {
   }
 
   fire() {
-    if (this.phase !== 'aiming' || !isAlive(this.active)) return;
+    if (this.phase !== 'aiming' || !isAlive(this.active) || this.active.acted) return false;
     const unit = this.active, weapon = ITEMS[this.selectedWeapon];
+    if (PLATFORMS[weapon.id]) return false;
     if (weapon.type === 'projectile' && this.power <= 0) return;
     if (!inventoryFor(unit, this.units, this.lineClear, weapon.id).count) {
       this.ui.toast('Ese objeto ya no está al alcance. Elegí otro.');
       this.selectWeapon('brick');
       return;
     }
-    if (weapon.type === 'barrier') {
-      const x = unit.x + unit.facing * 1.7, y = this.terrain.heightAt(x);
-      if (y === null || Math.abs(y - (unit.y - RULES.unitHalfHeight)) > 1.8
-        || this.units.some(other => isAlive(other) && Math.hypot(other.x - x, other.y - y - 1) < 1.4)) {
-        this.ui.toast('La valla necesita suelo libre delante tuyo.');
-        return;
-      }
-    }
     const source = spendItem(unit, this.units, this.lineClear, weapon.id);
     if (!source) return;
+    unit.acted = true;
+    this.endAfterResolve = false;
     this.lastUnits.set(unit.teamId, unit.id);
     this.phase = 'resolving';
     this.moveInput = 0;
@@ -287,14 +289,14 @@ export class Game {
     this.emit('shot', { weapon: weapon.id, x: origin.x, y: origin.y });
 
     if (weapon.type === 'projectile') {
-      const speed = (8 + this.power * 0.2) * (weapon.id === 'chair' ? 0.9 : 1);
+      const speed = projectileSpeed(weapon, this.power);
       const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(origin.x, origin.y).setLinvel(direction.x * speed, direction.y * speed)
         .setAngvel(weapon.id === 'chair' ? -unit.facing * 6 : unit.facing * 3)
         .setCcdEnabled(true));
       const radius = weapon.id === 'chair' ? 0.25 : weapon.id === 'tire' ? 0.4 : 0.18;
       const collider = this.world.createCollider(RAPIER.ColliderDesc.ball(radius)
-        .setDensity(0.8).setRestitution(weapon.id === 'tire' ? 0.72 : 0.05)
+        .setMass(weapon.mass).setRestitution(weapon.id === 'tire' ? 0.72 : 0.05)
         .setFriction(0.2).setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS), body);
       const mesh = this.view.createProp(weapon.id, this.teamFor(unit.teamId).accent);
       this.view.scene.add(mesh);
@@ -323,22 +325,51 @@ export class Game {
       }
       this.view.burst(unit.x + unit.facing, unit.y, '#ffcf65', weapon.id === 'drum' ? 28 : 10);
       if (!hits) this.view.floatText(unit.x, unit.y + 1.6, '¡AL AIRE!', '#f6e7cf');
-    } else if (weapon.type === 'mobility') {
-      unit.body.setLinvel({ x: unit.facing * 9, y: 12.4 }, true);
-      unit.jumping = true;
-      unit.grounded = false;
-      this.resolveTimer = 2.4;
-      this.view.floatText(unit.x, unit.y + 1.6, '¡ARRIBA!', '#ffda6b');
-    } else if (weapon.type === 'barrier') {
-      const x = unit.x + unit.facing * 1.7, y = this.terrain.heightAt(x) + 1.05;
-      const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y));
-      const collider = this.world.createCollider(RAPIER.ColliderDesc.cuboid(0.18, 1.05), body);
-      const mesh = this.view.createProp('barrier');
-      mesh.position.set(x, y - 1.05, 1.4);
-      this.view.scene.add(mesh);
-      this.barriers.push({ id: ++this.entitySerial, x, y, body, collider, mesh, health: 45 });
     }
     this.refreshUi();
+    return true;
+  }
+
+  placePlatform(kind, point) {
+    const unit = this.active, size = PLATFORMS[kind];
+    if (this.phase !== 'aiming' || unit.acted || !size || this.selectedWeapon !== kind
+      || !canPlacePlatform(kind, point, unit, this.units, this.barriers,
+        (x, y) => this.terrain.solidAt(x, y), this.waterY)) {
+      this.ui.toast('Elegí un espacio libre dentro del radio de colocación.');
+      return false;
+    }
+    if (this.barriers.length >= 64 || !spendItem(unit, this.units, this.lineClear, kind)) return false;
+    const { x, y } = point;
+    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y));
+    const collider = this.world.createCollider(RAPIER.ColliderDesc.cuboid(size.width / 2, size.height / 2).setFriction(0.9), body);
+    const color = this.teamFor(unit.teamId).accent;
+    const mesh = this.view.createPlatform?.(kind, color) || this.view.createProp(kind, color);
+    mesh.position.set(x, y, 1.4);
+    this.view.scene.add(mesh);
+    this.barriers.push({ id: ++this.entitySerial, kind, x, y, body, collider, mesh, color, health: size.health });
+    unit.acted = true;
+    this.lastUnits.set(unit.teamId, unit.id);
+    this.setTrajectory([]);
+    this.emit('shot', { weapon: kind, x, y });
+    this.ui.toast(kind === 'flag' ? 'Bandera colocada. No termines el turno encima.' : 'Valla colocada.');
+    this.refreshUi();
+    return true;
+  }
+
+  breakOccupiedFlags() {
+    const unit = this.active;
+    if (!isAlive(unit) || !unit.body) return false;
+    const flag = this.barriers.find(item => item.kind === 'flag'
+      && Math.abs(unit.x - item.x) <= PLATFORMS.flag.width / 2 + RULES.unitRadius
+      && Math.abs(unit.y - RULES.unitHalfHeight - item.y - PLATFORMS.flag.height / 2) < 0.22
+      && unit.grounded);
+    if (!flag) return false;
+    this.damageBarrier(flag.collider.handle, flag.health);
+    unit.body.wakeUp();
+    this.ui.toast('¡Se partió la bandera!');
+    this.view.burst(flag.x, flag.y, flag.color, 12);
+    this.emit('impact', { weapon: 'flag', x: flag.x, y: flag.y, color: flag.color, count: 12 });
+    return true;
   }
 
   damageBarrier(handle, amount) {
@@ -430,6 +461,7 @@ export class Game {
   skip() {
     if (this.phase !== 'aiming') return;
     this.lastUnits.set(this.active.teamId, this.active.id);
+    this.endAfterResolve = true;
     this.moveInput = 0;
     this.phase = 'resolving';
     this.resolveTimer = 0.35;
@@ -440,6 +472,8 @@ export class Game {
   finishTurn() {
     if (this.checkVictory()) return;
     this.turnSerial += 1;
+    this.wind = this.nextWind();
+    this.endAfterResolve = false;
     const previous = this.teamIndex;
     this.teamIndex = nextLivingTeam(this.teams, this.units, previous);
     if (this.teamIndex <= previous) {
@@ -506,8 +540,8 @@ export class Game {
   }
 
   spawnDrop({ x, kind }) {
-    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, 29).lockRotations().setLinearDamping(2));
-    this.world.createCollider(RAPIER.ColliderDesc.cuboid(0.4, 0.4).setRestitution(0.1), body);
+    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, 29).lockRotations().setLinearDamping(2).setCcdEnabled(true));
+    this.world.createCollider(RAPIER.ColliderDesc.cuboid(0.4, 0.4).setRestitution(0.1).setCollisionGroups(0x0002fffe), body);
     const mesh = this.view.createPickup(kind);
     mesh.position.set(x, 29, 2);
     this.view.scene.add(mesh);
@@ -526,7 +560,7 @@ export class Game {
     for (const item of [...this.loot]) {
       const position = item.body.translation();
       if (position.y < this.waterY || position.x < -2 || position.x > 90) { this.removeLoot(item); continue; }
-      const unit = this.units.find(unit => isAlive(unit) && Math.hypot(unit.x - position.x, unit.y - position.y) < 1.1);
+      const unit = this.units.find(unit => isAlive(unit) && crateTouchesUnit(position, unit));
       if (!unit) continue;
       let label = pickupNames[item.kind];
       if (item.kind === 'armor') unit.shield = Math.max(unit.shield, 20);
@@ -565,6 +599,10 @@ export class Game {
       const limit = unit.movement / RULES.fixedStep;
       if (Math.abs(velocity.x) > limit) unit.body.setLinvel({ x: clamp(velocity.x, -limit, limit), y: velocity.y }, true);
     }
+    if (this.projectile) {
+      const body = this.projectile.body, velocity = body.linvel();
+      body.setLinvel({ x: velocity.x + windAcceleration(this.wind, this.projectile.weapon) * RULES.fixedStep, y: velocity.y }, true);
+    }
     this.world.step(this.events);
     this.physicsSteps += 1;
     const collisions = [];
@@ -588,7 +626,7 @@ export class Game {
       candidate.y = position.y;
       const velocity = candidate.body.linvel();
       const ray = new RAPIER.Ray({ x: candidate.x, y: candidate.y - 0.42 }, { x: 0, y: -1 });
-      const grounded = !!this.world.castRay(ray, 0.43, true, undefined, undefined, candidate.collider, candidate.body)
+      const grounded = !!this.world.castRay(ray, 0.43, true, undefined, 0x0001ffff, candidate.collider, candidate.body)
         && velocity.y < 1;
       candidate.peak = Math.max(candidate.peak, candidate.y);
       if (grounded && !candidate.grounded) {
@@ -626,6 +664,7 @@ export class Game {
     dt = Math.min(dt, 0.08);
     this.clock += dt;
     if (this.phase === 'aiming' || this.phase === 'resolving') {
+      this.matchElapsed += dt;
       this.accumulator += dt;
       while (this.accumulator >= RULES.fixedStep) {
         this.fixedUpdate();
@@ -649,7 +688,16 @@ export class Game {
           const settled = this.units.filter(isAlive).every(unit => unit.grounded
             && Math.hypot(unit.body.linvel().x, unit.body.linvel().y) < 0.35);
           // Let falling units finish resolving, with at most three extra seconds.
-          if (settled || this.resolveTimer <= -3) this.finishTurn();
+          if (settled || this.resolveTimer <= -3) {
+            if (this.endAfterResolve || this.timeLeft <= 0 || !isAlive(this.active)) {
+              if (this.breakOccupiedFlags()) this.resolveTimer = 0.5;
+              else this.finishTurn();
+            } else if (!this.checkVictory()) {
+              this.phase = 'aiming';
+              this.turnMessage = 'Podés moverte o pasar el turno';
+              this.refreshUi();
+            }
+          }
         }
       }
     }
@@ -679,7 +727,8 @@ export class Game {
         x: unit.x, y: unit.y - RULES.unitHalfHeight, health: unit.health,
         facing: unit.facing, walking: unit === this.active && this.phase === 'aiming' && this.moveInput !== 0 && unit.movement > 0,
         active: unit === this.active && this.phase === 'aiming', buff: buff.attack,
-        shield: unit.shield, effect: unit.effect, time: this.clock,
+        shield: unit.shield, effect: unit.effect, time: this.clock, name: unit.name,
+        movement: unit.movement, maxMovement: unit.maxMovement, neighbors: buff.neighbors,
       });
     }
     if (this.active && isAlive(this.active) && this.phase === 'aiming') {
@@ -690,6 +739,7 @@ export class Game {
   updateTrajectory() {
     if (this.phase !== 'aiming' || !isAlive(this.active)) return;
     const weapon = ITEMS[this.selectedWeapon];
+    if (this.active.acted) { this.setTrajectory([]); return; }
     if (weapon.type !== 'projectile' && weapon.type !== 'ray') { this.setTrajectory([]); return; }
     const direction = this.shotVector(), origin = this.shotOrigin();
     const points = [origin];
@@ -702,11 +752,11 @@ export class Game {
       const distance = Math.min(hit?.timeOfImpact ?? 60, 14);
       points.push({ x: origin.x + direction.x * distance, y: origin.y + direction.y * distance });
     } else {
-      const speed = (8 + this.power * 0.2) * (weapon.id === 'chair' ? 0.9 : 1);
+      const speed = projectileSpeed(weapon, this.power);
       const limit = this.active.effect === 'smoke' ? 100 : 18;
       for (let i = 1; i <= limit; i += 1) {
         const t = i * 0.065;
-        const point = { x: origin.x + direction.x * speed * t, y: origin.y + direction.y * speed * t + 0.5 * RULES.gravity * t * t };
+        const point = projectilePoint(origin, direction, speed, this.wind, weapon, t);
         const prior = points.at(-1);
         const length = Math.hypot(point.x - prior.x, point.y - prior.y);
         const hit = this.world.castRay(new RAPIER.Ray(prior, { x: (point.x - prior.x) / length, y: (point.y - prior.y) / length }), length, true, undefined, undefined, this.active.collider, this.active.body);
@@ -725,15 +775,15 @@ export class Game {
       phase: this.phase, round: this.round, turn: this.turnSerial, teamIndex: this.teamIndex, leaderboard: this.leaderboard(),
       teams: this.teams.map(team => ({ ...team, alive: this.units.filter(unit => unit.teamId === team.id && isAlive(unit)).length,
         totalHealth: this.units.filter(unit => unit.teamId === team.id).reduce((sum, unit) => sum + unit.health, 0) })),
-      timeLeft: this.timeLeft,
+      timeLeft: this.timeLeft, matchElapsed: this.matchElapsed, wind: this.wind,
       active: unit ? { id: unit.id, name: unit.name, teamId: unit.teamId, health: unit.health, shield: unit.shield, movement: unit.movement,
-        maxMovement: unit.maxMovement, buff, consumed: unit.consumed, moved: unit.moved, effect: unit.effect, x: unit.x, y: unit.y } : null,
+        maxMovement: unit.maxMovement, buff, consumed: unit.consumed, moved: unit.moved, acted: unit.acted, effect: unit.effect, x: unit.x, y: unit.y } : null,
       units: this.units.map(candidate => ({ id: candidate.id, name: candidate.name, teamId: candidate.teamId, health: candidate.health,
         x: candidate.x, y: candidate.y, active: candidate === unit,
-        selectable: playable && !unit.moved && !unit.consumed && this.selectable(candidate) })),
+        selectable: playable && !unit.moved && !unit.consumed && !unit.acted && this.selectable(candidate) })),
       selectedWeapon: this.selectedWeapon,
       inventory: WEAPONS.map(item => { const stock = inventoryFor(unit, this.units, this.lineClear, item.id);
-        return { ...item, count: stock.count, ownCount: stock.ownCount, borrowed: stock.borrowed, available: playable && stock.count > 0 }; }),
+        return { ...item, count: stock.count, ownCount: stock.ownCount, borrowed: stock.borrowed, available: playable && !unit.acted && stock.count > 0 }; }),
       consumables: CONSUMABLES.map(item => ({ ...item, count: inventoryFor(unit, this.units, this.lineClear, item.id).count,
         available: playable && canConsume(unit, item.id) && inventoryFor(unit, this.units, this.lineClear, item.id).count > 0 })),
       angle: this.angle, power: this.power, announcement: this.announcement, turnMessage: this.turnMessage,

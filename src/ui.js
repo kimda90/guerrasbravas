@@ -1,4 +1,4 @@
-import { CONSUMABLES, ITEMS, RULES, TEAMS, WEAPONS } from './config.js';
+import { CONSUMABLES, ITEMS, RULES, TEAMS, WEAPONS, PLATFORMS } from './config.js';
 
 const paths = {
   brick: '<path d="m3 9 13-4 6 4-13 5zM3 9v10l6 4V14m13-5v10L9 23m5-14 5 3"/>',
@@ -25,6 +25,8 @@ const paths = {
   play: '<path d="m9 4 16 10L9 24z"/>',
   plus: '<path d="M14 5v18M5 14h18"/>',
   minus: '<path d="M5 14h18"/>',
+  focus: '<circle cx="14" cy="14" r="8"/><path d="M14 2v5m0 14v5M2 14h5m14 0h5"/><circle cx="14" cy="14" r="2"/>',
+  inventory: '<path d="M3 3h22v22H3zM3 10h22M3 18h22M10 3v22M18 3v22"/>',
   overview: '<path d="M4 11V4h7m6 0h7v7M4 17v7h7m6 0h7v-7M9 14h10m-5-5v10"/>',
   shield: '<path d="M4 4h20v10c0 6-10 12-10 12S4 20 4 14zM9 14l4 4 7-8"/>',
   people: '<circle cx="10" cy="8" r="4"/><path d="M2 25v-4c0-8 16-8 16 0v4M19 5a4 4 0 0 1 0 8m2 4c4 0 6 3 6 7"/>',
@@ -67,6 +69,29 @@ function mediaControls(primary = false) {
   return `<div class="media-controls"><button ${primary ? 'id="voice-button"' : ''} class="media-button voice-button" data-voice-toggle aria-label="Activar voz" aria-pressed="false" hidden><span class="media-icon">${icon('micOff')}</span><span class="media-label">Activar voz</span></button><button ${primary ? 'id="sound-button"' : ''} class="icon-button sound-button" data-sound-toggle aria-label="Silenciar sonido" aria-pressed="false" title="Silenciar sonido">${icon('sound')}</button></div>`;
 }
 
+function weaponButton(id) {
+  const item = ITEMS[id];
+  return `<button class="weapon-button" data-weapon="${id}" aria-label="${item.name}" title="${escapeHTML(item.description)}"><span class="weapon-count">0</span>${icon(id)}<span class="weapon-label">${item.name}</span><span class="borrowed-marker" title="Objeto de un aliado cercano" aria-hidden="true">${icon('shared')}</span></button>`;
+}
+
+function consumableButton(id) {
+  const item = ITEMS[id];
+  return `<button class="consumable-button weapon-button" data-consume="${id}" aria-label="Usar ${item.name}" title="${escapeHTML(item.description)}"><span class="consumable-count">0</span>${icon(id)}<span class="weapon-label">${item.name}</span></button>`;
+}
+
+const inventoryRows = [
+  ['Cuerpo a cuerpo', ['stick', 'knife', 'drum']],
+  ['Proyectiles', ['brick', 'chair', 'firecracker', 'bottle', 'tire']],
+  ['Disparo directo', ['pistol']],
+  ['Herramientas', ['flag', 'barrier']],
+  ['Consumibles', ['choripan', 'bag', 'smoke']],
+  ['Reserva', []],
+];
+
+function inventoryMarkup() {
+  return inventoryRows.map(([label, ids]) => `<div class="inventory-row"><span class="inventory-category">${label}</span><div class="inventory-slots">${Array.from({ length: 5 }, (_, i) => ids[i] ? (CONSUMABLES.some(item => item.id === ids[i]) ? consumableButton(ids[i]) : weaponButton(ids[i])) : '<span class="inventory-empty" aria-hidden="true"></span>').join('')}</div></div>`).join('');
+}
+
 const helpMarkup = `
   <div class="help-shot">
     <strong>${icon('cursor')} ELEGÍ EL LADO CON EL ARRASTRE</strong>
@@ -75,12 +100,12 @@ const helpMarkup = `
   </div>
   <div class="help-grid">
     <div><kbd>BOTÓN CENTRAL</kbd><span>Mantené y arrastrá para mover la cámara</span></div>
-    <div><kbd>RUEDA</kbd><span>Acercar o alejar la cámara</span></div>
+    <div><kbd>RUEDA</kbd><span>Acercar o alejar la cámara</span></div><div><kbd>BOTÓN DERECHO</kbd><span>Mostrar u ocultar inventario</span></div>
     <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><span>Moverte</span></div>
     <div><kbd>ESPACIO</kbd><span>Saltar</span></div>
   </div>
   <p class="help-alternative">También podés usar ÁNGULO y POTENCIA y el botón de acción o <kbd>ENTER</kbd>. En pantalla táctil, usá estos controles y las flechas.</p>
-  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte.</p>
+  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés caminar antes y después de tu único ataque, con el mismo presupuesto. Para banderas y vallas, elegí el objeto y hacé clic en un espacio cercano válido. No termines sobre una bandera.</p>
 `;
 
 export class GameUI {
@@ -96,6 +121,7 @@ export class GameUI {
     this.voiceMessage = '';
     this.soundMuted = false;
     this.leaderboardOpen = false;
+    this.inventoryOpen = !matchMedia('(max-width: 640px), (max-height: 520px)').matches;
     this.leaderboardMarkup = '';
     this.app = document.getElementById('app');
     this.app.innerHTML = `
@@ -104,15 +130,15 @@ export class GameUI {
         <div class="scene-vignette" aria-hidden="true"></div>
 
         <header class="topbar">
-          <div class="brand"><span class="brand-shield">${icon('chair')}</span><span>GUERRAS<br><b>BRAVAS</b></span></div>
-          <div class="round-display" hidden><span>RONDA</span><strong id="round-number">01</strong></div>
+          <div class="broadcast-header"><div class="brand"><span class="brand-shield">${icon('chair')}</span><span>GUERRAS<br><b>BRAVAS</b></span></div>
+          <div class="match-clocks" hidden><div class="round-display"><span>RONDA</span><strong id="round-number">01</strong></div><div class="match-clock"><span>PARTIDA</span><strong id="match-elapsed">00:00</strong></div><div class="timer" aria-label="Tiempo restante"><span>TURNO</span><strong id="turn-seconds">25</strong></div><div class="wind-clock"><span>VIENTO</span><strong id="wind-value">—</strong></div></div>
           <div class="scoreboard" aria-label="Equipos" hidden>
             ${TEAMS.map(team => `<div class="team-card" data-team="${team.id}" style="--team-color:${team.color};--team-accent:${team.accent}">
               <span class="team-crest" data-pattern="${team.pattern}" aria-hidden="true"></span>
               <div class="team-info"><div class="team-line"><strong class="team-name">${team.name}</strong><strong class="team-short">${team.short}</strong><span class="team-alive">4</span></div><div class="team-health"><span></span></div></div>
             </div>`).join('')}
           </div>
-          <div class="top-actions" hidden><button id="pause-button" class="icon-button" aria-label="Pausar y ver controles" title="Pausar y ver controles">${icon('pause')}</button></div>
+          </div><div class="top-actions" hidden><button id="pause-button" class="icon-button" aria-label="Pausar y ver controles" title="Pausar y ver controles">${icon('pause')}</button></div>
           <div class="menu-location"><span class="status-dot"></span> LA ESQUINA DE LA CANCHA</div>
           <div class="session-tools">${mediaControls(true)}<button id="leaderboard-button" class="icon-button" aria-label="Ver ranking de la partida" aria-expanded="false" title="Ranking de la partida" hidden>${icon('ranking')}</button></div>
         </header>
@@ -156,7 +182,7 @@ export class GameUI {
         <div class="match-hud" hidden>
           <svg id="attack-pullback" class="attack-pullback" aria-hidden="true" hidden><line id="pullback-line"/><circle id="pullback-anchor" r="4"/><circle id="pullback-handle" r="9"/></svg>
           <aside class="unit-panel" aria-label="Personaje activo">
-            <div class="unit-heading"><span id="turn-status-label" class="eyebrow">TU TURNO</span><div class="timer" aria-label="Tiempo restante"><strong id="turn-seconds">25</strong><span>s</span></div></div>
+            <div class="unit-heading"><span id="turn-status-label" class="eyebrow">TU TURNO</span></div>
             <p id="turn-owner" class="turn-owner" hidden></p>
             <h2 id="unit-name">Esperando turno</h2>
             <div class="unit-stats"><div><span>VIDA <b id="unit-health">100</b><em id="unit-shield" hidden></em></span><div class="stat-track health-track"><i></i></div></div><div><span>MOVIMIENTO <b id="movement-value">100%</b></span><div class="stat-track movement-track"><i></i></div></div></div>
@@ -168,7 +194,7 @@ export class GameUI {
           <div class="turn-notice" role="status" aria-live="polite"><span id="turn-message">Elegí tu jugada</span></div>
           <div class="delivery-notice" hidden>${icon('package')}<span></span></div>
 
-          <div class="camera-controls" aria-label="Cámara"><button class="icon-button" data-camera="in" aria-label="Acercar cámara" title="Acercar">${icon('plus')}</button><button class="icon-button" data-camera="out" aria-label="Alejar cámara" title="Alejar">${icon('minus')}</button><button class="icon-button" data-camera="overview" aria-label="Ver todo el mapa" title="Vista general">${icon('overview')}</button></div>
+          <div class="camera-controls" aria-label="Cámara"><button class="icon-button" data-camera="in" aria-label="Acercar cámara" title="Acercar">${icon('plus')}</button><button class="icon-button" data-camera="out" aria-label="Alejar cámara" title="Alejar">${icon('minus')}</button><button class="icon-button" data-camera="overview" aria-label="Ver todo el mapa" title="Vista general">${icon('overview')}</button><button class="icon-button" data-camera="focus" aria-label="Centrar unidad activa" title="Centrar unidad activa (C)">${icon('focus')}</button></div>
           <p class="rotate-hint">Mejor en horizontal</p>
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
@@ -176,12 +202,14 @@ export class GameUI {
           <div id="waiting-hint" class="waiting-hint" role="status" hidden></div>
           <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
-          <section class="bottom-dock" aria-label="Inventario y puntería">
-            <div class="arsenal-panel">
-              <div class="arsenal-heading"><div><span class="eyebrow">TU JUGADA</span><strong id="weapon-name">Ladrillo</strong><span id="weapon-tag">PUNTERÍA</span></div><p id="weapon-description">Un tiro preciso. Munición ilimitada.</p></div>
-              <div class="weapon-strip" aria-label="Armas y herramientas">${WEAPONS.map(item => `<button class="weapon-button" data-weapon="${item.id}" aria-label="${item.name}" title="${escapeHTML(item.description)}"><span class="weapon-count">0</span>${icon(item.id)}<span class="weapon-label">${item.name}</span><span class="borrowed-marker" title="Objeto de un aliado cercano" aria-hidden="true">${icon('shared')}</span></button>`).join('')}</div>
-              <div class="consumable-bar"><span class="consumable-caption">ANTES DE<br>MOVERTE</span>${CONSUMABLES.map(item => `<button class="consumable-button" data-consume="${item.id}" aria-label="Usar ${item.name}" title="${escapeHTML(item.description)}">${icon(item.id)}<span><b>${item.name}</b><small>${item.label}</small></span><strong class="consumable-count">0</strong></button>`).join('')}</div>
-            </div>
+          <aside class="arsenal-panel" id="inventory-panel" aria-label="Inventario" hidden>
+            <div class="inventory-heading"><strong>INVENTARIO</strong><button class="icon-button" id="close-inventory" aria-label="Ocultar inventario">${icon('close')}</button></div>
+            <div class="arsenal-heading"><div><strong id="weapon-name">Ladrillo</strong><span id="weapon-tag">PUNTERÍA</span></div><p id="weapon-description">Un tiro preciso.</p><p id="weapon-details"></p></div>
+            <span class="consumable-caption sr-only">Consumibles antes de moverte o atacar</span>
+            <div class="inventory-grid">${inventoryMarkup()}</div>
+          </aside>
+          <section class="bottom-dock" aria-label="Puntería y controles">
+            <button id="inventory-toggle" class="inventory-toggle" aria-controls="inventory-panel" aria-expanded="false">${icon('inventory')}<span>INVENTARIO</span><kbd>CLIC DER.</kbd></button>
             <div class="aim-panel">
               <div class="aim-controls"><label class="aim-row" for="angle"><span>ÁNGULO</span><input id="angle" type="range" min="-90" max="270" value="42" step="1" aria-label="Ángulo de lanzamiento"><output for="angle" id="angle-value">42°</output></label><label class="aim-row" for="power"><span>POTENCIA</span><input id="power" type="range" min="0" max="100" value="65" step="1" aria-label="Potencia de lanzamiento"><output for="power" id="power-value">65%</output></label></div>
               <div class="action-row"><button id="fire-button" class="fire-button"><span>LANZAR</span><kbd>ENTER</kbd>${icon('arrow')}</button><button id="skip-button" class="skip-button">Pasar turno <span>→</span></button></div>
@@ -276,6 +304,8 @@ export class GameUI {
     this.elements['play-button'].addEventListener('click', () => c.onStart?.(this.selectedTeamCount));
     this.app.querySelectorAll('[name="team-count"]').forEach(input => input.addEventListener('change', () => { this.selectedTeamCount = Number(input.value); }));
     this.elements['fire-button'].addEventListener('click', () => c.onFire?.());
+    this.elements['inventory-toggle'].addEventListener('click', () => this.toggleInventory());
+    this.elements['close-inventory'].addEventListener('click', () => this.toggleInventory(false));
     this.elements['skip-button'].addEventListener('click', () => c.onSkip?.());
     this.elements['pause-button'].addEventListener('click', () => c.onPause?.());
     this.elements['resume-button'].addEventListener('click', () => c.onPause?.());
@@ -284,6 +314,7 @@ export class GameUI {
     this.elements['reload-button'].addEventListener('click', () => window.location.reload());
     this.weaponButtons.forEach(button => button.addEventListener('click', event => {
       c.onWeapon?.(button.dataset.weapon);
+      if (matchMedia('(max-width: 640px), (max-height: 520px)').matches || PLATFORMS[button.dataset.weapon]) this.toggleInventory(false);
       if (event.detail) button.blur();
     }));
     this.consumableButtons.forEach(button => button.addEventListener('click', event => {
@@ -305,6 +336,7 @@ export class GameUI {
     this.app.querySelector('[data-camera="in"]').addEventListener('click', () => c.onZoom?.(0.15));
     this.app.querySelector('[data-camera="out"]').addEventListener('click', () => c.onZoom?.(-0.15));
     this.app.querySelector('[data-camera="overview"]').addEventListener('click', () => c.onOverview?.());
+    this.app.querySelector('[data-camera="focus"]').addEventListener('click', () => c.onFocus?.());
     this.app.querySelector('.jump-button').addEventListener('pointerdown', event => {
       if (event.currentTarget.disabled) return;
       event.preventDefault();
@@ -491,7 +523,9 @@ export class GameUI {
     this.hud.hidden = !playing;
     this.pauseLayer.hidden = !paused;
     this.victoryLayer.hidden = !victory;
-    this.app.querySelector('.round-display').hidden = !playing;
+    this.app.querySelector('.match-clocks').hidden = !playing;
+    this.elements['inventory-panel'].hidden = !playing || paused || victory || !this.inventoryOpen;
+    this.elements['inventory-toggle'].setAttribute('aria-expanded', String(!this.elements['inventory-panel'].hidden));
     this.app.querySelector('.scoreboard').hidden = !playing;
     this.app.querySelector('.top-actions').hidden = !playing || victory;
     this.app.querySelector('.menu-location').hidden = playing || inLobby;
@@ -517,6 +551,12 @@ export class GameUI {
     text(this.elements['pause-eyebrow'], networkOnline ? 'CONTROLES' : 'TIEMPO MUERTO');
     text(this.elements['pause-description'], networkOnline ? 'La partida sigue y el reloj no se detiene mientras mirás esta ayuda.' : 'Tomate un segundo. La cancha espera.');
     if (!playing || paused || victory) this.toggleLeaderboard(false);
+  }
+
+  toggleInventory(open = !this.inventoryOpen) {
+    if (this.hud.hidden || !this.pauseLayer.hidden || !this.victoryLayer.hidden) return;
+    this.inventoryOpen = Boolean(open);
+    this.updateLayout();
   }
 
   showError(message) {
@@ -620,6 +660,10 @@ export class GameUI {
 
     const timeLeft = Math.max(0, Math.ceil(state.timeLeft ?? RULES.turnSeconds));
     text(this.elements['turn-seconds'], timeLeft);
+    const elapsed = Math.max(0, Math.floor(state.matchElapsed || 0));
+    text(this.elements['match-elapsed'], String(Math.floor(elapsed / 60)).padStart(2, '0') + ':' + String(elapsed % 60).padStart(2, '0'));
+    const wind = state.wind || 0;
+    text(this.elements['wind-value'], wind === 0 ? 'CALMA' : (wind > 0 ? '→ ' : '← ') + Math.abs(wind).toFixed(1));
     this.app.querySelector('.timer').classList.toggle('is-urgent', phaseAiming && timeLeft <= 5);
     text(this.elements['unit-name'], active?.name || 'Cambio de turno');
     text(this.elements['unit-health'], Math.max(0, Math.ceil(active?.health || 0)));
@@ -658,6 +702,14 @@ export class GameUI {
     text(this.elements['weapon-name'], selected.name);
     text(this.elements['weapon-tag'], selected.tag);
     text(this.elements['weapon-description'], selected.description);
+    const details = [
+      selected.damage !== undefined ? 'DAÑO ' + selected.damage : '',
+      selected.push !== undefined ? 'EMPUJE ' + selected.push : '',
+      selected.mass !== undefined ? 'MASA ' + selected.mass + ' · DESVÍO ' + (Math.abs(wind) / selected.mass).toFixed(1) : '',
+      selected.range !== undefined ? 'ALCANCE ' + selected.range : '',
+      PLATFORMS[selected.id] ? 'RADIO ' + RULES.placementRadius + ' · RESISTENCIA ' + PLATFORMS[selected.id].health : '',
+    ].filter(Boolean).join(' / ');
+    text(this.elements['weapon-details'], details);
     const inventory = state.inventory || [];
     this.weaponButtons.forEach(button => {
       const item = inventory.find(value => value.id === button.dataset.weapon);
@@ -675,17 +727,17 @@ export class GameUI {
     this.consumableButtons.forEach(button => {
       const item = (state.consumables || []).find(value => value.id === button.dataset.consume);
       const count = item?.count || 0;
-      button.disabled = !aiming || !active || Boolean(active.consumed) || Boolean(active.moved) || !(item?.available ?? count > 0) || (button.dataset.consume === 'choripan' && active.health >= RULES.maxHealth);
+      button.disabled = !aiming || !active || Boolean(active.acted) || Boolean(active.consumed) || Boolean(active.moved) || !(item?.available ?? count > 0) || (button.dataset.consume === 'choripan' && active.health >= RULES.maxHealth);
       text(button.querySelector('.consumable-count'), countLabel(count));
       button.classList.toggle('is-used', active?.consumed && active.effect === button.dataset.consume);
     });
     this.app.querySelector('.consumable-caption').classList.toggle('is-locked', Boolean(active?.moved || active?.consumed));
 
-    this.syncRange('angle', state.angle ?? 42, '°', !aiming);
-    this.syncRange('power', state.power ?? 65, '%', !aiming || !['projectile', 'mobility'].includes(selected.type));
+    this.syncRange('angle', state.angle ?? 42, '°', !aiming || active?.acted || Boolean(PLATFORMS[selected.id]));
+    this.syncRange('power', state.power ?? 65, '%', !aiming || active?.acted || selected.type !== 'projectile');
     const selectedInventory = inventory.find(item => item.id === selected.id);
     this.elements['fire-button'].disabled = !aiming || !active || !(selectedInventory?.available ?? (selectedInventory?.count || 0) > 0) || (selected.type === 'projectile' && state.power <= 0);
-    const fireLabel = selected.type === 'melee' ? 'GOLPEAR' : selected.type === 'ray' ? 'DISPARAR' : selected.type === 'mobility' ? 'SALTAR' : selected.type === 'barrier' ? 'COLOCAR' : 'LANZAR';
+    const fireLabel = active?.acted ? 'ACCIÓN USADA' : PLATFORMS[selected.id] ? 'COLOCAR CON CLIC' : selected.type === 'melee' ? 'GOLPEAR' : selected.type === 'ray' ? 'DISPARAR' : 'LANZAR';
     text(this.elements['fire-button'].querySelector('span'), state.phase === 'resolving' ? 'EN JUEGO…' : fireLabel);
     this.elements['skip-button'].disabled = !aiming;
     this.app.querySelectorAll('[data-move], .jump-button').forEach(button => { button.disabled = !aiming || !active || active.movement <= 0; });

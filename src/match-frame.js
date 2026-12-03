@@ -19,6 +19,8 @@ export function makeMatchFrame(game, acks = {}, feedback = {}) {
     units: game.units.map(unit => ({ id: unit.id, teamId: unit.teamId, x: unit.x, y: unit.y,
       vx: unit.body?.linvel().x ?? 0, vy: unit.body?.linvel().y ?? 0,
       health: unit.health, facing: unit.facing, shield: unit.shield, effect: unit.effect,
+      name: unit.name, movement: unit.movement, maxMovement: unit.maxMovement,
+      neighbors: isAlive(unit) ? formationOf(unit, game.units, game.lineClear).neighbors : 0,
       walking: unit === game.active && game.phase === 'aiming' && game.moveInput !== 0 && unit.movement > 0,
       active: unit === game.active && game.phase === 'aiming',
       buff: isAlive(unit) ? formationOf(unit, game.units, game.lineClear).attack : 0 })),
@@ -26,7 +28,7 @@ export function makeMatchFrame(game, acks = {}, feedback = {}) {
       rotation: projectile.body.rotation(), angvel: projectile.body.angvel(), kind: projectile.weapon.id,
       color: game.teamFor(game.units.find(unit => unit.id === projectile.shooterId).teamId).accent } : null,
     loot: game.loot.map(item => ({ id: item.id, kind: item.kind, ...bodyPose(item.body) })),
-    barriers: game.barriers.map(({ id, x, y, health }) => ({ id, x, y, health })),
+    barriers: game.barriers.map(({ id, x, y, health, kind, color }) => ({ id, x, y, health, kind, color })),
     hazards: game.hazards.map(({ id, x, y }) => ({ id, x, y })),
     trajectory: game.trajectory, events: game.effectEvents.slice(), acks: { ...acks }, feedback: { ...feedback },
   };

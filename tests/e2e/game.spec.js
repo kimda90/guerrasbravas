@@ -43,16 +43,24 @@ test('the production build starts a rendered match with a running Rapier world',
   expect(errors).toEqual([]);
 });
 
-test('a launched firecracker removes terrain and hands the turn to the next team', async ({ page }) => {
+test('a launched firecracker removes terrain, allows remaining movement and ends on request', async ({ page }) => {
   const errors = captureErrors(page);
   await startMatch(page);
   const before = await snapshot(page);
   await page.locator('[data-weapon="firecracker"]').click();
-  await setSlider(page, '#angle', 90);
+  // The spawn is near the edge. Compensate for wind so this shot lands on solid terrain.
+  const craterAngle = 90 + Math.round(before.wind * 10);
+  await setSlider(page, '#angle', craterAngle);
   await setSlider(page, '#power', 20);
   await page.locator('#fire-button').click();
   await expect.poll(async () => (await snapshot(page)).terrainArea, { timeout: 15_000 })
     .toBeLessThan(before.terrainArea - 0.5);
+  await expect.poll(async () => (await snapshot(page)).phase, { timeout: 15_000 }).toBe('aiming');
+  const afterAttack = await snapshot(page);
+  expect(afterAttack.active.id).toBe(before.active.id);
+  expect(afterAttack.active.acted).toBe(true);
+  await expect(page.locator('#fire-button')).toBeDisabled();
+  await page.locator('#skip-button').click();
   await expect.poll(async () => {
     const state = await snapshot(page);
     return state.phase === 'aiming' && state.active?.teamId !== before.active.teamId;
@@ -207,6 +215,9 @@ test('Escape and lost window focus cancel a pending mouse attack', async ({ page
 test('middle drag pans the map and the wheel zooms without changing the attack', async ({ page }) => {
   const errors = captureErrors(page);
   await startMatch(page);
+  await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBeGreaterThan(1);
+  await page.getByRole('button', { name: 'Ver todo el mapa', exact: true }).click();
+  await expect.poll(async () => Math.abs((await snapshot(page)).camera.zoom - 1)).toBeLessThan(0.01);
   const before = await snapshot(page);
   await page.mouse.move(720, 480);
   await page.mouse.wheel(0, -120);
@@ -231,11 +242,12 @@ test('middle drag pans the map and the wheel zooms without changing the attack',
   expect(errors).toEqual([]);
 });
 
-test('mobile menu and match controls fit the viewport and remain usable', async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4173', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
-  const page = await context.newPage();
-  const errors = captureErrors(page);
-  try {
+test.describe('mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  test('mobile menu and match controls fit the viewport and remain usable', async ({ page }) => {
+    // Allow the software-rendered browser additional time without changing other test budgets.
+    test.setTimeout(120_000);
+    const errors = captureErrors(page);
     await page.goto('/?test=1');
     const play = page.getByRole('button', { name: 'Jugar', exact: true });
     await expect(play).toBeEnabled();
@@ -257,11 +269,32 @@ test('mobile menu and match controls fit the viewport and remain usable', async 
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(391);
       expect(bounds.y + bounds.height).toBeLessThanOrEqual(845);
     }
-    await page.locator('#pause-button').tap();
+    // The media controls must not cover the pause button's touch target.
+    const pause = page.locator('#pause-button');
+    const media = await page.locator('.session-tools').boundingBox();
+    const pauseBounds = await pause.boundingBox();
+    expect(media.x + media.width).toBeLessThanOrEqual(pauseBounds.x);
+    await pause.tap({ timeout: 10_000 });
     await expect(page.locator('.pause-layer')).toBeVisible();
     await page.locator('#resume-button').tap();
     await expect(page.locator('.pause-layer')).toBeHidden();
     await expect.poll(async () => (await snapshot(page)).phase).toBe('aiming');
     expect(errors).toEqual([]);
-  } finally { await context.close(); }
+  });
+});
+
+test('the broadcast scoreboard and 5 by 6 inventory toggle leave camera controls available', async ({ page }) => {
+  await startMatch(page, 3);
+  await expect(page.locator('.broadcast-header #match-elapsed')).toBeVisible();
+  await expect(page.locator('.broadcast-header #wind-value')).toBeVisible();
+  await expect(page.locator('#inventory-panel')).toBeVisible();
+  await expect(page.locator('.inventory-slots > *')).toHaveCount(30);
+  await page.mouse.click(720, 480, { button: 'right' });
+  await expect(page.locator('#inventory-panel')).toBeHidden();
+  await page.mouse.click(720, 480, { button: 'right' });
+  await expect(page.locator('#inventory-panel')).toBeVisible();
+  await page.getByRole('button', { name: 'Ver todo el mapa', exact: true }).click();
+  await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBe(1);
+  await page.getByRole('button', { name: 'Centrar unidad activa', exact: true }).click();
+  await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBeGreaterThan(1);
 });

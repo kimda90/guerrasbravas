@@ -65,10 +65,10 @@ Los valores numéricos viven en [`src/config.js`](../../src/config.js). Son par�
 | Botella | Impacto y pequeña zona de peligro hasta la ronda siguiente. Cada unidad recibe daño de esa zona una sola vez. |
 | Cubierta | Proyectil con rebote; admite tres rebotes en el terreno antes de resolver el impacto. |
 | Bombo | Ataque cercano que empuja a varios personajes dentro del alcance y delante del usuario. |
-| Bandera | Salto asistido para cruzar huecos; consume la acción principal. |
-| Valla | Cobertura fija con 45 puntos de resistencia, colocada sobre suelo libre. |
+| Bandera | Plataforma horizontal de 2,8 unidades y 20 de resistencia. Se rompe si la unidad activa acaba su turno encima. |
+| Valla | Cobertura y plataforma fija de 1,4 × 1,2 unidades, 45 de resistencia. Permite acabar el turno encima. |
 
-Los proyectiles tienen una duración máxima de siete segundos. La partida deja un intervalo de resolución después de la acción y espera que todas las unidades vivas estén apoyadas y con velocidad menor a 0,35 unidades por segundo, durante un máximo de tres segundos adicionales. Así se resuelven las caídas antes de declarar la victoria sin bloquear indefinidamente el turno.
+Los proyectiles tienen una duración máxima de siete segundos. El viento horizontal cambia al iniciar cada turno, permanece fijo durante ese turno y acelera cada proyectil según fuerza/masa. La trayectoria local y remota utiliza la misma fórmula. Tras resolver un ataque, la unidad puede usar el movimiento restante; un solo ataque o herramienta por turno. Pasar turno, agotar el reloj o perder la unidad inicia el cierre. Banderas y vallas se colocan por clic en coordenadas libres, a no más de 4,5 unidades del centro de la unidad activa. La partida deja un intervalo de resolución después de la acción y espera que todas las unidades vivas estén apoyadas y con velocidad menor a 0,35 unidades por segundo, durante un máximo de tres segundos adicionales. Así se resuelven las caídas antes de declarar la victoria sin bloquear indefinidamente el turno.
 
 ## Formación, préstamo y consumibles
 
@@ -76,7 +76,7 @@ El radio de proximidad es **3,6 unidades de mundo**. El aliado debe estar vivo, 
 
 Al usar un objeto, se consume primero una existencia propia. Si se presta un objeto, se descuenta del aliado que lo poseía. Se vuelve a comprobar la disponibilidad al ejecutar la acción; alejarse puede hacer desaparecer una opción del inventario accesible. El equipo no hereda los objetos de una unidad eliminada.
 
-Solo se puede usar **un consumible por activación, antes del primer movimiento**. Consumir fija la unidad elegida, pero conserva el ataque o herramienta.
+Solo se puede usar **un consumible por activación, antes del primer movimiento o acción principal**. Consumir fija la unidad elegida, pero conserva el ataque o herramienta.
 
 | Consumible | Efecto del POC |
 |---|---|
@@ -99,7 +99,7 @@ La vulnerabilidad vale 1,2 con bolsita y 1 en los demás casos. El daño ambient
 
 Los tipos rotan entre munición, choripán, bolsita, cigarros, herramientas y protección. El sector se anuncia y la caja cae físicamente desde arriba. La primera aparece en la ronda 2; luego en las rondas 4, 6 y siguientes. Las posiciones siguen una secuencia reproducible entre sectores del mapa, con una posición alternativa si falta terreno.
 
-La munición aporta una silla o un petardo; su contenido queda fijado cuando aparece la caja. Herramientas aporta una bandera. Las demás entregas dan una unidad del consumible indicado o aplican la protección al recogerlas. Cualquier unidad viva puede recoger una caja por contacto, incluso durante la resolución física.
+La munición aporta una silla o un petardo; su contenido queda fijado cuando aparece la caja. Herramientas aporta una bandera. Las demás entregas dan una unidad del consumible indicado o aplican la protección al recogerlas. Cualquier unidad viva puede recoger una caja por contacto, incluso durante la resolución física. Las cajas no colisionan físicamente con las unidades: su contenido se transfiere al primer personaje que toca la caja, sin daño ni impulso causado por ella.
 
 Si ya hay tres cajas, se omite la entrega de esa ronda. Las cajas no recogidas caducan después de cuatro rondas; también desaparecen si caen al agua o salen del escenario. No se recuperan cajas inaccesibles mediante teletransporte.
 
@@ -143,7 +143,7 @@ npm run test:e2e
 ```
 
 - Las pruebas de Node verifican reglas de proximidad, consumo y daño, además de cráteres, pérdida de apoyo y regresiones de la simulación real de Rapier. También cubren sala y validación de mensajes con peers simulados, consentimiento y limpieza de voz, SFX, autoridad de comandos e interpolación de frames.
-- Las pruebas de Playwright abren la compilación de producción, arrancan una partida, lanzan un petardo, comprueban la reducción del terreno y el cambio de turno, prueban consumibles/movimiento y revisan los controles móviles y la pausa. También verifican el ataque por arrastre y su cancelación, el desplazamiento con botón central y el zoom con rueda.
+- Las pruebas de Playwright abren la compilación de producción, arrancan una partida, lanzan un petardo, comprueban la reducción del terreno, el movimiento posterior al ataque y el cambio de turno al pasar, prueban consumibles/movimiento y revisan los controles móviles y la pausa. También verifican el ataque por arrastre y su cancelación, el desplazamiento con botón central y el zoom con rueda.
 - El gancho de inspección `window.__GB_TEST__.snapshot()` solo se expone en desarrollo o con `?test=1`; devuelve estado de lectura para las pruebas.
 
 Los escenarios online de Playwright usan varios contextos de navegador, WebRTC real, un PeerServer local y micrófonos sintéticos. Su alcance y comandos están en la [guía de multijugador](multijugador.md#pruebas-y-verificación). La existencia de esos escenarios no certifica conectividad entre redes públicas; el resultado de cada ejecución debe consultarse en Actions o en la salida local.
@@ -171,7 +171,7 @@ Vite usa `base: './'`, por lo que los recursos funcionan bajo `/guerrasbravas/` 
 - El anfitrión debe mantener la pestaña abierta. No hay ingreso tardío ni migración de anfitrión; su desconexión termina la sala. La conectividad online depende de PeerJS y de las restricciones de la red.
 - Una arena y cuatro identidades de equipo procedurales; el resto de las locaciones y clubes sigue en la documentación de diseño.
 - SFX procedurales y voz opcional implementados. Las animaciones, partículas, textos y modelos siguen siendo recursos del POC, sujetos a trabajo de producción y balance.
-- Terreno con un único comportamiento físico; la mampostería es visual. Las vallas quedan fijas en el punto donde se colocan aunque desaparezca el suelo debajo.
+- Terreno con un único comportamiento físico; la mampostería es visual. Las vallas y banderas quedan fijas en el punto donde se colocan aunque desaparezca el suelo debajo; las banderas se rompen al terminar encima.
 - El renderizador necesita WebGL. La compilación incluye el WASM de Rapier; la primera carga es mayor que la de una página HTML sencilla.
 - La verificación automatizada cubre el núcleo y regresiones concretas; el balance, la duración real de partidas y el rendimiento en dispositivos de gama baja necesitan pruebas con jugadores.
 
@@ -180,3 +180,7 @@ Vite usa `base: './'`, por lo que los recursos funcionan bajo `/guerrasbravas/` 
 - [Instalación de Three.js con npm y Vite](https://threejs.org/manual/pages/installation.html).
 - [Inicialización de Rapier para JavaScript](https://rapier.rs/docs/user_guides/javascript/getting_started_js/).
 - [Publicación de GitHub Pages con GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+### HUD de partida
+
+En la esquina superior derecha se muestra el marcador tipo transmisión: logo, ronda, tiempo total de simulación de la partida, tiempo del turno, viento y salud de los equipos. El reloj del turno no corre durante la resolución de un disparo. Sobre cada personaje se dibujan nombre, vida, movimiento restante (unidad activa) e indicadores de aguante (uno o dos aliados). El círculo de aguante tiene un trazo visible. El inicio del turno y el cambio manual de unidad enfocan la cámara; C y el botón de enfoque vuelven a centrarla. El inventario está en una caja flotante de 30 posiciones ordenadas por categorías y se abre/cierra con clic derecho, I o un botón; las posiciones vacías quedan reservadas. En pantallas pequeñas empieza cerrado para dejar lugar al juego.

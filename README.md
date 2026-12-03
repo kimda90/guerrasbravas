@@ -20,7 +20,7 @@ POC jugable para navegador construido con **Three.js + Rapier 2D**, junto con el
 - **Alcance actual:** una arena, «La esquina de la cancha», con los modos local y online. Las otras cinco locaciones y la selección de clubes del relevamiento quedan para futuras versiones. El ranking pertenece a cada partida; no hay cuentas ni clasificación global.
 - **Propuestas para probar:** los valores de balance están implementados como hipótesis de juego; todavía necesitan partidas de prueba con jugadores.
 
-El inventario es **individual con acceso a aliados cercanos**. Los consumibles se usan **antes del primer movimiento, una vez por activación, conservando el ataque**. Ambas reglas están implementadas y reemplazan propuestas anteriores; el cambio está registrado en el historial.
+El inventario es **individual con acceso a aliados cercanos**. Los consumibles se usan **antes del primer movimiento o acción principal, una vez por activación, conservando el ataque**. Ambas reglas están implementadas y reemplazan propuestas anteriores; el cambio está registrado en el historial.
 
 ## Jugar online
 
@@ -128,3 +128,9 @@ Los PNG originales están en [assets/referencias](assets/referencias/). El [mani
 ## Criterio de continuidad
 
 Antes de implementar, leer el [brief](docs/brief-y-decisiones.md) y las reglas vigentes. Al cambiar una propuesta, actualizar su documento principal y el [historial](docs/historial/evolucion.md). Las reglas de balance deben conservar su condición de propuestas hasta validarlas o confirmarlas explícitamente.
+
+### Revisión de jugabilidad e interfaz
+
+Podés caminar antes y después de disparar: un solo ataque o herramienta por turno y un presupuesto de movimiento compartido. El viento se elige al empezar cada turno y afecta los proyectiles según su masa; la pistola y los golpes de contacto no se desvían. La bandera es una plataforma frágil que se rompe si terminás encima, y la valla es una plataforma resistente que también protege de los tiros. Elegí una herramienta y hacé clic en el mapa dentro del radio visible. Las cajas de suministro se recogen al contacto, sin daño ni empuje de la caja.
+
+El marcador superior derecho agrupa tiempo total, tiempo del turno, ronda, viento y salud de los equipos. El botón derecho del mouse o I abre/cierra el inventario flotante (cinco columnas, seis filas); también existe un botón táctil. C o el botón de la cámara vuelve a enfocar la unidad activa. El modo online usa un protocolo de salas v2 incompatible con las pestañas antiguas; todos deben recargar antes de crear una sala nueva.

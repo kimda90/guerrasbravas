@@ -30,11 +30,11 @@ La aplicación sigue siendo un sitio estático. El navegador del anfitrión mant
 | [`remote-match.js`](../../src/remote-match.js) | Actualizar modelos y efectos del invitado sin avanzar Rapier. |
 | [`main.js`](../../src/main.js) | Conectar controles, autoridad, confirmaciones, reproducción remota y ciclo de sala. |
 
-Los comandos admitidos son movimiento, salto, puntería, disparo, selección de arma o unidad, consumo y pasar turno. Cada comando lleva el identificador de turno; el transporte agrega la ronda de partida y una secuencia. La identidad del remitente se obtiene del enlace conectado, no de un campo que el invitado pueda elegir dentro del mensaje.
+Los comandos admitidos son movimiento, salto, puntería, disparo, selección de arma o unidad, consumo, colocación de bandera/valla por coordenadas y pasar turno. Cada comando lleva el identificador de turno; el transporte agrega la ronda de partida y una secuencia. La identidad del remitente se obtiene del enlace conectado, no de un campo que el invitado pueda elegir dentro del mensaje.
 
-Se rechazan parámetros fuera de rango, números no finitos, tipos desconocidos, mensajes excesivos, secuencias repetidas y paquetes de partidas anteriores. La comprobación final del turno y equipo se realiza en el anfitrión. Después de procesar un comando, incluso si la jugada no puede ejecutarse —por ejemplo, una valla sin suelo libre—, el anfitrión incluye su secuencia en `acks`. El invitado mantiene bloqueadas las acciones pendientes hasta recibir esa confirmación y puede mostrar el motivo mediante `feedback`.
+Se rechazan parámetros fuera de rango, números no finitos, tipos desconocidos, mensajes excesivos, secuencias repetidas y paquetes de partidas anteriores. La comprobación final del turno y equipo se realiza en el anfitrión. Después de procesar un comando, incluso si la jugada no puede ejecutarse —por ejemplo, una plataforma fuera del radio o que intersecta terreno o personajes—, el anfitrión incluye su secuencia en `acks`. El invitado mantiene bloqueadas las acciones pendientes hasta recibir esa confirmación y puede mostrar el motivo mediante `feedback`.
 
-Los espacios de nombres son propios del juego: prefijo de sala `guerras-bravas-v1-` y canal `guerras-bravas-v1`. No se reutilizan canales de Bondis.
+Los espacios de nombres son propios del juego: prefijo de sala `guerras-bravas-v2-` y canal `guerras-bravas-v2`. No se reutilizan canales de Bondis.
 
 ## Ritmo de red y presentación
 
@@ -142,3 +142,7 @@ La adaptación cambia las carreras por turnos de artillería: máximo cuatro jug
 - [PeerJS: conexiones de datos y medios](https://peerjs.com/client/getting-started).
 - [PeerJS: señalización, NAT y TURN](https://peerjs.com/client/faq).
 - [MDN: permisos y contextos de `getUserMedia`](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia).
+
+### Revisión de turnos y plataformas
+
+El anfitrión conserva la autoridad sobre viento, presupuesto de movimiento y acción usada. El estado distingue resolución física de cierre: una vez resuelto el único ataque, el mismo personaje vuelve a jugar con el presupuesto sobrante hasta pasar o agotar el reloj. Los invitados reciben viento, tiempo total, acción usada y posiciones/tipo de plataformas en los snapshots. El comando de colocación contiene tipo y coordenadas; el host valida rango, solapamiento, fase, dueño del turno, disponibilidad y una sola acción. Las salas v2 aíslan clientes de compilaciones antiguas. La previsualización de colocación no sustituye esta validación.
