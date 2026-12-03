@@ -48,6 +48,9 @@ test('a launched firecracker removes terrain, allows remaining movement and ends
   const craterAngle = 90 + Math.round(before.wind * 10);
   await prepareShot(page, craterAngle, 20);
   await page.mouse.up();
+  await expect.poll(async () => (await snapshot(page)).active.acted).toBe(true);
+  expect((await snapshot(page)).inventory.find(item => item.id === 'firecracker').ownCount)
+    .toBe(before.inventory.find(item => item.id === 'firecracker').ownCount - 1);
   await expect.poll(async () => (await snapshot(page)).terrainArea, { timeout: 15_000 })
     .toBeLessThan(before.terrainArea - 0.5);
   await expect.poll(async () => (await snapshot(page)).phase, { timeout: 15_000 }).toBe('aiming');

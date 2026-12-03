@@ -297,7 +297,9 @@ export class GameUI {
     this.elements['reload-button'].addEventListener('click', () => window.location.reload());
     this.weaponButtons.forEach(button => button.addEventListener('click', event => {
       c.onWeapon?.(button.dataset.weapon);
-      if (matchMedia('(max-width: 640px), (max-height: 520px)').matches || PLATFORMS[button.dataset.weapon]) this.toggleInventory(false);
+      // Weapon selection is a completed inventory interaction; leave the aiming area clear.
+      this.inventoryOpen = false;
+      this.updateLayout();
       if (event.detail) button.blur();
     }));
     this.consumableButtons.forEach(button => button.addEventListener('click', event => {

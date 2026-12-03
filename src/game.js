@@ -113,7 +113,7 @@ export class Game {
     }
   }
 
-  nextWind() { return Math.round((Math.random() * 2 - 1) * RULES.maxWind * 10) / 10; }
+  nextWind() { return Math.round((Math.random() * 2 - 1) * RULES.maxWind * 10) / 10 || 0; }
 
   teamFor(id) { return this.teams.find(team => team.id === id); }
 

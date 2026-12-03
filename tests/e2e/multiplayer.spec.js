@@ -161,7 +161,7 @@ test('two players select clubs, share one authoritative battle and return to the
     }).toEqual(['firecracker', 'firecracker', true]);
     // Compensate for the authoritative wind on this near-edge spawn.
     const craterAngle = 90 + Math.round(guestTurn.wind * 10);
-    expect((await snapshot(guest)).wind).toBe(guestTurn.wind);
+    expect((await snapshot(guest)).wind).toBeCloseTo(guestTurn.wind, 6);
     await prepareShot(guest, craterAngle, 20);
     await expect.poll(async () => (await snapshot(host)).power).toBe(20);
     // A vertical aim is clamped just below 90 degrees on either side.

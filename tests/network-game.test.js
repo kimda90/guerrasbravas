@@ -364,3 +364,12 @@ test('normal aim shows a power-scaled cone; smoke replaces it with trajectory', 
   assert.equal(game.trajectory.points.length, 0);
   assert.equal(aimGuide(unit, weapon, 42, 85), null);
 });
+
+test('calm wind is canonical positive zero on the host and in JSON snapshots', t => {
+  const game = fixture(t);
+  t.mock.method(Math, 'random', () => 0.499);
+  game.wind = game.nextWind();
+  assert.equal(Object.is(game.wind, -0), false);
+  assert.equal(game.wind, 0);
+  assert.equal(JSON.parse(JSON.stringify(makeMatchFrame(game))).ui.wind, game.wind);
+});
