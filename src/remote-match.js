@@ -1,4 +1,4 @@
-import { ITEMS, RULES, PLATFORMS, projectileSpeed, projectilePoint } from './config.js';
+import { ITEMS, RULES, PLATFORMS, projectileSpeed, projectilePoint, aimGuide } from './config.js';
 import { createFramePlayback } from './frame-playback.js';
 
 export class RemoteMatch {
@@ -94,19 +94,21 @@ export class RemoteMatch {
     for (const [key, model] of this.models) {
       if (!alive.has(key)) { this.view.remove(model); this.models.delete(key); }
     }
-    if (this.draft && active?.health > 0 && state.phase === 'aiming') this.preview(state, active, frame);
-    else this.view.setTrajectory(frame.trajectory.points, frame.trajectory.color);
+    const guide = state.phase === 'aiming' && active ? aimGuide({ ...active, acted: state.active?.acted }, ITEMS[state.selectedWeapon], state.angle, state.power) : null;
+    this.view.setAimGuide?.(guide && !guide.trajectory ? guide : null);
+    if (guide?.trajectory && this.draft) this.preview(state, active, frame);
+    else this.view.setTrajectory(guide?.trajectory ? frame.trajectory.points : [], frame.trajectory.color);
   }
 
   preview(state, active, frame) {
     const weapon = ITEMS[state.selectedWeapon];
-    if (!['projectile', 'ray'].includes(weapon.type)) { this.view.setTrajectory([]); return; }
+    if (active.effect !== 'smoke' || !['projectile', 'ray'].includes(weapon.type)) { this.view.setTrajectory([]); return; }
     const angle = state.angle * Math.PI / 180, direction = { x: Math.cos(angle), y: Math.sin(angle) };
     const origin = { x: active.x + direction.x * 0.8, y: active.y + 0.25 + direction.y * 0.45 };
     const points = [origin];
     const speed = projectileSpeed(weapon, state.power);
     if (weapon.type === 'projectile' && state.power === 0) points.push({ x: origin.x + direction.x * 3, y: origin.y + direction.y * 3 });
-    else for (let i = 1; i <= (weapon.type === 'ray' ? 56 : active.effect === 'smoke' ? 100 : 18); i++) {
+    else for (let i = 1; i <= (weapon.type === 'ray' ? 56 : 100); i++) {
       const t = i * 0.065;
       const point = weapon.type === 'ray' ? { x: origin.x + direction.x * i * 0.25, y: origin.y + direction.y * i * 0.25 }
         : projectilePoint(origin, direction, speed, state.wind ?? 0, weapon, t);
@@ -116,12 +118,14 @@ export class RemoteMatch {
         || frame.units.some(unit => unit.id !== active.id && unit.health > 0 && Math.abs(point.x - unit.x) < 0.34 && Math.abs(point.y - unit.y) < 0.76)
         || point.y < state.waterY || point.x < 0 || point.x > RULES.worldWidth) break;
     }
-    this.view.setTrajectory(points, active.effect === 'smoke' ? '#bcdfba' : '#fff0c4');
+    this.view.setTrajectory(points, '#bcdfba');
   }
 
   dispose() {
     for (const model of this.models.values()) this.view.remove(model);
     this.models.clear();
+    this.view.setAimGuide?.(null);
+    this.view.setTrajectory([]);
     this.playback.reset();
   }
 }

@@ -5,7 +5,7 @@ import RAPIER from '@dimforge/rapier2d-compat';
 import { Game } from '../src/game.js';
 import { applyPlayerCommand } from '../src/commands.js';
 import { makeMatchFrame } from '../src/match-frame.js';
-import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint } from '../src/config.js';
+import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint, aimGuide } from '../src/config.js';
 
 await RAPIER.init();
 
@@ -344,4 +344,23 @@ test('auto close waits for a flag to break and its occupant to fall', t => {
   assert.equal(game.turnSerial, turn, 'breaking support must precede advancement');
   settle(game);
   assert.equal(game.turnSerial, turn + 1);
+});
+
+test('normal aim shows a power-scaled cone; smoke replaces it with trajectory', t => {
+  const game = fixture(t), unit = game.active;
+  game.selectWeapon('chair');
+  const weapon = ITEMS.chair;
+  const low = aimGuide(unit, weapon, 42, 15), high = aimGuide(unit, weapon, 42, 85);
+  assert.ok(high.length > low.length && high.width > low.width);
+  assert.equal(high.trajectory, false);
+  game.updateTrajectory();
+  assert.equal(game.trajectory.points.length, 0);
+  unit.effect = 'smoke';
+  assert.equal(aimGuide(unit, weapon, 42, 85).trajectory, true);
+  game.updateTrajectory();
+  assert.ok(game.trajectory.points.length > 1);
+  unit.acted = true;
+  game.updateTrajectory();
+  assert.equal(game.trajectory.points.length, 0);
+  assert.equal(aimGuide(unit, weapon, 42, 85), null);
 });

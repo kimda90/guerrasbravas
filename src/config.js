@@ -75,3 +75,17 @@ export function projectilePoint(origin, direction, speed, wind, weapon, t) {
   return { x: origin.x + direction.x * speed * t + 0.5 * windAcceleration(wind, weapon) * t * t,
     y: origin.y + direction.y * speed * t + 0.5 * RULES.gravity * t * t };
 }
+
+/** Visual aim guide, not a prediction of the impact point. */
+export function aimGuide(active, weapon, angle, power) {
+  if (!active || active.health <= 0 || active.acted || !weapon || !['projectile', 'ray', 'melee'].includes(weapon.type)) return null;
+  const radians = angle * Math.PI / 180;
+  const direction = { x: Math.cos(radians), y: Math.sin(radians) };
+  const charge = Math.max(0, Math.min(100, power)) / 100;
+  return {
+    x: active.x + direction.x * 0.8, y: active.y + 0.25 + direction.y * 0.45,
+    angle: radians, length: weapon.type === 'melee' ? 0.5 + (weapon.range - 0.5) * charge : 0.5 + 6.5 * charge,
+    width: weapon.type === 'melee' ? 0.25 + charge * 0.9 : 0.18 + charge * 1.1,
+    trajectory: active.effect === 'smoke' && ['projectile', 'ray'].includes(weapon.type),
+  };
+}
