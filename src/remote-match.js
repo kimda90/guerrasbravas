@@ -1,5 +1,6 @@
-import { ITEMS, RULES, PLATFORMS, projectileSpeed, projectilePoint, aimGuide } from './config.js';
+import { ITEMS, RULES, PLATFORMS, projectileSpeed, projectilePoint, aimGuide, platformRotation } from './config.js';
 import { createFramePlayback } from './frame-playback.js';
+import { platformBlocksSegment } from './rules.js';
 
 export class RemoteMatch {
   constructor(game, onEvent) {
@@ -86,8 +87,8 @@ export class RemoteMatch {
       (model, item) => { model.position.set(item.x, item.y, 2.2); model.rotation.z = item.rotation; });
     for (const item of frame.loot) render(`loot:${item.id}`, item, () => this.view.createPickup(item.kind),
       (model, item) => model.position.set(item.x, item.y, 2));
-    for (const item of frame.barriers) render(`barrier:${item.id}`, item, () => this.view.createPlatform?.(item.kind || 'barrier', item.color) || this.view.createProp(item.kind || 'barrier'),
-      (model, item) => model.position.set(item.x, item.y, 1.4));
+    for (const item of frame.barriers) render(`barrier:${item.id}`, item, () => this.view.createPlatform?.(item.kind || 'barrier', item.color, item.teamColor, item.pattern) || this.view.createProp(item.kind || 'barrier'),
+      (model, item) => { model.position.set(item.x, item.y, 1.4); model.rotation.z = platformRotation(item.tilt); });
     for (const item of frame.hazards) render(`hazard:${item.id}`, item, () => {
       const model = this.view.createProp('bottle'); model.scale.set(1.7, 0.25, 1); return model;
     }, (model, item) => model.position.set(item.x, item.y - 0.2, 1.2));
@@ -95,7 +96,7 @@ export class RemoteMatch {
       if (!alive.has(key)) { this.view.remove(model); this.models.delete(key); }
     }
     const guide = state.phase === 'aiming' && active ? aimGuide({ ...active, acted: state.active?.acted }, ITEMS[state.selectedWeapon], state.angle, state.power) : null;
-    this.view.setAimGuide?.(guide && !guide.trajectory ? guide : null);
+    this.view.setAimGuide?.(guide);
     if (guide?.trajectory && this.draft) this.preview(state, active, frame);
     else this.view.setTrajectory(guide?.trajectory ? frame.trajectory.points : [], frame.trajectory.color);
   }
@@ -114,7 +115,7 @@ export class RemoteMatch {
         : projectilePoint(origin, direction, speed, state.wind ?? 0, weapon, t);
       const prior = points.at(-1);
       points.push(point);
-      if (!this.game.terrain.lineClear(prior, point) || frame.barriers.some(barrier => { const size = PLATFORMS[barrier.kind] || PLATFORMS.barrier; return Math.abs(point.x - barrier.x) < size.width / 2 && Math.abs(point.y - barrier.y) < size.height / 2; })
+      if (!this.game.terrain.lineClear(prior, point) || frame.barriers.some(barrier => platformBlocksSegment(barrier, prior, point))
         || frame.units.some(unit => unit.id !== active.id && unit.health > 0 && Math.abs(point.x - unit.x) < 0.34 && Math.abs(point.y - unit.y) < 0.76)
         || point.y < state.waterY || point.x < 0 || point.x > RULES.worldWidth) break;
     }

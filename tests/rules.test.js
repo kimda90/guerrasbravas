@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, nextLivingTeam, spendItem } from '../src/rules.js';
+import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, nextLivingTeam, spendItem, movementSpeed } from '../src/rules.js';
 import { RULES } from '../src/config.js';
 
 const clear = () => true;
-const unit = (id, x, inventory = {}) => ({ id, teamId: 0, x, y: 2, health: 100, shield: 0, inventory, moved: false, consumed: false, movement: RULES.movement });
+const unit = (id, x, inventory = {}) => ({ id, teamId: 0, x, y: 2, health: 100, shield: 0, inventory, moved: false, consumed: false });
 
 test('sharing is direct, respects solid terrain, and never relays through another teammate', () => {
   const a = unit(0, 0), b = unit(1, 3, { chair: 2 }), c = unit(2, 6, { chair: 4 });
@@ -32,7 +32,7 @@ test('consumables apply before movement, do not stack, and healing respects maxi
   const a = unit(0, 0);
   assert.equal(canConsume(a, 'choripan'), false);
   assert.equal(consumeEffect(a, 'bag'), true);
-  assert.equal(a.movement, RULES.movement * 1.4);
+  assert.equal(movementSpeed(a), RULES.speed * 1.4);
   assert.equal(consumeEffect(a, 'smoke'), false);
   const b = unit(1, 0);
   b.moved = true;

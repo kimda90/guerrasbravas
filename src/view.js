@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RULES, PLATFORMS } from './config.js';
+import { RULES, PLATFORMS, platformParts, platformRotation } from './config.js';
 
 const C = {
   ink: '#24313d', soil: '#9e6241', cream: '#fff3d5', gold: '#ffcf54',
@@ -296,6 +296,17 @@ export class GameView {
     this.aimCone.visible = false;
     this.aimCone.frustumCulled = false;
     this.scene.add(this.aimCone);
+    const targetMaterial = new THREE.MeshBasicMaterial({ color: '#ffdc73', depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+    this.aimTarget = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.27, 0.35, 32), targetMaterial);
+    this.aimTarget.add(ring);
+    for (const [x, y, rotation] of [[0.44,0,0],[-0.44,0,0],[0,0.44,Math.PI/2],[0,-0.44,Math.PI/2]]) {
+      const tick = new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.075), targetMaterial);
+      tick.position.set(x,y,0); tick.rotation.z = rotation; this.aimTarget.add(tick);
+    }
+    this.aimTarget.traverse(child => { child.renderOrder = 22; });
+    this.aimTarget.visible = false;
+    this.scene.add(this.aimTarget);
     this.selection = new THREE.Mesh(new THREE.CircleGeometry(1, 96),
       new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthTest: true, depthWrite: false }));
     this.placementRange = new THREE.Mesh(new THREE.RingGeometry(0.984, 1.016, 96),
@@ -303,10 +314,15 @@ export class GameView {
     this.placementRange.visible = false;
     this.placementRange.renderOrder = 11;
     this.scene.add(this.placementRange);
-    this.placementPreview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ color: '#98e6a4', transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    this.placementPreview = new THREE.Group();
+    const previewMaterial = new THREE.MeshBasicMaterial({ color: '#98e6a4', transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+    this.placementPreview.userData.material = previewMaterial;
+    for (let i = 0; i < 2; i++) {
+      const part = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), previewMaterial);
+      part.renderOrder = 12;
+      this.placementPreview.add(part);
+    }
     this.placementPreview.visible = false;
-    this.placementPreview.renderOrder = 12;
     this.scene.add(this.placementPreview);
     this.selection.renderOrder = 10;
     this.selection.visible = false;
@@ -408,17 +424,12 @@ export class GameView {
     const teamDot = mesh(bar, new THREE.CircleGeometry(0.11, 6), team.accent, -0.75, 0, 0.03, { emissive: team.accent, emissiveIntensity: 0.25 });
     teamDot.material.side = THREE.DoubleSide;
     group.add(bar);
-    const movementBar = new THREE.Group();
-    movementBar.position.set(0, 1.94, 0.5);
-    box(movementBar, 1.22, 0.14, 0.035, '#24363b');
-    const movementFill = box(movementBar, 1.08, 0.075, 0.015, '#80d8f8', 0, 0, 0.028);
-    group.add(movementBar);
     const nameCanvas = document.createElement('canvas');
     nameCanvas.width = 256; nameCanvas.height = 64;
     const nameTexture = new THREE.CanvasTexture(nameCanvas);
     nameTexture.colorSpace = THREE.SRGBColorSpace;
     const nameLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameTexture, transparent: true, depthTest: false, depthWrite: false }));
-    nameLabel.position.set(0, 2.24, 0.7);
+    nameLabel.position.set(0, 2.06, 0.7);
     nameLabel.scale.set(2.35, 0.59, 1);
     nameLabel.renderOrder = 30;
     group.add(nameLabel);
@@ -439,13 +450,13 @@ export class GameView {
     const buffTexture = new THREE.CanvasTexture(buffCanvas);
     buffTexture.colorSpace = THREE.SRGBColorSpace;
     const buffLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: buffTexture, transparent: true, depthTest: false, depthWrite: false }));
-    buffLabel.position.set(0, 2.64, 0.7);
+    buffLabel.position.set(0, 2.49, 0.7);
     buffLabel.scale.set(3.6, 0.81, 1);
     buffLabel.renderOrder = 30;
     buffLabel.visible = false;
     group.add(buffLabel);
     group.userData = { rig, legs, arms, fill, bar, marker, aura, effectDot, width, held, heldKind, team,
-      movementBar, movementFill, nameCanvas, nameTexture, nameLabel, displayedName: null,
+      nameCanvas, nameTexture, nameLabel, displayedName: null,
       buffCanvas, buffTexture, buffLabel, displayedBuff: '' };
     group.position.z = 1.8;
     this.scene.add(group);
@@ -470,10 +481,6 @@ export class GameView {
     data.fill.material.color.set(health > 0.55 ? '#b0e79a' : health > 0.25 ? '#ffd36a' : '#ef7465');
     data.marker.visible = Boolean(state.active);
     data.marker.position.y = (state.buff > 0 ? 3.48 : 2.92) + Math.sin(time * 4) * 0.08;
-    data.movementBar.visible = Boolean(state.active);
-    const remaining = THREE.MathUtils.clamp((state.movement ?? 0) / (state.maxMovement || RULES.movement), 0, 1);
-    data.movementFill.scale.x = Math.max(0.001, remaining);
-    data.movementFill.position.x = -(1 - remaining) * 0.54;
     if (data.displayedName !== state.name) {
       data.displayedName = state.name;
       const ctx = data.nameCanvas.getContext('2d');
@@ -513,12 +520,21 @@ export class GameView {
     data.rig.add(data.held);
   }
 
-  createPlatform(kind, color = C.gold) {
+  createPlatform(kind, color = C.gold, teamColor = '#20314b', pattern = 'band') {
     const group = new THREE.Group(), size = PLATFORMS[kind];
     if (kind === 'flag') {
       box(group, size.width, size.height, 0.28, '#a88753');
-      box(group, size.width * 0.72, 0.045, 0.46, color, -0.22, 0.12, 0.06);
-      box(group, 0.13, 0.16, 0.4, '#ece6cf', -size.width / 2 + 0.12, 0, 0);
+      const cloth = platformParts(kind)[1];
+      box(group, cloth.width, cloth.height, 0.09, teamColor, cloth.x, cloth.y, 0.06);
+      if (pattern === 'stripes') {
+        for (const dx of [-0.46, 0, 0.46]) box(group, 0.18, cloth.height, 0.015, color, cloth.x + dx, cloth.y, 0.115);
+      } else if (pattern === 'halves') {
+        box(group, cloth.width / 2, cloth.height, 0.015, color, cloth.x + cloth.width / 4, cloth.y, 0.115);
+      } else if (pattern === 'sash') {
+        const sash = box(group, 0.22, 1.15, 0.015, color, cloth.x, cloth.y, 0.115);
+        sash.rotation.z = -0.6;
+      } else box(group, cloth.width, cloth.height * 0.3, 0.015, color, cloth.x, cloth.y, 0.115);
+      box(group, 0.22, 0.12, 0.32, '#ece6cf', 0, size.height / 2 - 0.06, 0);
     } else {
       for (const x of [-0.64, 0.64]) box(group, 0.12, 1.2, 0.17, '#6a858c', x, 0, 0);
       for (const y of [-0.45, 0, 0.51]) box(group, 1.4, 0.18, 0.32, '#e0b750', 0, y, 0);
@@ -536,8 +552,13 @@ export class GameView {
     this.placementRange.scale.set(RULES.placementRadius, RULES.placementRadius, 1);
     if (!point) return;
     this.placementPreview.position.set(point.x, point.y, 4.3);
-    this.placementPreview.scale.set(size.width, size.height, 1);
-    this.placementPreview.material.color.set(valid ? '#91e7a1' : '#ef6556');
+    this.placementPreview.rotation.z = platformRotation(point.tilt);
+    const parts = platformParts(kind);
+    this.placementPreview.children.forEach((child, index) => {
+      const part = parts[index]; child.visible = Boolean(part);
+      if (part) { child.position.set(part.x, part.y, 0); child.scale.set(part.width, part.height, 1); }
+    });
+    this.placementPreview.userData.material.color.set(valid ? '#91e7a1' : '#ef6556');
   }
 
   createProp(kind, color = C.gold) {
@@ -676,8 +697,10 @@ export class GameView {
   }
 
   setAimGuide(guide) {
-    this.aimCone.visible = Boolean(guide);
+    this.aimCone.visible = Boolean(guide && !guide.trajectory);
+    this.aimTarget.visible = Boolean(guide);
     if (!guide) return;
+    this.aimTarget.position.set(guide.targetX, guide.targetY, 4.4);
     this.aimCone.position.set(guide.x, guide.y, 4.2);
     this.aimCone.rotation.z = guide.angle;
     this.aimCone.scale.set(guide.length, guide.width, 1);

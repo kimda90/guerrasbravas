@@ -14,7 +14,7 @@ function fixture(t) {
     remove: mesh => mesh.removeFromParent(), setWaterLevel: noop, overview: noop,
     updateUnit: noop, setSelection: noop, setTrajectory: noop, floatText: noop, burst: noop,
   };
-  const game = new Game(view, { render: noop, toast: noop });
+  const game = new Game(view, { render: noop, toast: noop }, () => {}, () => 0.999999);
   game.reset(2, true);
   t.after(() => { game.terrain.dispose(); game.events.free(); game.world.free(); });
   return game;
@@ -65,25 +65,45 @@ test('rotation follows the manually played unit and skips eliminated units acros
   assert.equal(game.active, roster[3], 'a sole survivor continues receiving turns');
 });
 
-test('airborne movement uses the remaining budget after releasing the key and stops when exhausted', t => {
-  const game = fixture(t);
-  const unit = game.active;
-  unit.movement = 1.05;
-  const startX = unit.x, startY = unit.y;
-  game.jump();
-  const horizontalBudget = unit.movement;
+test('jump while moving preserves horizontal travel and air steering in both directions', t => {
+  const game = fixture(t), unit = game.active;
+  // A flat, isolated landing strip separates jump steering from slope contact.
+  unit.body.setTranslation({ x: 49.5, y: game.terrain.heightAt(49.5) + RULES.unitHalfHeight + 0.04 }, true);
+  Object.assign(unit, unit.body.translation()); unit.peak = unit.y;
+  const start = { x: unit.x, y: unit.y };
   game.move(1);
-  advance(game, 1);
+  game.jump();
+  advance(game, 12);
+  assert.ok(unit.x > start.x + 0.5);
+  assert.ok(unit.y > start.y + 0.5);
+  game.move(-1);
+  advance(game, 18);
+  assert.ok(unit.body.linvel().x < -1, 'airborne steering reverses direction');
   game.move(0);
-  const releasedBudget = unit.movement;
-  advance(game, 20);
-  assert.ok(unit.movement < releasedBudget - 0.2, 'airborne drift must spend movement');
-  assert.equal(unit.movement, 0);
-  assert.ok(unit.x - startX <= horizontalBudget + 0.01, 'drift cannot exceed the available travel');
-  assert.ok(unit.y > startY + 0.5, 'the budget must stop horizontal travel while still airborne');
-  const stoppedX = unit.x;
-  advance(game, 8);
-  assert.ok(Math.abs(unit.x - stoppedX) < 0.005);
+  advance(game, 120);
+  assert.ok(unit.grounded, `landed at ${unit.x}, ${unit.y}`);
+  assert.ok(unit.health > 0);
+  assert.equal(unit.jumping, false);
+});
+
+test('movement is limited by the clock, not a distance budget', t => {
+  const game = fixture(t), unit = game.active;
+  unit.body.setTranslation({ x: 48.5, y: 13 + RULES.unitHalfHeight + 0.04 }, true);
+  Object.assign(unit, unit.body.translation()); unit.peak = unit.y;
+  let travel = 0;
+  for (const direction of [1, -1, 1, -1]) {
+    const x = unit.x;
+    game.move(direction);
+    advance(game, 40);
+    travel += Math.abs(unit.x - x);
+  }
+  assert.ok(travel > 5.4, 'travel can exceed the old budget');
+  assert.equal(game.active, unit);
+  assert.equal(game.phase, 'aiming');
+  assert.ok(game.timeLeft > 20);
+  assert.ok(unit.body && Math.abs(unit.body.linvel().x) > 1);
+  assert.ok(Number.isFinite(unit.x));
+  assert.equal('movement' in game.snapshot().active, false);
 });
 
 test('the final survivor can still fall into the water before victory is decided', t => {
@@ -130,4 +150,40 @@ test('announcing another drop does not change the contents of an existing ammo c
   assert.equal(game.loot.length, 0);
   assert.equal(unit.inventory.firecracker, firecrackers + 1);
   assert.equal(unit.inventory.chair, chairs);
+});
+
+test('new rounds relocate living units onto safe ground without resetting health or items', t => {
+  const game = fixture(t);
+  const unit = game.active;
+  unit.health = 73;
+  unit.inventory.chair = 1;
+  const eliminated = game.units.at(-1);
+  game.eliminate(eliminated);
+  const before = game.units.filter(u => u.health > 0).map(u => [u.x, u.y]);
+  passTurn(game);
+  assert.equal(game.round, 1);
+  // The fixture preserves initial spawn order for unrelated tests. Use a
+  // different deterministic shuffle at the next round to exercise relocation.
+  game.spawnRandom = () => 0.314159;
+  passTurn(game);
+  assert.equal(game.round, 2);
+  const living = game.units.filter(u => u.health > 0);
+  assert.ok(living.some((u, i) => Math.hypot(u.x - before[i][0], u.y - before[i][1]) > 1));
+  assert.equal(unit.health, 73);
+  assert.equal(unit.inventory.chair, 1);
+  assert.equal(eliminated.health, 0);
+  for (const u of living) {
+    assert.ok(u.y > game.waterY + RULES.unitHalfHeight);
+    assert.equal(game.terrain.solidAt(u.x, u.y), false);
+    assert.equal(game.terrain.solidAt(u.x, u.y - RULES.unitHalfHeight - 0.16), true);
+  }
+  assert.ok(living.every((u, i) => living.slice(i + 1).every(v => Math.hypot(u.x - v.x, u.y - v.y) >= 1.79)));
+});
+
+test('new matches can use different randomized starting positions', t => {
+  const game = fixture(t);
+  const before = game.units.map(u => u.x);
+  game.spawnRandom = () => 0;
+  game.reset(2, true);
+  assert.notDeepEqual(game.units.map(u => u.x), before);
 });

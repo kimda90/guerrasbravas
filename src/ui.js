@@ -95,17 +95,17 @@ function inventoryMarkup() {
 const helpMarkup = `
   <div class="help-shot">
     <strong>${icon('cursor')} ELEGÍ EL LADO CON EL ARRASTRE</strong>
-    <p>Mantené el botón izquierdo. Arrastrá a la izquierda para disparar a la derecha, o a la derecha para disparar a la izquierda. Más recorrido horizontal, más carga. Cruzá el punto inicial para invertir el disparo. Arriba y abajo ajustan el ángulo. Soltá para lanzar; en cero no dispara.</p>
+    <p>Mantené el botón izquierdo. Arrastrá a la izquierda para disparar a la derecha, o a la derecha para disparar a la izquierda. Más recorrido horizontal, más carga. Cruzá el punto inicial para invertir el disparo. Tirá hacia arriba para apuntar hacia abajo, y hacia abajo para apuntar hacia arriba. Soltá para lanzar; en cero no dispara.</p>
     <span><kbd>ESC</kbd> cancela el disparo</span>
   </div>
   <div class="help-grid">
     <div><kbd>BOTÓN CENTRAL</kbd><span>Mantené y arrastrá para mover la cámara</span></div>
     <div><kbd>RUEDA</kbd><span>Acercar o alejar la cámara</span></div><div><kbd>BOTÓN DERECHO</kbd><span>Mostrar u ocultar inventario</span></div>
     <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><span>Moverte</span></div>
-    <div><kbd>ESPACIO</kbd><span>Saltar</span></div>
+    <div><kbd>ENTER</kbd><span>Saltar</span></div><div><kbd>↑ ↓</kbd><span>Mover la mira</span></div><div><kbd>ESPACIO</kbd><span>Mantené para cargar; soltá para disparar</span></div>
   </div>
-  <p class="help-alternative">En pantalla táctil, arrastrá y soltá sobre el mapa para atacar. Usá las flechas para moverte. El turno pasa automáticamente al agotar la acción y el movimiento; también podés pasarlo desde el marcador.</p>
-  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés caminar antes y después de tu único ataque, con el mismo presupuesto. Para banderas y vallas, elegí el objeto y hacé clic en un espacio cercano válido. No termines sobre una bandera.</p>
+  <p class="help-alternative">En pantalla táctil, arrastrá y soltá sobre el mapa para atacar. Usá las flechas para moverte. El tiempo limita el movimiento. Después de atacar o colocar una herramienta quedan hasta 3 segundos para moverte.</p>
+  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés correr y saltar sin límite de distancia durante el turno. Para una valla, hacé clic en un espacio cercano válido. Para una bandera, hacé clic para colocarla vertical o arrastrá hacia un costado para inclinarla 45°. No termines sobre una bandera.</p>
 `;
 
 export class GameUI {
@@ -170,7 +170,7 @@ export class GameUI {
             <form id="join-room-form" class="join-room-form"><input id="join-code" class="menu-input code-input" type="text" maxlength="6" minlength="6" pattern="[A-Z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-label="Código de sala de 6 caracteres" required><button id="join-room-button" type="submit" class="join-button" disabled>UNIRME ${icon('arrow')}</button></form>
             <p id="online-status" class="online-status" role="status" aria-live="polite">De 2 a 4 jugadores. Compartí el código con tu barra.</p>
           </div>
-          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Arrastrá y soltá sobre el mapa. Usá las flechas para moverte.</span></div>
+          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ENTER</kbd> saltar · <kbd>ESPACIO</kbd> cargar y soltar</span><span class="touch-only">Arrastrá y soltá sobre el mapa. Usá las flechas para moverte.</span></div>
           <p class="menu-footnote">Mismo dispositivo. Los personajes rotan en cada turno.</p>
         </section>
 
@@ -194,8 +194,8 @@ export class GameUI {
           <p class="rotate-hint">Mejor en horizontal</p>
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
-          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá: tiro al lado opuesto · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
-          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
+          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá: tiro al lado opuesto · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ENTER</kbd> saltar · <kbd>ESPACIO</kbd> disparar</span></div>
+          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo inverso</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
           <aside class="arsenal-panel" id="inventory-panel" aria-label="Inventario" hidden>
             <div class="inventory-heading"><strong>INVENTARIO</strong><button class="icon-button" id="close-inventory" aria-label="Ocultar inventario">${icon('close')}</button></div>
@@ -608,7 +608,7 @@ export class GameUI {
 
   render(state) {
     const previousPhase = this.state?.phase;
-    const wasControlling = previousPhase === 'aiming' && this.state?.canControl !== false && !this.state?.pausedLocally;
+    const wasMoving = previousPhase === 'aiming' && this.state?.canMove !== false && !this.state?.pausedLocally;
     const wasPaused = !this.pauseLayer.hidden;
     this.state = state;
     const turnKey = state.phase === 'menu' ? null : String(state.turn) + ':' + state.active?.id;
@@ -622,7 +622,8 @@ export class GameUI {
     const aiming = phaseAiming && canControl && !this.hud.hidden;
     this.shell.classList.toggle('is-waiting', networkOnline && phaseAiming && !canControl);
     if (!aiming) this.setAttackGesture(false);
-    if (wasControlling && !aiming) this.callbacks.onMove?.(0);
+    const moving = phaseAiming && state.canMove !== false && !state.pausedLocally && !this.hud.hidden;
+    if (wasMoving && !moving) this.callbacks.onMove?.(0);
     if (!wasPaused && !this.pauseLayer.hidden) {
       this.pauseLayer.querySelector('.modal-card').scrollTop = 0;
       this.elements['pause-title'].focus({ preventScroll: true });
@@ -643,7 +644,7 @@ export class GameUI {
     const ownTurn = !networkOnline || state.localTeamId === currentTeam;
     text(this.elements['turn-status-label'], ownTurn ? 'TU TURNO' : 'ESPERANDO');
     text(this.elements['turn-owner'], networkOnline ? ownerName : teams.find(team => team.id === currentTeam)?.short || '');
-    text(this.elements['action-status'], state.phase === 'resolving' ? 'RESOLVIENDO' : active?.acted ? 'ACCIÓN USADA' : '1 ACCIÓN');
+    text(this.elements['action-status'], state.phase === 'resolving' ? 'RESOLVIENDO' : active?.acted ? 'RETIRADA' : '1 ACCIÓN');
     this.teamCards.forEach(card => {
       const team = teams.find(value => value.id === Number(card.dataset.team));
       card.hidden = !team;
@@ -685,11 +686,11 @@ export class GameUI {
     const effectLabel = this.app.querySelector('.effect-label');
     const effect = active?.effect;
     effectLabel.hidden = !effect;
-    text(effectLabel, effect === 'bag' ? 'PASADO DE VUELTAS · +40% MOV.' : effect === 'smoke' ? 'EN LA SUYA · +PUNTERÍA' : effect || '');
+    text(effectLabel, effect === 'bag' ? 'PASADO DE VUELTAS · +40% VEL.' : effect === 'smoke' ? 'EN LA SUYA · +PUNTERÍA' : effect || '');
 
     const selected = ITEMS[state.selectedWeapon] || WEAPONS[0];
     text(this.elements['weapon-name'], selected.name);
-    text(this.elements['selected-item-label'], active?.acted ? 'Movimiento restante' : selected.name);
+    text(this.elements['selected-item-label'], active?.acted ? 'Retirada' : selected.name);
     this.elements['inventory-toggle'].disabled = !aiming || Boolean(active?.acted);
     text(this.elements['weapon-tag'], selected.tag);
     text(this.elements['weapon-description'], selected.description);
@@ -725,7 +726,8 @@ export class GameUI {
     this.app.querySelector('.consumable-caption').classList.toggle('is-locked', Boolean(active?.moved || active?.consumed));
 
     this.elements['skip-button'].disabled = !aiming;
-    this.app.querySelectorAll('[data-move], .jump-button').forEach(button => { button.disabled = !aiming || !active || active.movement <= 0; });
+    this.app.querySelectorAll('[data-move]').forEach(button => { button.disabled = !moving || !active; });
+    this.app.querySelector('.jump-button').disabled = !aiming || !active;
     this.elements['pause-button'].setAttribute('aria-label', !this.pauseLayer.hidden ? 'Volver a la partida' : networkOnline ? 'Ver controles' : 'Pausar y ver controles');
     const delivery = this.app.querySelector('.delivery-notice');
     delivery.hidden = !state.announcement;

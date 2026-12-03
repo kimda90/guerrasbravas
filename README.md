@@ -65,12 +65,12 @@ npm run test:e2e
 | Acción | Control |
 |---|---|
 | Mover | A / D o flechas izquierda / derecha |
-| Saltar | Espacio o W |
+| Saltar | Enter o W |
 | Preparar ataque | Mantener el botón izquierdo sobre el escenario; cada carga empieza en 0 |
-| Ángulo | Arrastrar verticalmente: arriba eleva la trayectoria y abajo la baja, mirando a cualquier lado |
+| Ángulo | Arrastrar verticalmente: arriba baja la trayectoria y abajo la eleva, mirando a cualquier lado |
 | Ajustar ángulo | Flechas arriba / abajo |
 | Dirección y potencia | Arrastrar a la izquierda elige un tiro a la derecha; arrastrar a la derecha elige un tiro a la izquierda. La distancia desde el clic carga la potencia |
-| Usar objeto | Soltar el botón izquierdo con carga; también Enter o botón de acción |
+| Usar objeto | Soltar el botón izquierdo con carga; también mantener Espacio y soltar para disparar |
 | Cancelar arrastre | Esc |
 | Cambiar unidad | Q / E o botones del plantel, antes de moverse o consumir |
 | Pausa y ayuda | Esc / P o botón de pausa |
@@ -82,7 +82,7 @@ La potencia va de **0 a 100** y depende de la distancia horizontal respecto del 
 
 Cada equipo empieza sus turnos rotando por sus unidades **1 → 2 → 3 → 4 → 1**, salteando las eliminadas. Si elegís otra unidad manualmente, la rotación siguiente continúa después de la que efectivamente jugó.
 
-En dispositivos táctiles hay botones para moverse y saltar, y deslizadores de ángulo y potencia junto al botón de acción. Cada turno permite moverse y usar un arma o herramienta; el reloj dura 25 segundos. El petardo abre cráteres reales y puede quitar el apoyo a cualquier unidad.
+En dispositivos táctiles hay botones para moverse y saltar, y arrastre inverso para apuntar y disparar. Cada turno permite moverse y usar un arma o herramienta; el reloj dura 25 segundos. El petardo abre cráteres reales y puede quitar el apoyo a cualquier unidad.
 
 ## Documentación
 
@@ -131,12 +131,20 @@ Antes de implementar, leer el [brief](docs/brief-y-decisiones.md) y las reglas v
 
 ### Revisión de jugabilidad e interfaz
 
-Podés caminar antes y después de disparar: un solo ataque o herramienta por turno y un presupuesto de movimiento compartido. El viento se elige al empezar cada turno y afecta los proyectiles según su masa; la pistola y los golpes de contacto no se desvían. La bandera es una plataforma frágil que se rompe si terminás encima, y la valla es una plataforma resistente que también protege de los tiros. Elegí una herramienta y hacé clic en el mapa dentro del radio visible. Las cajas de suministro se recogen al contacto, sin daño ni empuje de la caja.
+Podés caminar antes y después de disparar: un solo ataque o herramienta por turno y movimiento limitado por tiempo. El viento se elige al empezar cada turno y afecta los proyectiles según su masa; la pistola y los golpes de contacto no se desvían. La bandera es una plataforma frágil que se rompe si terminás encima, y la valla es una plataforma resistente que también protege de los tiros. Elegí una herramienta y hacé clic en el mapa dentro del radio visible. Las cajas de suministro se recogen al contacto, sin daño ni empuje de la caja.
 
-El marcador superior izquierdo agrupa tiempo total, tiempo del turno, ronda, viento y salud de los equipos. El botón derecho del mouse o I abre/cierra el inventario flotante (cinco columnas, seis filas); también existe un botón táctil. C o el botón de la cámara vuelve a enfocar la unidad activa. El modo online usa un protocolo de salas v3 incompatible con las pestañas antiguas; todos deben recargar antes de crear una sala nueva.
+El marcador superior izquierdo agrupa tiempo total, tiempo del turno, ronda, viento y salud de los equipos. El botón derecho del mouse o I abre/cierra el inventario flotante (cinco columnas, seis filas); también existe un botón táctil. C o el botón de la cámara vuelve a enfocar la unidad activa. El modo online usa un protocolo de salas v4 incompatible con las pestañas antiguas; todos deben recargar antes de crear una sala nueva.
 
 ### Revisión: turno y HUD compacto
 
-La activación se cierra automáticamente al agotar la única acción principal y el movimiento disponible. Se esperan los impactos y caídas antes de pasar al siguiente personaje. También se puede pasar voluntariamente desde el selector de unidades integrado al marcador.
+La activación se cierra automáticamente al agotar el reloj; usar la acción principal reduce el tiempo restante a un máximo de 3 segundos. Se esperan los impactos y caídas antes de pasar al siguiente personaje. También se puede pasar voluntariamente desde el selector de unidades integrado al marcador.
 
 El HUD de transmisión está arriba a la izquierda, con los nombres de las unidades. El inventario se abre con clic derecho, I o el botón de inventario y aparece junto a la unidad activa, dentro de los límites de la pantalla. Se cierra al iniciar un ataque o cambiar de unidad. Se retiran los deslizadores y el botón de lanzamiento: apuntar y disparar con arrastre y liberación funciona también en pantalla táctil. El cono crece con la carga, sin predecir la trayectoria; solo el efecto de cigarrillos locos muestra la trayectoria balística. El círculo de aguante usa relleno pulsante de 15 a 30% y los indicadores muestran explícitamente ATK y DEF.
+
+### Revisión de controles v4
+
+- El movimiento no tiene presupuesto de distancia. Después de usar un arma o una herramienta quedan como máximo 3 segundos de control; durante la resolución del impacto se conserva el reloj de retirada. Se pasa automáticamente al siguiente turno cuando se agota.
+- A/D o flechas laterales mueven la unidad; Enter (también W) salta. Hay control horizontal durante el salto. ↑/↓ desplazan la mira, incluso si la unidad mira a la izquierda. Mantener Espacio carga hasta 100 y soltar dispara. El arrastre del mouse es inverso en ambos ejes. Escape cancela la carga.
+- La bandera se coloca vertical con un clic o a 45° arrastrando de costado. El asta y la tela de los colores del equipo tienen colisionadores físicos y detienen proyectiles; siguen siendo destructibles. La valla permanece estable.
+- Las posiciones iniciales se mezclan al comenzar cada partida. Al iniciar cada ronda completa, el anfitrión selecciona nuevas posiciones seguras para todas las unidades vivas sobre el terreno disponible, preservando salud, munición y objetos colocados. Si no hay suficiente superficie segura, conserva la distribución anterior. Los invitados reciben las posiciones autoritativas al cambiar de turno.
+- Los consumibles que antes modificaban distancia ahora modifican velocidad: +40% bolsita, −30% cigarrillos. Los demás efectos se conservan. Las salas v4 requieren recargar a todos los participantes.

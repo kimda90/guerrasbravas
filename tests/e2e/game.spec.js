@@ -5,8 +5,8 @@ async function snapshot(page) {
   return page.evaluate(() => window.__GB_TEST__.snapshot());
 }
 
-async function startMatch(page, teams = 2) {
-  await page.goto('/?test=1');
+async function startMatch(page, teams = 2, ordered = false) {
+  await page.goto(ordered ? '/?test=1&spawns=ordered' : '/?test=1');
   await expect(page.getByRole('button', { name: 'Jugar', exact: true })).toBeEnabled();
   await page.locator('.team-option').filter({ has: page.locator(`input[value="${teams}"]`) }).click();
   await page.getByRole('button', { name: 'Jugar', exact: true }).click();
@@ -38,31 +38,38 @@ test('the production build starts a rendered match with a running Rapier world',
   expect(errors).toEqual([]);
 });
 
-test('a launched firecracker removes terrain, allows remaining movement and ends on request', async ({ page }) => {
+test('a launched firecracker removes terrain and starts the three-second retreat', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors = captureErrors(page);
-  await startMatch(page);
+  await startMatch(page, 2, true);
   const before = await snapshot(page);
   await page.locator('#inventory-toggle').click();
   await page.locator('[data-weapon="firecracker"]').click();
-  // The spawn is near the edge. Compensate for wind so this shot lands on solid terrain.
-  const craterAngle = 90 + Math.round(before.wind * 10);
-  await prepareShot(page, craterAngle, 20);
+  // Fire across the plateau, not into the firing unit's own support.
+  const craterAngle = 30;
+  await prepareShot(page, craterAngle, 10);
   await page.mouse.up();
-  await expect.poll(async () => (await snapshot(page)).active.acted).toBe(true);
-  expect((await snapshot(page)).inventory.find(item => item.id === 'firecracker').ownCount)
-    .toBe(before.inventory.find(item => item.id === 'firecracker').ownCount - 1);
+  await expect.poll(async () => {
+    const state = await snapshot(page);
+    return [state.turn, state.active.id, state.active.acted, state.timeLeft <= 3,
+      state.inventory.find(item => item.id === 'firecracker').ownCount];
+  }).toEqual([before.turn, before.active.id, true, true,
+    before.inventory.find(item => item.id === 'firecracker').ownCount - 1]);
   await expect.poll(async () => (await snapshot(page)).terrainArea, { timeout: 15_000 })
     .toBeLessThan(before.terrainArea - 0.5);
   await expect.poll(async () => (await snapshot(page)).phase, { timeout: 15_000 }).toBe('aiming');
   const afterAttack = await snapshot(page);
   expect(afterAttack.active.id).toBe(before.active.id);
   expect(afterAttack.active.acted).toBe(true);
+  expect(afterAttack.timeLeft).toBeLessThanOrEqual(3);
   await expect(page.locator('#inventory-toggle')).toBeDisabled();
-  await page.locator('#skip-button').click();
+  await expect.poll(async () => (await snapshot(page)).timeLeft, { timeout: 8_000 }).toBeLessThan(afterAttack.timeLeft);
+  // Physics may need additional simulation time on software-rendered CI.
   await expect.poll(async () => {
     const state = await snapshot(page);
-    return state.phase === 'aiming' && state.active?.teamId !== before.active.teamId;
-  }, { timeout: 15_000 }).toBe(true);
+    return [state.turn, state.phase];
+  }, { timeout: 35_000 }).toEqual([before.turn + 1, 'aiming']);
+  expect((await snapshot(page)).active.teamId).not.toBe(before.active.teamId);
   expect(errors).toEqual([]);
 });
 
@@ -75,7 +82,7 @@ test('consumables change movement and are locked after consuming or moving', asy
   await page.locator('[data-consume="bag"]').click();
   await expect.poll(async () => (await snapshot(page)).active.effect).toBe('bag');
   const boosted = await snapshot(page);
-  expect(boosted.active.maxMovement).toBeGreaterThan(before.active.maxMovement * 1.39);
+  expect(boosted.active.speed).toBeGreaterThan(before.active.speed * 1.39);
   await expect(page.locator('[data-consume="smoke"]')).toBeDisabled();
   await page.locator('#skip-button').click();
   await expect.poll(async () => {
@@ -89,7 +96,8 @@ test('consumables change movement and are locked after consuming or moving', asy
   await expect.poll(async () => (await snapshot(page)).active.moved).toBe(true);
   await page.keyboard.up('d');
   const moved = await snapshot(page);
-  expect(moved.active.movement).toBeLessThan(next.active.movement);
+  expect(moved.active.speed).toBe(next.active.speed);
+  expect(moved.active.moved).toBe(true);
   await expect(page.locator('[data-consume="bag"]')).toBeDisabled();
   expect(errors).toEqual([]);
 });
@@ -102,7 +110,8 @@ for (const { shotDirection, direction } of [
     const errors = captureErrors(page);
     await startMatch(page);
     const before = await snapshot(page);
-    expect(before.angle).toBe(42);
+    const initialPitch = Math.cos(before.angle * Math.PI / 180) < 0 ? 180 - before.angle : before.angle;
+    expect(initialPitch).toBe(42);
     await page.mouse.move(700, 460);
     await page.mouse.down();
     await expect(page.locator('#attack-gesture')).toBeVisible();
@@ -112,7 +121,8 @@ for (const { shotDirection, direction } of [
 
     await page.mouse.move(700, 400, { steps: 4 });
     const vertical = await snapshot(page);
-    expect(vertical.angle).toBeGreaterThan(before.angle);
+    const verticalPitch = Math.cos(vertical.angle * Math.PI / 180) < 0 ? 180 - vertical.angle : vertical.angle;
+    expect(verticalPitch).toBeLessThan(initialPitch);
     expect(vertical.power).toBe(0);
     expect(vertical.phase).toBe('aiming');
     expect(vertical.projectile).toBe(false);
@@ -129,7 +139,7 @@ for (const { shotDirection, direction } of [
 
     await page.mouse.move(700 - direction * 120, 400, { steps: 5 });
     const charged = await snapshot(page);
-    expect(charged.angle).toBeCloseTo(direction > 0 ? vertical.angle : 180 - vertical.angle, 6);
+    expect(charged.angle).toBeCloseTo(direction > 0 ? verticalPitch : 180 - verticalPitch, 6);
     expect(Math.cos(charged.angle * Math.PI / 180) * direction).toBeGreaterThan(0);
     expect(charged.power).toBeCloseTo(60, 0);
     expect(charged.phase).toBe('aiming');
@@ -140,7 +150,7 @@ for (const { shotDirection, direction } of [
     await page.mouse.move(700 - direction * 240, 400, { steps: 4 });
     expect((await snapshot(page)).power).toBe(100);
     await expect.poll(async () => (await snapshot(page)).aimCone.length).toBeGreaterThan(charged.aimCone.length);
-    await page.mouse.move(700 - direction * 120, 400, { steps: 4 });
+    await page.mouse.move(700 - direction * 120, 550, { steps: 4 });
     expect((await snapshot(page)).power).toBeCloseTo(60, 0);
     await page.mouse.up();
     await expect(page.locator('#attack-gesture')).toBeHidden();
@@ -174,7 +184,7 @@ test('clicking, tiny drags, and unloading to the anchor release without spending
       await page.mouse.up();
       await expect(page.locator('#attack-gesture')).toBeHidden();
       expect((await snapshot(page)).power).toBe(0);
-      await page.keyboard.press('Enter');
+      // A zero-charge mouse release must not spend an action.
       const released = await snapshot(page);
       expect(released.phase).toBe('aiming');
       expect(released.active.id).toBe(before.active.id);
@@ -321,4 +331,31 @@ test('smoke swaps the cone for the ballistic trajectory and the inventory follow
   expect(box.x + box.width).toBeLessThanOrEqual(1440);
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(960);
+});
+
+test('arrow keys raise/lower the target and Space charges until release, Enter jumps', async ({ page }) => {
+  await startMatch(page);
+  await expect.poll(async () => (await snapshot(page)).aimTarget.visible).toBe(true);
+  const before = await snapshot(page);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => (await snapshot(page)).aimTarget.y).toBeGreaterThan(before.aimTarget.y);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(async () => (await snapshot(page)).angle).toBeCloseTo(before.angle, 5);
+  await page.keyboard.down('Space');
+  await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(15);
+  expect((await snapshot(page)).projectile).toBe(false);
+  await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(70);
+  await page.keyboard.up('Space');
+  await expect.poll(async () => (await snapshot(page)).active.acted).toBe(true);
+  expect((await snapshot(page)).timeLeft).toBeLessThanOrEqual(3);
+});
+
+test('canceling a keyboard charge prevents a shot when Space is released', async ({ page }) => {
+  await startMatch(page);
+  await page.keyboard.down('Space');
+  await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(10);
+  await page.keyboard.press('Escape');
+  await page.keyboard.up('Space');
+  expect((await snapshot(page)).active.acted).toBe(false);
+  expect((await snapshot(page)).projectile).toBe(false);
 });

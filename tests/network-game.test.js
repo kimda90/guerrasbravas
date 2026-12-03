@@ -5,7 +5,8 @@ import RAPIER from '@dimforge/rapier2d-compat';
 import { Game } from '../src/game.js';
 import { applyPlayerCommand } from '../src/commands.js';
 import { makeMatchFrame } from '../src/match-frame.js';
-import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint, aimGuide } from '../src/config.js';
+import { platformContains, platformBlocksSegment } from '../src/rules.js';
+import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint, aimGuide, adjustElevation, pullbackAim, platformBoxes } from '../src/config.js';
 
 await RAPIER.init();
 
@@ -17,7 +18,7 @@ function fixture(t, teamIds = [3, 1]) {
     setWaterLevel: noop, overview: noop, updateUnit: noop, setSelection: noop,
     setTrajectory: noop, floatText: noop, burst: noop,
   };
-  const game = new Game(view, { render: noop, toast: noop });
+  const game = new Game(view, { render: noop, toast: noop }, () => {}, () => 0.999999);
   game.reset(teamIds.map(teamId => ({ id: `player-${teamId}`, name: `Jugador ${teamId}`, teamId })), true);
   t.after(() => { game.terrain.dispose(); game.events.free(); game.world.free(); });
   return game;
@@ -32,7 +33,7 @@ function commandState(game) {
   return { active: game.active.id, phase: game.phase, turn: game.turnSerial, angle: game.angle,
     power: game.power, moveInput: game.moveInput, selectedWeapon: game.selectedWeapon,
     projectile: game.projectile?.id ?? null, events: game.effectEvents.length,
-    units: game.units.map(unit => ({ id: unit.id, health: unit.health, movement: unit.movement,
+    units: game.units.map(unit => ({ id: unit.id, health: unit.health,
       consumed: unit.consumed, moved: unit.moved, inventory: { ...unit.inventory },
       position: unit.body?.translation(), velocity: unit.body?.linvel() })) };
 }
@@ -89,7 +90,7 @@ test('the host rejects foreign, stale and resolving-turn commands while a valid 
   assert.equal(game.active, own);
   const x = own.x;
   assert.equal(applyPlayerCommand(game, 3, { type: 'move', turn: 1, direction: 1 }), true);
-  for (let i = 0; i < 6; i++) game.update(RULES.fixedStep);
+  for (let i = 0; i < 15; i++) game.update(RULES.fixedStep);
   applyPlayerCommand(game, 3, { type: 'move', turn: 1, direction: 0 });
   assert.ok(own.x > x + 0.1, 'valid movement reaches the authoritative physics body');
   applyPlayerCommand(game, 3, { type: 'unit', turn: 1, id: original.active });
@@ -224,28 +225,23 @@ test('network frames preserve real crater geometry, projectile identity and infi
   assert.equal(after.events.filter(event => event.type === 'impact').length, 1);
 });
 
-test('an attack does not refresh movement or allow another attack or another unit', t => {
-  const game = fixture(t), unit = game.active;
-  const originalTurn = game.turnSerial;
-  game.move(1);
-  for (let i = 0; i < 10; i++) game.update(RULES.fixedStep);
-  game.move(0);
-  const remaining = unit.movement;
-  assert.ok(remaining < RULES.movement);
+test('one attack caps the remaining control window at three seconds and still permits movement', t => {
+  const game = fixture(t), unit = game.active, turn = game.turnSerial;
   game.selectWeapon('stick');
   game.fire();
+  assert.equal(game.timeLeft, RULES.retreatSeconds);
   settle(game);
-  assert.equal(game.turnSerial, originalTurn);
+  assert.equal(game.turnSerial, turn);
   assert.equal(game.active, unit);
-  assert.equal(unit.acted, true);
-  assert.equal(unit.movement, remaining);
-  assert.equal(applyPlayerCommand(game, unit.teamId, { type: 'fire', turn: originalTurn, angle: 42, power: 40, weapon: 'stick' }), false);
-  game.move(-1);
+  assert.equal(game.timeLeft, RULES.retreatSeconds);
+  assert.equal(applyPlayerCommand(game, unit.teamId, { type: 'fire', turn, angle: 42, power: 40, weapon: 'stick' }), false);
+  game.move(1);
   for (let i = 0; i < 8; i++) game.update(RULES.fixedStep);
-  assert.ok(unit.movement < remaining);
-  game.skip();
-  settle(game);
-  assert.equal(game.turnSerial, originalTurn + 1);
+  assert.ok(unit.body.linvel().x > 0);
+  assert.ok(game.timeLeft < RULES.retreatSeconds);
+  game.move(0);
+  for (let i = 0; i < 400 && game.turnSerial === turn; i++) game.update(RULES.fixedStep);
+  assert.equal(game.turnSerial, turn + 1);
 });
 
 test('light projectiles drift more than heavy ones and wind is shared in the frame', t => {
@@ -267,7 +263,7 @@ test('platform placement rejects distant coordinates without using inventory; pl
   assert.equal(game.placePlatform('flag', point), true);
   assert.equal(unit.inventory.flag, ammo - 1);
   assert.equal(makeMatchFrame(game).barriers[0].kind, 'flag');
-  unit.body.setTranslation({x: point.x, y: point.y + 0.09 + RULES.unitHalfHeight}, true);
+  unit.body.setTranslation({x: point.x + 0.69, y: point.y + 1.34 + RULES.unitHalfHeight}, true);
   unit.body.setLinvel({x: 0, y: 0}, true);
   Object.assign(unit, unit.body.translation()); unit.grounded = true;
   assert.equal(game.breakOccupiedFlags(), true);
@@ -302,42 +298,37 @@ test('a fence stays after the active unit ends its turn on top', t => {
   assert.equal(game.barriers[0].kind, 'barrier');
 });
 
-test('exhausting movement before the attack automatically advances only after resolution', t => {
-  const game = fixture(t), unit = game.active, turn = game.turnSerial;
-  unit.movement = 0;
-  game.update(RULES.fixedStep);
-  assert.equal(game.turnSerial, turn, 'movement alone does not end the turn');
+test('the retreat window never extends the current clock', t => {
+  const game = fixture(t);
+  game.timeLeft = 0.5;
   game.selectWeapon('stick');
   game.fire();
-  assert.equal(game.phase, 'resolving');
-  game.update(RULES.fixedStep);
-  assert.equal(game.turnSerial, turn);
+  assert.equal(game.timeLeft, 0.5);
   settle(game);
-  assert.equal(game.turnSerial, turn + 1);
+  assert.equal(game.timeLeft, 0.5);
 });
 
-test('exhausting movement after placing a tool automatically closes the same turn', t => {
+test('tool placement also caps the remaining clock and automatically ends the turn', t => {
   const game = fixture(t), unit = game.active, turn = game.turnSerial;
-  game.selectWeapon('flag');
-  assert.equal(game.placePlatform('flag', { x: unit.x, y: unit.y + 2.5 }), true);
-  assert.equal(game.turnSerial, turn);
-  unit.movement = 0;
-  game.update(RULES.fixedStep);
-  assert.equal(game.phase, 'resolving');
-  settle(game);
+  game.selectWeapon('barrier');
+  unit.inventory.barrier = 1;
+  game.selectWeapon('barrier');
+  assert.equal(game.placePlatform('barrier', { x: unit.x, y: unit.y + 2.5 }), true);
+  assert.equal(game.timeLeft, RULES.retreatSeconds);
+  for (let i = 0; i < 400 && game.turnSerial === turn; i++) game.update(RULES.fixedStep);
   assert.equal(game.turnSerial, turn + 1);
 });
 
-test('auto close waits for a flag to break and its occupant to fall', t => {
+test('closing the retreat window waits for a flag to break and its occupant to fall', t => {
   const game = fixture(t), unit = game.active, turn = game.turnSerial;
   game.selectWeapon('flag');
   const p = { x: unit.x, y: unit.y + 2.5 };
   assert.equal(game.placePlatform('flag', p), true);
-  unit.body.setTranslation({ x: p.x, y: p.y + 0.09 + RULES.unitHalfHeight }, true);
+  unit.body.setTranslation({ x: p.x + 0.69, y: p.y + 1.34 + RULES.unitHalfHeight }, true);
   unit.body.setLinvel({ x: 0, y: 0 }, true);
   Object.assign(unit, unit.body.translation());
   unit.grounded = true;
-  unit.movement = 0;
+  game.timeLeft = RULES.fixedStep;
   game.update(RULES.fixedStep);
   for (let i = 0; i < 240 && game.barriers.length; i++) game.update(RULES.fixedStep);
   assert.equal(game.barriers.length, 0);
@@ -372,4 +363,67 @@ test('calm wind is canonical positive zero on the host and in JSON snapshots', t
   assert.equal(Object.is(game.wind, -0), false);
   assert.equal(game.wind, 0);
   assert.equal(JSON.parse(JSON.stringify(makeMatchFrame(game))).ui.wind, game.wind);
+});
+
+test('slingshot vertical motion is inverted and keyboard elevation works for both sides', () => {
+  const up = pullbackAim(42, 1, 100, 70, 100);
+  const down = pullbackAim(42, 1, 100, 130, 100);
+  assert.ok(up.angle < 42 && down.angle > 42);
+  const leftUp = pullbackAim(42, -1, 100, 70, -100);
+  assert.ok(Math.sin(leftUp.angle * Math.PI / 180) < Math.sin(138 * Math.PI / 180));
+  assert.ok(adjustElevation(42, 2) > 42);
+  assert.ok(adjustElevation(138, 2) < 138);
+  assert.equal(pullbackAim(42, 1, 100, 100, 0).power, 0);
+});
+
+test('flag poles and cloth share physical cover geometry and only accept vertical or diagonal tilt', t => {
+  const game = fixture(t), unit = game.active;
+  game.selectWeapon('flag');
+  const point = { x: unit.x, y: unit.y + 3, tilt: 1 };
+  assert.equal(game.placePlatform('flag', { ...point, tilt: 2 }), false);
+  assert.equal(game.placePlatform('flag', point), true);
+  const flag = game.barriers[0];
+  assert.equal(flag.colliders.length, 2);
+  assert.ok(Math.abs(flag.body.rotation() + Math.PI / 4) < 0.0001);
+  const [pole, cloth] = platformBoxes('flag', point);
+  assert.ok(platformContains(flag, pole) && platformContains(flag, cloth));
+  assert.ok(platformBlocksSegment(flag, { x: cloth.x - 2, y: cloth.y }, { x: cloth.x + 2, y: cloth.y }));
+  game.world.step();
+  const hit = game.world.castRay(new RAPIER.Ray({ x: cloth.x + 2, y: cloth.y }, { x: -1, y: 0 }), 2.5, true);
+  assert.ok(hit && flag.colliders.some(collider => collider.handle === hit.collider.handle));
+  assert.equal(makeMatchFrame(game).barriers[0].tilt, 1);
+  game.damageBarrier(flag.colliders[1].handle, 30);
+  assert.equal(game.barriers.length, 0);
+});
+
+test('low frame rates cannot stretch the three-second retreat or the ordinary turn clock', t => {
+  const game = fixture(t), turn = game.turnSerial;
+  game.update(RULES.fixedStep, 4);
+  assert.equal(game.timeLeft, RULES.turnSeconds - 4);
+  game.selectWeapon('stick');
+  game.fire();
+  settle(game);
+  assert.equal(game.timeLeft, 3);
+  const steps = game.physicsSteps;
+  game.update(RULES.fixedStep, 1);
+  assert.equal(game.timeLeft, 2);
+  game.update(RULES.fixedStep, 2);
+  assert.equal(game.timeLeft, 0);
+  assert.equal(game.phase, 'resolving');
+  assert.ok(game.physicsSteps - steps <= 3, 'elapsed time does not cause an unbounded physics catch-up');
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+});
+
+test('an eliminated shooter skips retreat and advances to the next living team', t => {
+  const game = fixture(t), shooter = game.active, turn = game.turnSerial;
+  game.selectWeapon('stick');
+  game.fire();
+  assert.equal(game.timeLeft, RULES.retreatSeconds);
+  game.eliminate(shooter);
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+  assert.notEqual(game.active.teamId, shooter.teamId);
+  assert.equal(game.active.acted, false);
+  assert.equal(game.timeLeft, RULES.turnSeconds);
 });
