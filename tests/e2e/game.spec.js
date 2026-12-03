@@ -39,6 +39,7 @@ test('the production build starts a rendered match with a running Rapier world',
 });
 
 test('a launched firecracker removes terrain and starts the three-second retreat', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors = captureErrors(page);
   await startMatch(page);
   const before = await snapshot(page);
@@ -58,10 +59,13 @@ test('a launched firecracker removes terrain and starts the three-second retreat
   expect(afterAttack.active.acted).toBe(true);
   expect(afterAttack.timeLeft).toBeLessThanOrEqual(3);
   await expect(page.locator('#inventory-toggle')).toBeDisabled();
+  await expect.poll(async () => (await snapshot(page)).timeLeft, { timeout: 8_000 }).toBeLessThan(afterAttack.timeLeft);
+  // Physics may need additional simulation time on software-rendered CI.
   await expect.poll(async () => {
     const state = await snapshot(page);
-    return state.phase === 'aiming' && state.active?.teamId !== before.active.teamId;
-  }, { timeout: 15_000 }).toBe(true);
+    return [state.turn, state.phase];
+  }, { timeout: 35_000 }).toEqual([before.turn + 1, 'aiming']);
+  expect((await snapshot(page)).active.teamId).not.toBe(before.active.teamId);
   expect(errors).toEqual([]);
 });
 

@@ -676,11 +676,14 @@ export class Game {
     this.collectLoot();
   }
 
-  update(dt) {
-    dt = Math.min(dt, 0.08);
+  update(dt, elapsed = dt) {
+    // The turn clock follows elapsed time, not the rendering/physics frame rate.
+    // Physics stays bounded and continues resolving before advancing the turn.
+    elapsed = Number.isFinite(elapsed) ? Math.max(0, elapsed) : 0;
+    dt = Math.max(0, Math.min(dt, 0.08));
     this.clock += dt;
     if (this.phase === 'aiming' || this.phase === 'resolving') {
-      this.matchElapsed += dt;
+      this.matchElapsed += elapsed;
       this.accumulator += dt;
       while (this.accumulator >= RULES.fixedStep) {
         this.fixedUpdate();
@@ -695,7 +698,7 @@ export class Game {
         if (projectile.time > 7 || p.y < this.waterY || p.x < -8 || p.x > 96) this.detonate();
       }
       if (this.phase === 'aiming') {
-        this.timeLeft = Math.max(0, this.timeLeft - dt);
+        this.timeLeft = Math.max(0, this.timeLeft - elapsed);
         const livingTeams = new Set(this.units.filter(isAlive).map(unit => unit.teamId));
         if (this.timeLeft === 0 || !isAlive(this.active) || livingTeams.size < 2) this.skip();
       } else if (this.phase === 'resolving' && !this.projectile) {

@@ -395,3 +395,22 @@ test('flag poles and cloth share physical cover geometry and only accept vertica
   game.damageBarrier(flag.colliders[1].handle, 30);
   assert.equal(game.barriers.length, 0);
 });
+
+test('low frame rates cannot stretch the three-second retreat or the ordinary turn clock', t => {
+  const game = fixture(t), turn = game.turnSerial;
+  game.update(RULES.fixedStep, 4);
+  assert.equal(game.timeLeft, RULES.turnSeconds - 4);
+  game.selectWeapon('stick');
+  game.fire();
+  settle(game);
+  assert.equal(game.timeLeft, 3);
+  const steps = game.physicsSteps;
+  game.update(RULES.fixedStep, 1);
+  assert.equal(game.timeLeft, 2);
+  game.update(RULES.fixedStep, 2);
+  assert.equal(game.timeLeft, 0);
+  assert.equal(game.phase, 'resolving');
+  assert.ok(game.physicsSteps - steps <= 3, 'elapsed time does not cause an unbounded physics catch-up');
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+});

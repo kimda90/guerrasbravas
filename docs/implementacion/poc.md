@@ -183,7 +183,7 @@ Vite usa `base: './'`, por lo que los recursos funcionan bajo `/guerrasbravas/` 
 
 ### HUD de partida
 
-En la esquina superior izquierda se muestra el marcador tipo transmisión: logo, ronda, tiempo total de simulación de la partida, tiempo del turno, viento y salud de los equipos. El reloj del turno no corre durante la resolución de un disparo. Sobre cada personaje se dibujan nombre, vida e indicadores de aguante (uno o dos aliados). El círculo de aguante tiene un trazo visible. El inicio del turno y el cambio manual de unidad enfocan la cámara; C y el botón de enfoque vuelven a centrarla. El inventario está en una caja flotante de 30 posiciones ordenadas por categorías y se abre/cierra con clic derecho, I o un botón; las posiciones vacías quedan reservadas. En pantallas pequeñas empieza cerrado para dejar lugar al juego.
+En la esquina superior izquierda se muestra el marcador tipo transmisión: logo, ronda, tiempo total transcurrido de la partida, tiempo del turno, viento y salud de los equipos. El reloj del turno no corre durante la resolución de un disparo. Sobre cada personaje se dibujan nombre, vida e indicadores de aguante (uno o dos aliados). El círculo de aguante tiene un trazo visible. El inicio del turno y el cambio manual de unidad enfocan la cámara; C y el botón de enfoque vuelven a centrarla. El inventario está en una caja flotante de 30 posiciones ordenadas por categorías y se abre/cierra con clic derecho, I o un botón; las posiciones vacías quedan reservadas. En pantallas pequeñas empieza cerrado para dejar lugar al juego.
 
 ### Revisión: turno y HUD compacto
 
@@ -198,3 +198,5 @@ El HUD de transmisión está arriba a la izquierda, con los nombres de las unida
 - La bandera se coloca vertical con un clic o a 45° arrastrando de costado. El asta y la tela de los colores del equipo tienen colisionadores físicos y detienen proyectiles; siguen siendo destructibles. La valla permanece estable.
 - Las posiciones iniciales se mezclan al comenzar cada partida. Al iniciar cada ronda completa, el anfitrión selecciona nuevas posiciones seguras para todas las unidades vivas sobre el terreno disponible, preservando salud, munición y objetos colocados. Si no hay suficiente superficie segura, conserva la distribución anterior. Los invitados reciben las posiciones autoritativas al cambiar de turno.
 - Los consumibles que antes modificaban distancia ahora modifican velocidad: +40% bolsita, −30% cigarrillos. Los demás efectos se conservan. Las salas v4 requieren recargar a todos los participantes.
+
+El reloj usa tiempo transcurrido real en vez de depender de la tasa de cuadros; el anfitrión sigue resolviendo la física con pasos acotados. Una pausa local detiene el reloj y la resolución de un ataque conserva los segundos de retirada.

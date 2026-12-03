@@ -438,7 +438,8 @@ try {
 
   let previous = performance.now(), snapshotTime = 0, remoteUiTime = 0;
   function frame(now) {
-    const dt = Math.min((now - previous) / 1000, 0.08);
+    const elapsed = Math.max(0, (now - previous) / 1000);
+    const dt = Math.min(elapsed, 0.08);
     previous = now;
     if (remote) {
       remote.update(dt);
@@ -447,7 +448,7 @@ try {
       if (localMove && canMove() && now - lastMoveSent > 200) move(localMove);
     } else {
       if (online() && game.moveInput && !ownsTurn(game.snapshot()) && now - lastRemoteMoveAt > 850) game.move(0);
-      game.update(dt);
+      game.update(dt, elapsed);
       if (online() && network.isHost) {
         snapshotTime += dt;
         if (snapshotTime >= 0.05) { snapshotTime %= 0.05; network.broadcastFrame(makeMatchFrame(game, acks, feedback)); }
