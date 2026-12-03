@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { prepareShot } from './aim.js';
 
 async function snapshot(page) {
   return page.evaluate(() => window.__GB_TEST__.snapshot());
@@ -12,12 +13,6 @@ async function startMatch(page, teams = 2) {
   await expect.poll(async () => (await snapshot(page)).phase).toBe('aiming');
 }
 
-async function setSlider(page, selector, value) {
-  await page.locator(selector).evaluate((input, nextValue) => {
-    input.value = String(nextValue);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, value);
-}
 
 function captureErrors(page) {
   const errors = [];
@@ -47,19 +42,19 @@ test('a launched firecracker removes terrain, allows remaining movement and ends
   const errors = captureErrors(page);
   await startMatch(page);
   const before = await snapshot(page);
+  await page.locator('#inventory-toggle').click();
   await page.locator('[data-weapon="firecracker"]').click();
   // The spawn is near the edge. Compensate for wind so this shot lands on solid terrain.
   const craterAngle = 90 + Math.round(before.wind * 10);
-  await setSlider(page, '#angle', craterAngle);
-  await setSlider(page, '#power', 20);
-  await page.locator('#fire-button').click();
+  await prepareShot(page, craterAngle, 20);
+  await page.mouse.up();
   await expect.poll(async () => (await snapshot(page)).terrainArea, { timeout: 15_000 })
     .toBeLessThan(before.terrainArea - 0.5);
   await expect.poll(async () => (await snapshot(page)).phase, { timeout: 15_000 }).toBe('aiming');
   const afterAttack = await snapshot(page);
   expect(afterAttack.active.id).toBe(before.active.id);
   expect(afterAttack.active.acted).toBe(true);
-  await expect(page.locator('#fire-button')).toBeDisabled();
+  await expect(page.locator('#inventory-toggle')).toBeDisabled();
   await page.locator('#skip-button').click();
   await expect.poll(async () => {
     const state = await snapshot(page);
@@ -72,6 +67,7 @@ test('consumables change movement and are locked after consuming or moving', asy
   const errors = captureErrors(page);
   await startMatch(page);
   const before = await snapshot(page);
+  await page.locator('#inventory-toggle').click();
   await expect(page.locator('[data-consume="bag"]')).toBeEnabled();
   await page.locator('[data-consume="bag"]').click();
   await expect.poll(async () => (await snapshot(page)).active.effect).toBe('bag');
@@ -83,6 +79,7 @@ test('consumables change movement and are locked after consuming or moving', asy
     const state = await snapshot(page);
     return state.phase === 'aiming' && state.active?.teamId !== before.active.teamId;
   }).toBe(true);
+  await page.locator('#inventory-toggle').click();
   await expect(page.locator('[data-consume="bag"]')).toBeEnabled();
   const next = await snapshot(page);
   await page.keyboard.down('d');
@@ -134,9 +131,12 @@ for (const { shotDirection, direction } of [
     expect(charged.power).toBeCloseTo(60, 0);
     expect(charged.phase).toBe('aiming');
     expect(charged.projectile).toBe(false);
+    await expect.poll(async () => (await snapshot(page)).aimCone.visible).toBe(true);
+    expect((await snapshot(page)).trajectoryPoints).toBe(0);
 
     await page.mouse.move(700 - direction * 240, 400, { steps: 4 });
     expect((await snapshot(page)).power).toBe(100);
+    await expect.poll(async () => (await snapshot(page)).aimCone.length).toBeGreaterThan(charged.aimCone.length);
     await page.mouse.move(700 - direction * 120, 400, { steps: 4 });
     expect((await snapshot(page)).power).toBeCloseTo(60, 0);
     await page.mouse.up();
@@ -158,7 +158,6 @@ test('clicking, tiny drags, and unloading to the anchor release without spending
   const before = await snapshot(page);
   for (const direction of [1, -1]) {
     for (const action of ['click', 'deadzone', 'unload']) {
-      await setSlider(page, '#power', 85);
       await page.mouse.move(700, 460);
       await page.mouse.down();
       expect((await snapshot(page)).power).toBe(0);
@@ -171,7 +170,7 @@ test('clicking, tiny drags, and unloading to the anchor release without spending
       expect((await snapshot(page)).power).toBe(0);
       await page.mouse.up();
       await expect(page.locator('#attack-gesture')).toBeHidden();
-      await expect(page.locator('#fire-button')).toBeDisabled();
+      expect((await snapshot(page)).power).toBe(0);
       await page.keyboard.press('Enter');
       const released = await snapshot(page);
       expect(released.phase).toBe('aiming');
@@ -189,15 +188,13 @@ test('Escape and lost window focus cancel a pending mouse attack', async ({ page
   await startMatch(page);
   const before = await snapshot(page);
   for (const cancel of ['escape', 'blur']) {
-    await setSlider(page, '#angle', 42);
-    await page.locator('#power').focus();
     await page.mouse.move(700, 460);
     await page.mouse.down();
     await page.mouse.move(640, 420, { steps: 3 });
     await expect(page.locator('#attack-gesture')).toBeVisible();
     expect((await snapshot(page)).power).toBeGreaterThan(0);
     if (cancel === 'escape') {
-      await page.locator('#angle').focus();
+      await page.locator('#inventory-toggle').focus();
       await page.keyboard.press('Escape');
     }
     else await page.evaluate(() => window.dispatchEvent(new Event('blur')));
@@ -260,7 +257,7 @@ test.describe('mobile', () => {
     await expect.poll(async () => (await snapshot(page)).phase).toBe('aiming');
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     expect(fits).toBe(true);
-    for (const selector of ['#fire-button', '#skip-button', '[data-move="-1"]', '[data-move="1"]', '.jump-button']) {
+    for (const selector of ['#inventory-toggle', '#skip-button', '[data-move="-1"]', '[data-move="1"]', '.jump-button']) {
       const button = page.locator(selector);
       await expect(button).toBeVisible();
       const bounds = await button.boundingBox();
@@ -287,14 +284,38 @@ test('the broadcast scoreboard and 5 by 6 inventory toggle leave camera controls
   await startMatch(page, 3);
   await expect(page.locator('.broadcast-header #match-elapsed')).toBeVisible();
   await expect(page.locator('.broadcast-header #wind-value')).toBeVisible();
-  await expect(page.locator('#inventory-panel')).toBeVisible();
+  await expect(page.locator('#inventory-panel')).toBeHidden();
   await expect(page.locator('.inventory-slots > *')).toHaveCount(30);
+  await expect(page.locator('#angle, #power, #fire-button, .turn-notice')).toHaveCount(0);
+  await expect(page.locator('.broadcast-header #skip-button')).toBeVisible();
+  await expect(page.locator('.broadcast-header .roster-button').first()).toHaveText('Tano');
+  await page.mouse.click(720, 480, { button: 'right' });
+  await expect(page.locator('#inventory-panel')).toBeVisible();
   await page.mouse.click(720, 480, { button: 'right' });
   await expect(page.locator('#inventory-panel')).toBeHidden();
-  await page.mouse.click(720, 480, { button: 'right' });
-  await expect(page.locator('#inventory-panel')).toBeVisible();
   await page.getByRole('button', { name: 'Ver todo el mapa', exact: true }).click();
   await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBe(1);
   await page.getByRole('button', { name: 'Centrar unidad activa', exact: true }).click();
   await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBeGreaterThan(1);
+});
+
+test('smoke swaps the cone for the ballistic trajectory and the inventory follows the unit', async ({ page }) => {
+  await startMatch(page);
+  await expect.poll(async () => (await snapshot(page)).aimCone.visible).toBe(true);
+  expect((await snapshot(page)).trajectoryPoints).toBe(0);
+  // Select the second living unit: it owns the smoke item.
+  await page.locator('.roster-button').nth(1).click();
+  await page.locator('#inventory-toggle').click();
+  await expect(page.locator('[data-consume="smoke"]')).toBeEnabled();
+  await page.locator('[data-consume="smoke"]').click();
+  await expect.poll(async () => (await snapshot(page)).active.effect).toBe('smoke');
+  await expect.poll(async () => (await snapshot(page)).trajectoryPoints).toBeGreaterThan(1);
+  expect((await snapshot(page)).aimCone.visible).toBe(false);
+  const panel = page.locator('#inventory-panel');
+  await expect(panel).toBeVisible();
+  const box = await panel.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(1440);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(960);
 });

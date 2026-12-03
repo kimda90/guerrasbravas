@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { prepareShot } from './aim.js';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -97,13 +98,6 @@ async function attemptKeyboardAction(page) {
   await page.keyboard.up('d');
 }
 
-async function setSlider(page, selector, value) {
-  await expect(page.locator(selector)).toBeEnabled();
-  await page.locator(selector).evaluate((input, next) => {
-    input.value = String(next);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, value);
-}
 
 test('two players select clubs, share one authoritative battle and return to the lobby after a forfeit', async ({ browser }, testInfo) => {
   await participants(browser, testInfo, async ({ host, guest }) => {
@@ -138,7 +132,7 @@ test('two players select clubs, share one authoritative battle and return to the
     expect(initialGuest.playback.buffered).toBeGreaterThan(0);
     expect(initialGuest.terrainRevision).toBe(initialHost.terrainRevision);
     expect(initialGuest.terrainArea).toBe(initialHost.terrainArea);
-    await expect(guest.locator('#fire-button')).toBeDisabled();
+    await expect(guest.locator('#inventory-toggle')).toBeDisabled();
     await expect(guest.locator('#skip-button')).toBeDisabled();
     await attemptKeyboardAction(guest);
     await expect.poll(async () => (await snapshot(host)).localPhysicsSteps).toBeGreaterThan(initialHost.localPhysicsSteps + 5);
@@ -154,11 +148,12 @@ test('two players select clubs, share one authoritative battle and return to the
     await host.locator('#skip-button').click();
     await waitTurn(host, guest, 1);
     await expect.poll(async () => (await states(host, guest)).map(state => state.canControl)).toEqual([false, true]);
-    await expect(host.locator('#fire-button')).toBeDisabled();
+    await expect(host.locator('#inventory-toggle')).toBeDisabled();
     await attemptKeyboardAction(host);
     const guestTurn = await snapshot(host);
     expect(guestTurn.active.moved).toBe(false);
     expect(guestTurn.projectile).toBe(false);
+    await guest.locator('#inventory-toggle').click();
     await guest.locator('[data-weapon="firecracker"]').click();
     await expect.poll(async () => {
       const [a, b] = await states(host, guest);
@@ -167,14 +162,12 @@ test('two players select clubs, share one authoritative battle and return to the
     // Compensate for the authoritative wind on this near-edge spawn.
     const craterAngle = 90 + Math.round(guestTurn.wind * 10);
     expect((await snapshot(guest)).wind).toBe(guestTurn.wind);
-    await setSlider(guest, '#angle', craterAngle);
-    await setSlider(guest, '#power', 20);
-    await expect.poll(async () => {
-      const state = await snapshot(host);
-      return [state.angle, state.power];
-    }).toEqual([craterAngle, 20]);
+    await prepareShot(guest, craterAngle, 20);
+    await expect.poll(async () => (await snapshot(host)).power).toBe(20);
+    // A vertical aim is clamped just below 90 degrees on either side.
+    expect(Math.abs((await snapshot(host)).angle - craterAngle)).toBeLessThan(0.5);
     const ammo = (await snapshot(guest)).inventory.find(item => item.id === 'firecracker').ownCount;
-    await guest.locator('#fire-button').click();
+    await guest.mouse.up();
     await expect.poll(async () => (await states(host, guest)).map(state =>
       [state.phase, state.inventory.find(item => item.id === 'firecracker').ownCount]))
       .toEqual([['resolving', ammo - 1], ['resolving', ammo - 1]]);
@@ -191,7 +184,7 @@ test('two players select clubs, share one authoritative battle and return to the
     }, { timeout: 30_000 }).toEqual([crater.terrainRevision, crater.terrainArea]);
     await expect.poll(async () => (await snapshot(guest)).phase, { timeout: 30_000 }).toBe('aiming');
     expect((await snapshot(guest)).active.acted).toBe(true);
-    await expect(guest.locator('#fire-button')).toBeDisabled();
+    await expect(guest.locator('#inventory-toggle')).toBeDisabled();
     await guest.locator('#skip-button').click();
     await waitTurn(host, guest, 3);
     expect((await snapshot(guest)).localPhysicsSteps).toBe(0);

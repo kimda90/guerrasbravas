@@ -503,6 +503,7 @@ export class Game {
     this.moveInput = 0;
     this.setTrajectory([]);
     this.view.setSelection(null, 0, '#ffffff');
+    this.view.setAimGuide?.(null);
     this.view.overview();
     this.emit('victory', { teamId: this.winner?.id ?? null });
     this.refreshUi();
@@ -697,7 +698,7 @@ export class Game {
               else this.finishTurn();
             } else if (!this.checkVictory()) {
               this.phase = 'aiming';
-              this.turnMessage = 'Podés moverte o pasar el turno';
+              this.turnMessage = '';
               this.refreshUi();
             }
           }
