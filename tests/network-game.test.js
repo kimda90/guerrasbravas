@@ -301,3 +301,47 @@ test('a fence stays after the active unit ends its turn on top', t => {
   assert.equal(game.barriers.length, 1);
   assert.equal(game.barriers[0].kind, 'barrier');
 });
+
+test('exhausting movement before the attack automatically advances only after resolution', t => {
+  const game = fixture(t), unit = game.active, turn = game.turnSerial;
+  unit.movement = 0;
+  game.update(RULES.fixedStep);
+  assert.equal(game.turnSerial, turn, 'movement alone does not end the turn');
+  game.selectWeapon('stick');
+  game.fire();
+  assert.equal(game.phase, 'resolving');
+  game.update(RULES.fixedStep);
+  assert.equal(game.turnSerial, turn);
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+});
+
+test('exhausting movement after placing a tool automatically closes the same turn', t => {
+  const game = fixture(t), unit = game.active, turn = game.turnSerial;
+  game.selectWeapon('flag');
+  assert.equal(game.placePlatform('flag', { x: unit.x, y: unit.y + 2.5 }), true);
+  assert.equal(game.turnSerial, turn);
+  unit.movement = 0;
+  game.update(RULES.fixedStep);
+  assert.equal(game.phase, 'resolving');
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+});
+
+test('auto close waits for a flag to break and its occupant to fall', t => {
+  const game = fixture(t), unit = game.active, turn = game.turnSerial;
+  game.selectWeapon('flag');
+  const p = { x: unit.x, y: unit.y + 2.5 };
+  assert.equal(game.placePlatform('flag', p), true);
+  unit.body.setTranslation({ x: p.x, y: p.y + 0.09 + RULES.unitHalfHeight }, true);
+  unit.body.setLinvel({ x: 0, y: 0 }, true);
+  Object.assign(unit, unit.body.translation());
+  unit.grounded = true;
+  unit.movement = 0;
+  game.update(RULES.fixedStep);
+  for (let i = 0; i < 240 && game.barriers.length; i++) game.update(RULES.fixedStep);
+  assert.equal(game.barriers.length, 0);
+  assert.equal(game.turnSerial, turn, 'breaking support must precede advancement');
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+});

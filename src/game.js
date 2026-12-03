@@ -489,9 +489,8 @@ export class Game {
     this.phase = 'aiming';
     this.timeLeft = RULES.turnSeconds;
     this.activate(unit);
-    this.turnMessage = `Turno de ${team.name}`;
+    this.turnMessage = '';
     this.emit('turn', { teamId: team.id });
-    this.ui.toast(this.turnMessage);
     this.refreshUi();
   }
 
@@ -660,6 +659,8 @@ export class Game {
     this.collectLoot();
   }
 
+  turnExhausted() { return this.active?.acted && this.active.movement <= 0.01; }
+
   update(dt) {
     dt = Math.min(dt, 0.08);
     this.clock += dt;
@@ -681,7 +682,7 @@ export class Game {
       if (this.phase === 'aiming') {
         this.timeLeft = Math.max(0, this.timeLeft - dt);
         const livingTeams = new Set(this.units.filter(isAlive).map(unit => unit.teamId));
-        if (this.timeLeft === 0 || !isAlive(this.active) || livingTeams.size < 2) this.skip();
+        if (this.timeLeft === 0 || !isAlive(this.active) || livingTeams.size < 2 || this.turnExhausted()) this.skip();
       } else if (this.phase === 'resolving' && !this.projectile) {
         this.resolveTimer -= dt;
         if (this.resolveTimer <= 0) {
@@ -689,7 +690,9 @@ export class Game {
             && Math.hypot(unit.body.linvel().x, unit.body.linvel().y) < 0.35);
           // Let falling units finish resolving, with at most three extra seconds.
           if (settled || this.resolveTimer <= -3) {
-            if (this.endAfterResolve || this.timeLeft <= 0 || !isAlive(this.active)) {
+            if (this.endAfterResolve || this.timeLeft <= 0 || !isAlive(this.active) || this.turnExhausted()) {
+              // A flag can break and trigger another fall before the turn advances.
+              this.endAfterResolve = true;
               if (this.breakOccupiedFlags()) this.resolveTimer = 0.5;
               else this.finishTurn();
             } else if (!this.checkVictory()) {
