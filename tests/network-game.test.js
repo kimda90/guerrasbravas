@@ -62,7 +62,7 @@ test('nonconsecutive club selections preserve player identities and rotate four 
   assert.equal(game.turnSerial, 11);
 });
 
-test('the host rejects foreign, stale and resolving-turn commands while a valid shot spends ammo once', t => {
+test('the host rejects foreign, stale and non-movement resolving-turn commands while a valid shot spends ammo once', t => {
   const game = fixture(t);
   const original = commandState(game);
   const attempts = [
@@ -105,7 +105,9 @@ test('the host rejects foreign, stale and resolving-turn commands while a valid 
   assert.ok(game.projectile.body.linvel().x < 0);
   const fired = commandState(game);
   assert.equal(applyPlayerCommand(game, 3, fire), false);
-  assert.equal(applyPlayerCommand(game, 3, { type: 'move', turn: 1, direction: 1 }), false);
+  assert.equal(applyPlayerCommand(game, 1, { type: 'move', turn: 1, direction: 1 }), false);
+  assert.equal(applyPlayerCommand(game, 3, { type: 'move', turn: 0, direction: 1 }), false);
+  assert.equal(applyPlayerCommand(game, 3, { type: 'jump', turn: 1 }), false);
   assert.equal(applyPlayerCommand(game, 1, fire), false);
   assert.deepEqual(commandState(game), fired);
   assert.equal(game.effectEvents.filter(event => event.type === 'shot').length, 1);
@@ -244,6 +246,30 @@ test('one attack caps the remaining control window at three seconds and still pe
   assert.equal(game.turnSerial, turn + 1);
 });
 
+test('held movement resumes after attack resolution, but releasing during resolution stops it', t => {
+  for (const release of [false, true]) {
+    const game = fixture(t), unit = game.active, turn = game.turnSerial;
+    const move = direction => applyPlayerCommand(game, unit.teamId, { type: 'move', turn, direction });
+    game.selectWeapon('stick');
+    assert.equal(move(1), true);
+    game.fire();
+    assert.equal(game.phase, 'resolving');
+    assert.equal(game.moveInput, 1);
+    assert.equal(move(1), true, 'the host accepts movement refreshes during resolution');
+    if (release) assert.equal(move(0), true);
+    settle(game);
+    assert.equal(game.active, unit);
+    assert.equal(game.turnSerial, turn);
+    assert.equal(game.moveInput, release ? 0 : 1);
+    for (let i = 0; i < 8; i++) game.update(RULES.fixedStep);
+    if (!release) assert.ok(unit.body.linvel().x > 0);
+    game.skip();
+    assert.equal(move(1), false, 'closed turns cannot queue movement');
+    settle(game);
+    assert.equal(game.moveInput, 0, 'input cannot leak into the next turn');
+  }
+});
+
 test('light projectiles drift more than heavy ones and wind is shared in the frame', t => {
   const game = fixture(t);
   game.wind = 1;
@@ -365,15 +391,31 @@ test('calm wind is canonical positive zero on the host and in JSON snapshots', t
   assert.equal(JSON.parse(JSON.stringify(makeMatchFrame(game))).ui.wind, game.wind);
 });
 
-test('slingshot vertical motion is inverted and keyboard elevation works for both sides', () => {
-  const up = pullbackAim(42, 1, 100, 70, 100);
-  const down = pullbackAim(42, 1, 100, 130, 100);
-  assert.ok(up.angle < 42 && down.angle > 42);
-  const leftUp = pullbackAim(42, -1, 100, 70, -100);
-  assert.ok(Math.sin(leftUp.angle * Math.PI / 180) < Math.sin(138 * Math.PI / 180));
-  assert.ok(adjustElevation(42, 2) > 42);
-  assert.ok(adjustElevation(138, 2) < 138);
-  assert.equal(pullbackAim(42, 1, 100, 100, 0).power, 0);
+test('pullback direction depends only on the inverse drag vector in every quadrant', () => {
+  for (const anchorAngle of [42, 138, -30, 220]) {
+    for (const [x, y, angle] of [[100, 100, 45], [100, -100, -45], [-100, 100, 135], [-100, -100, 225], [100, 0, 0], [-100, 0, 180]]) {
+      const result = pullbackAim(x, y, anchorAngle);
+      assert.ok(Math.abs(result.angle - angle) < 1e-8);
+      assert.equal(result.power, 50);
+    }
+    assert.equal(pullbackAim(0, 100, anchorAngle).angle, 90);
+    assert.equal(pullbackAim(0, -100, anchorAngle).angle, -90);
+    assert.equal(pullbackAim(0, 100, anchorAngle).power, 0);
+    assert.equal(pullbackAim(0, 0, anchorAngle).angle, anchorAngle);
+    assert.equal(pullbackAim(0, 0, anchorAngle).power, 0);
+    assert.equal(pullbackAim(3, 100, anchorAngle).power, 0);
+  }
+});
+
+test('keyboard aiming advances at 70 degrees per second regardless of update rate or facing', () => {
+  for (const frames of [5, 30, 120]) {
+    for (const [initial, expected] of [[0, 35], [180, 145]]) {
+      let angle = initial;
+      for (let i = 0; i < frames; i++) angle = adjustElevation(angle, RULES.aimDegreesPerSecond * 0.5 / frames);
+      assert.ok(Math.abs(angle - expected) < 1e-8);
+    }
+  }
+  assert.equal(adjustElevation(85, RULES.aimDegreesPerSecond), 89.9);
 });
 
 test('flag poles and cloth share physical cover geometry and only accept vertical or diagonal tilt', t => {
@@ -394,6 +436,17 @@ test('flag poles and cloth share physical cover geometry and only accept vertica
   assert.equal(makeMatchFrame(game).barriers[0].tilt, 1);
   game.damageBarrier(flag.colliders[1].handle, 30);
   assert.equal(game.barriers.length, 0);
+});
+
+test('physics maintains its 60 Hz step count at 10 FPS and bounds catch-up after a stall', t => {
+  const game = fixture(t);
+  const steps = game.physicsSteps;
+  for (let i = 0; i < 10; i++) game.update(0.1);
+  assert.ok(Math.abs(game.physicsSteps - steps - 60) <= 1);
+  const beforeStall = game.physicsSteps;
+  game.update(1);
+  assert.ok(game.physicsSteps - beforeStall <= 16);
+  assert.ok(Math.abs(game.timeLeft - (RULES.turnSeconds - 2)) < 1e-8);
 });
 
 test('low frame rates cannot stretch the three-second retreat or the ordinary turn clock', t => {

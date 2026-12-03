@@ -634,7 +634,8 @@ export class GameUI {
 
   render(state) {
     const previousPhase = this.state?.phase;
-    const wasMoving = previousPhase === 'aiming' && this.state?.canMove !== false && !this.state?.pausedLocally;
+    const wasMoving = (this.state?.canQueueMovement ?? (previousPhase === 'aiming' && this.state?.canMove !== false))
+      && !this.state?.pausedLocally;
     const wasPaused = !this.pauseLayer.hidden;
     this.state = state;
     const turnKey = state.phase === 'menu' ? null : String(state.turn) + ':' + state.active?.id;
@@ -648,7 +649,7 @@ export class GameUI {
     const aiming = phaseAiming && canControl && !this.hud.hidden;
     this.shell.classList.toggle('is-waiting', networkOnline && phaseAiming && !canControl);
     if (!aiming) this.setAttackGesture(false);
-    const moving = phaseAiming && state.canMove !== false && !state.pausedLocally && !this.hud.hidden;
+    const moving = (state.canQueueMovement ?? (phaseAiming && state.canMove !== false)) && !state.pausedLocally && !this.hud.hidden;
     if (wasMoving && !moving) this.callbacks.onMove?.(0);
     if (!wasPaused && !this.pauseLayer.hidden) {
       this.pauseLayer.querySelector('.modal-card').scrollTop = 0;

@@ -4,11 +4,13 @@ export const RULES = Object.freeze({
   worldBottom: -8,
   gravity: -14,
   fixedStep: 1 / 60,
+  maxPhysicsFrame: 0.25,
   turnSeconds: 25,
   unitsPerTeam: 4,
   maxHealth: 100,
   retreatSeconds: 3,
   chargePerSecond: 65,
+  aimDegreesPerSecond: 70,
   targetDistance: 5,
   speed: 4.8,
   jumpSpeed: 8.6,
@@ -105,11 +107,12 @@ export function adjustElevation(angle, delta, facing = aimFacing(angle)) {
   const next = Math.max(-89.9, Math.min(89.9, pitch + delta));
   return facing === 1 ? next : 180 - next;
 }
-export function pullbackAim(pitch, facing, startY, y, horizontal) {
-  const side = Math.abs(horizontal) >= 4 ? Math.sign(horizontal) : facing;
-  const elevation = Math.max(-89.9, Math.min(89.9, pitch + (y - startY) * 0.4));
-  return { angle: side === 1 ? elevation : 180 - elevation,
-    power: Math.abs(horizontal) >= 4 ? Math.min(100, Math.abs(horizontal) / 2) : 0, facing: side };
+export function pullbackAim(horizontal, vertical, anchorAngle) {
+  // The inverse pointer vector in world coordinates defines the shot direction.
+  let angle = horizontal || vertical ? Math.atan2(vertical, horizontal) * 180 / Math.PI : anchorAngle;
+  if (angle < -90) angle += 360;
+  return { angle, power: Math.abs(horizontal) >= 4 ? Math.min(100, Math.abs(horizontal) / 2) : 0,
+    facing: horizontal ? Math.sign(horizontal) : aimFacing(angle) };
 }
 
 export const validPlatformTilt = (kind, tilt = 0) =>

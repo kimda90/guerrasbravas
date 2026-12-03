@@ -139,7 +139,8 @@ for (const { shotDirection, direction } of [
 
     await page.mouse.move(700 - direction * 120, 400, { steps: 5 });
     const charged = await snapshot(page);
-    expect(charged.angle).toBeCloseTo(direction > 0 ? verticalPitch : 180 - verticalPitch, 6);
+    const directAngle = Math.atan2(-60, direction * 120) * 180 / Math.PI;
+    expect(charged.angle).toBeCloseTo(directAngle < -90 ? directAngle + 360 : directAngle, 5);
     expect(Math.cos(charged.angle * Math.PI / 180) * direction).toBeGreaterThan(0);
     expect(charged.power).toBeCloseTo(60, 0);
     expect(charged.phase).toBe('aiming');
@@ -337,10 +338,16 @@ test('arrow keys raise/lower the target and Space charges until release, Enter j
   await startMatch(page);
   await expect.poll(async () => (await snapshot(page)).aimTarget.visible).toBe(true);
   const before = await snapshot(page);
-  await page.keyboard.press('ArrowUp');
-  await expect.poll(async () => (await snapshot(page)).aimTarget.y).toBeGreaterThan(before.aimTarget.y);
-  await page.keyboard.press('ArrowDown');
-  await expect.poll(async () => (await snapshot(page)).angle).toBeCloseTo(before.angle, 5);
+  const pitch = angle => Math.cos(angle * Math.PI / 180) < 0 ? 180 - angle : angle;
+  await page.keyboard.down('ArrowUp');
+  await expect.poll(async () => pitch((await snapshot(page)).angle)).toBeGreaterThan(pitch(before.angle) + 5);
+  await page.keyboard.up('ArrowUp');
+  const raised = await snapshot(page);
+  await page.waitForTimeout(150);
+  expect((await snapshot(page)).angle).toBeCloseTo(raised.angle, 5);
+  await page.keyboard.down('ArrowDown');
+  await expect.poll(async () => pitch((await snapshot(page)).angle)).toBeLessThan(pitch(raised.angle) - 5);
+  await page.keyboard.up('ArrowDown');
   await page.keyboard.down('Space');
   await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(15);
   expect((await snapshot(page)).projectile).toBe(false);
@@ -348,6 +355,26 @@ test('arrow keys raise/lower the target and Space charges until release, Enter j
   await page.keyboard.up('Space');
   await expect.poll(async () => (await snapshot(page)).active.acted).toBe(true);
   expect((await snapshot(page)).timeLeft).toBeLessThanOrEqual(3);
+});
+
+test('holding a movement key through attack resolution resumes movement in the retreat', async ({ page }) => {
+  await startMatch(page, 2, true);
+  await page.locator('#inventory-toggle').click();
+  await page.locator('[data-weapon="stick"]').click();
+  const before = await snapshot(page);
+  await page.keyboard.down('Space');
+  await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(10);
+  await page.keyboard.down('d');
+  try {
+    await page.keyboard.up('Space');
+    await expect.poll(async () => (await snapshot(page)).active.acted).toBe(true);
+    await expect.poll(async () => (await snapshot(page)).phase, { timeout: 15_000 }).toBe('aiming');
+    const retreat = await snapshot(page);
+    expect(retreat.turn).toBe(before.turn);
+    await expect.poll(async () => (await snapshot(page)).active.x).toBeGreaterThan(retreat.active.x + 0.1);
+  } finally {
+    await page.keyboard.up('d');
+  }
 });
 
 test('canceling a keyboard charge prevents a shot when Space is released', async ({ page }) => {
