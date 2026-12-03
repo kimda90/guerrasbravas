@@ -137,3 +137,5 @@ El objetivo es comprobar que buscar recursos y permanecer en formación resultan
 - Valores definitivos de curación, movilidad, vulnerabilidad y protección.
 
 Estas preguntas conservan los límites de lo definido en la conversación. No son sistemas implementados ni decisiones ya aprobadas.
+
+**Revisión de puntería:** sin consumir cigarros locos solo se muestra un cono de potencia, sin predecir la parábola. El consumible habilita la trayectoria balística hasta la primera colisión o el límite del cálculo.

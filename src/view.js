@@ -289,8 +289,15 @@ export class GameView {
     this.trajectory.renderOrder = 20;
     this.trajectory.frustumCulled = false;
     this.scene.add(this.trajectory);
-    this.selection = new THREE.Mesh(new THREE.RingGeometry(0.955, 1.025, 96),
-      new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0.88, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    this.aimCone = new THREE.Mesh(
+      new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, -0.5, 0, 1, 0.5, 0], 3)),
+      new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    this.aimCone.renderOrder = 19;
+    this.aimCone.visible = false;
+    this.aimCone.frustumCulled = false;
+    this.scene.add(this.aimCone);
+    this.selection = new THREE.Mesh(new THREE.CircleGeometry(1, 96),
+      new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthTest: true, depthWrite: false }));
     this.placementRange = new THREE.Mesh(new THREE.RingGeometry(0.984, 1.016, 96),
       new THREE.MeshBasicMaterial({ color: '#e9f5fb', transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
     this.placementRange.visible = false;
@@ -425,17 +432,21 @@ export class GameView {
     aura.scale.y = 1.15;
     aura.visible = false;
     group.add(aura);
-    const buffDot = mesh(group, new THREE.OctahedronGeometry(0.12, 0), '#a9f2b5', 0.76, 1.73, 0.5, { emissive: '#a9f2b5', emissiveIntensity: 0.5 });
-    buffDot.visible = false;
-    const effectDot = mesh(group, new THREE.OctahedronGeometry(0.11, 0), '#f5f1db', 1.02, 1.73, 0.5);
+    const effectDot = mesh(group, new THREE.OctahedronGeometry(0.11, 0), '#f5f1db', 1.4, 1.97, 0.5);
     effectDot.visible = false;
-    const buffSecond = mesh(group, new THREE.OctahedronGeometry(0.15, 0), '#a9f2b5', 1.08, 1.97, 0.5, { emissive: '#a9f2b5', emissiveIntensity: 0.6 });
-    buffDot.position.set(0.76, 1.97, 0.5);
-    buffDot.scale.setScalar(1.25);
-    buffSecond.visible = false;
-    effectDot.position.set(1.4, 1.97, 0.5);
-    group.userData = { rig, legs, arms, fill, bar, marker, aura, buffDot, buffSecond, effectDot, width, held, heldKind, team,
-      movementBar, movementFill, nameCanvas, nameTexture, nameLabel, displayedName: null };
+    const buffCanvas = document.createElement('canvas');
+    buffCanvas.width = 320; buffCanvas.height = 72;
+    const buffTexture = new THREE.CanvasTexture(buffCanvas);
+    buffTexture.colorSpace = THREE.SRGBColorSpace;
+    const buffLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: buffTexture, transparent: true, depthTest: false, depthWrite: false }));
+    buffLabel.position.set(0, 2.64, 0.7);
+    buffLabel.scale.set(3.6, 0.81, 1);
+    buffLabel.renderOrder = 30;
+    buffLabel.visible = false;
+    group.add(buffLabel);
+    group.userData = { rig, legs, arms, fill, bar, marker, aura, effectDot, width, held, heldKind, team,
+      movementBar, movementFill, nameCanvas, nameTexture, nameLabel, displayedName: null,
+      buffCanvas, buffTexture, buffLabel, displayedBuff: '' };
     group.position.z = 1.8;
     this.scene.add(group);
     return group;
@@ -458,7 +469,7 @@ export class GameView {
     data.fill.position.x = -(1 - health) * 0.54;
     data.fill.material.color.set(health > 0.55 ? '#b0e79a' : health > 0.25 ? '#ffd36a' : '#ef7465');
     data.marker.visible = Boolean(state.active);
-    data.marker.position.y = 2.92 + Math.sin(time * 4) * 0.08;
+    data.marker.position.y = (state.buff > 0 ? 3.48 : 2.92) + Math.sin(time * 4) * 0.08;
     data.movementBar.visible = Boolean(state.active);
     const remaining = THREE.MathUtils.clamp((state.movement ?? 0) / (state.maxMovement || RULES.movement), 0, 1);
     data.movementFill.scale.x = Math.max(0.001, remaining);
@@ -473,10 +484,18 @@ export class GameView {
       data.nameTexture.needsUpdate = true;
     }
     data.aura.visible = Boolean(state.shield > 0);
-    data.buffDot.visible = Boolean(state.buff > 0);
-    if (data.buffDot.visible) data.buffDot.rotation.z = time;
-    data.buffSecond.visible = (state.neighbors ?? (state.buff >= 0.15 ? 2 : 0)) >= 2;
-    if (data.buffSecond.visible) data.buffSecond.rotation.z = -time;
+    const bonus = Math.round((state.buff || 0) * 100);
+    const buffText = bonus ? `+${bonus}% ATK  +${bonus}% DEF` : '';
+    data.buffLabel.visible = Boolean(buffText);
+    if (data.displayedBuff !== buffText) {
+      data.displayedBuff = buffText;
+      const ctx = data.buffCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 320, 72);
+      ctx.font = 'bold 30px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6; ctx.strokeStyle = '#172c39'; ctx.fillStyle = '#a9f2b5';
+      ctx.strokeText(buffText, 160, 36); ctx.fillText(buffText, 160, 36);
+      data.buffTexture.needsUpdate = true;
+    }
     data.effectDot.visible = Boolean(state.effect);
     if (data.effectDot.visible) data.effectDot.material.color.set(state.effect === 'smoke' ? '#b7a4dc' : '#f9efcb');
     if (state.weapon) this.setHeldItem(group, state.weapon);
@@ -656,10 +675,18 @@ export class GameView {
     this.trajectory.material.color.set(color);
   }
 
+  setAimGuide(guide) {
+    this.aimCone.visible = Boolean(guide);
+    if (!guide) return;
+    this.aimCone.position.set(guide.x, guide.y, 4.2);
+    this.aimCone.rotation.z = guide.angle;
+    this.aimCone.scale.set(guide.length, guide.width, 1);
+  }
+
   setSelection(position, radius = RULES.allyRadius, color = C.gold) {
     this.selection.visible = Boolean(position);
     if (!position) return;
-    this.selection.position.set(position.x, position.y, 3.5);
+    this.selection.position.set(position.x, position.y + RULES.unitHalfHeight, 2.05);
     this.selection.scale.set(radius, radius, 1);
     this.selection.material.color.set(color);
   }
@@ -818,6 +845,7 @@ export class GameView {
   render(dt = 1 / 60) {
     dt = Math.min(Math.max(dt, 0), 0.1);
     this.clock += dt;
+    this.selection.material.opacity = 0.225 + 0.075 * Math.sin(this.clock * 3);
     const smooth = 1 - Math.exp(-dt * 7);
     this.camera.position.x += (this.targetCenter.x - this.camera.position.x) * smooth;
     this.camera.position.y += (this.targetCenter.y - this.camera.position.y) * smooth;

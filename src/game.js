@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier2d-compat';
-import { RULES, TEAMS, WEAPONS, CONSUMABLES, ITEMS, initialInventory, PLATFORMS, projectileSpeed, projectilePoint, windAcceleration } from './config.js';
+import { RULES, TEAMS, WEAPONS, CONSUMABLES, ITEMS, initialInventory, PLATFORMS, projectileSpeed, projectilePoint, windAcceleration, aimGuide } from './config.js';
 import { Terrain } from './terrain.js';
 import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, isAlive, nextLivingTeam, spendItem, canPlacePlatform, crateTouchesUnit } from './rules.js';
 
@@ -50,6 +50,7 @@ export class Game {
     this.effectSerial = 0;
     this.effectEvents = [];
     this.setTrajectory([]);
+    this.view.setAimGuide?.(null);
     this.units = [];
     this.loot = [];
     this.barriers = [];
@@ -112,7 +113,7 @@ export class Game {
     }
   }
 
-  nextWind() { return Math.round((Math.random() * 2 - 1) * RULES.maxWind * 10) / 10; }
+  nextWind() { return Math.round((Math.random() * 2 - 1) * RULES.maxWind * 10) / 10 || 0; }
 
   teamFor(id) { return this.teams.find(team => team.id === id); }
 
@@ -309,8 +310,7 @@ export class Game {
       const target = hit ? this.colliderUnits.get(hit.collider.handle) : null;
       if (target) this.damage(target, weapon.damage, this.attackBonus, { x: direction.x * weapon.push, y: 1 }, false, unit.teamId);
       if (hit) this.damageBarrier(hit.collider.handle, weapon.damage);
-      this.setTrajectory([origin, endpoint], '#ffdf87');
-      this.rayFade = 0.18;
+      // The actual impact is shown with particles, not a predictive trajectory.
       this.view.burst(endpoint.x, endpoint.y, '#ffe3a5', 8);
       this.emit('impact', { weapon: weapon.id, x: endpoint.x, y: endpoint.y, color: '#ffe3a5', count: 8 });
     } else if (weapon.type === 'melee') {
@@ -489,9 +489,8 @@ export class Game {
     this.phase = 'aiming';
     this.timeLeft = RULES.turnSeconds;
     this.activate(unit);
-    this.turnMessage = `Turno de ${team.name}`;
+    this.turnMessage = '';
     this.emit('turn', { teamId: team.id });
-    this.ui.toast(this.turnMessage);
     this.refreshUi();
   }
 
@@ -504,6 +503,7 @@ export class Game {
     this.moveInput = 0;
     this.setTrajectory([]);
     this.view.setSelection(null, 0, '#ffffff');
+    this.view.setAimGuide?.(null);
     this.view.overview();
     this.emit('victory', { teamId: this.winner?.id ?? null });
     this.refreshUi();
@@ -660,6 +660,8 @@ export class Game {
     this.collectLoot();
   }
 
+  turnExhausted() { return this.active?.acted && this.active.movement <= 0.01; }
+
   update(dt) {
     dt = Math.min(dt, 0.08);
     this.clock += dt;
@@ -681,7 +683,7 @@ export class Game {
       if (this.phase === 'aiming') {
         this.timeLeft = Math.max(0, this.timeLeft - dt);
         const livingTeams = new Set(this.units.filter(isAlive).map(unit => unit.teamId));
-        if (this.timeLeft === 0 || !isAlive(this.active) || livingTeams.size < 2) this.skip();
+        if (this.timeLeft === 0 || !isAlive(this.active) || livingTeams.size < 2 || this.turnExhausted()) this.skip();
       } else if (this.phase === 'resolving' && !this.projectile) {
         this.resolveTimer -= dt;
         if (this.resolveTimer <= 0) {
@@ -689,21 +691,19 @@ export class Game {
             && Math.hypot(unit.body.linvel().x, unit.body.linvel().y) < 0.35);
           // Let falling units finish resolving, with at most three extra seconds.
           if (settled || this.resolveTimer <= -3) {
-            if (this.endAfterResolve || this.timeLeft <= 0 || !isAlive(this.active)) {
+            if (this.endAfterResolve || this.timeLeft <= 0 || !isAlive(this.active) || this.turnExhausted()) {
+              // A flag can break and trigger another fall before the turn advances.
+              this.endAfterResolve = true;
               if (this.breakOccupiedFlags()) this.resolveTimer = 0.5;
               else this.finishTurn();
             } else if (!this.checkVictory()) {
               this.phase = 'aiming';
-              this.turnMessage = 'Podés moverte o pasar el turno';
+              this.turnMessage = '';
               this.refreshUi();
             }
           }
         }
       }
-    }
-    if (this.rayFade > 0) {
-      this.rayFade -= dt;
-      if (this.rayFade <= 0) this.setTrajectory([]);
     }
     this.drawUnits();
     for (const item of this.loot) {
@@ -737,10 +737,10 @@ export class Game {
   }
 
   updateTrajectory() {
-    if (this.phase !== 'aiming' || !isAlive(this.active)) return;
     const weapon = ITEMS[this.selectedWeapon];
-    if (this.active.acted) { this.setTrajectory([]); return; }
-    if (weapon.type !== 'projectile' && weapon.type !== 'ray') { this.setTrajectory([]); return; }
+    const guide = this.phase === 'aiming' ? aimGuide(this.active, weapon, this.angle, this.power) : null;
+    this.view.setAimGuide?.(guide && !guide.trajectory ? guide : null);
+    if (!guide?.trajectory) { this.setTrajectory([]); return; }
     const direction = this.shotVector(), origin = this.shotOrigin();
     const points = [origin];
     if (weapon.type === 'projectile' && this.power === 0) {
@@ -753,7 +753,7 @@ export class Game {
       points.push({ x: origin.x + direction.x * distance, y: origin.y + direction.y * distance });
     } else {
       const speed = projectileSpeed(weapon, this.power);
-      const limit = this.active.effect === 'smoke' ? 100 : 18;
+      const limit = 100;
       for (let i = 1; i <= limit; i += 1) {
         const t = i * 0.065;
         const point = projectilePoint(origin, direction, speed, this.wind, weapon, t);
@@ -764,7 +764,7 @@ export class Game {
         if (hit || point.y < this.waterY || point.x < 0 || point.x > 88) break;
       }
     }
-    this.setTrajectory(points, this.active.effect === 'smoke' ? '#bcdfba' : '#fff0c4');
+    this.setTrajectory(points, '#bcdfba');
   }
 
   snapshot() {

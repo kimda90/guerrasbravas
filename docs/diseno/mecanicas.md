@@ -45,7 +45,7 @@ Tener más unidades proporciona más posiciones desde las que actuar, pero no m�
 4. **Elegir arma o herramienta.** El inventario disponible incluye los objetos propios y los de aliados que estén directamente cerca en ese momento.
 5. **Apuntar.** Mantener el botón izquierdo inicia una carga en 0. El arrastre horizontal elige el lado opuesto para el tiro y la distancia al clic determina la potencia. Volver hacia ese punto reduce la carga; cruzarlo invierte el tiro. Arrastrar arriba o abajo ajusta la elevación independientemente de la carga y conserva ese ajuste al invertir el lado.
 6. **Ejecutar una acción principal.** Soltar el botón izquierdo con carga ejecuta una vez el ataque o herramienta y termina la intervención del jugador. Soltar en 0 no consume munición ni termina el turno. Esc cancela la preparación. Los deslizadores y el botón de acción siguen disponibles.
-7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas. Después, la unidad activa puede usar el movimiento restante. Pasar turno o agotar el reloj cierra la activación.
+7. **Resolver el resultado.** Impactos, daño, empujes, destrucción y caídas. Después, la unidad activa puede usar el movimiento restante. Pasar turno, agotar el reloj o agotar ambas acciones (movimiento y acción principal) cierra la activación.
 
 El consumible conserva la acción principal. La bandera y la valla son plataformas colocables con el mouse que sí consumen esa acción. Recoger una entrega no consume el ataque. Un consumible recogido después de comenzar a moverse queda disponible para una activación posterior.
 
@@ -188,3 +188,9 @@ La silla se propuso como objeto emblemático; la destrucción genera oportunidad
 - Ajustar balance del viento y decidir materiales, derrumbes y presión de cierre.
 - Validar el costo de movimiento, salto y comportamiento de cámara con el mapa amplio.
 
+
+### Revisión: turno y HUD compacto
+
+La activación se cierra automáticamente al agotar la única acción principal y el movimiento disponible. Se esperan los impactos y caídas antes de pasar al siguiente personaje. También se puede pasar voluntariamente desde el selector de unidades integrado al marcador.
+
+El HUD de transmisión está arriba a la izquierda, con los nombres de las unidades. El inventario se abre con clic derecho, I o el botón de inventario y aparece junto a la unidad activa, dentro de los límites de la pantalla. Se cierra al iniciar un ataque o cambiar de unidad. Se retiran los deslizadores y el botón de lanzamiento: apuntar y disparar con arrastre y liberación funciona también en pantalla táctil. El cono crece con la carga, sin predecir la trayectoria; solo el efecto de cigarrillos locos muestra la trayectoria balística. El círculo de aguante usa relleno pulsante de 15 a 30% y los indicadores muestran explícitamente ATK y DEF.

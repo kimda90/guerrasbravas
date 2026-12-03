@@ -1,8 +1,8 @@
 import Peer from 'peerjs';
 import { WEAPONS, CONSUMABLES } from './config.js';
 
-const PREFIX = 'guerras-bravas-v2-';
-const CHANNEL = 'guerras-bravas-v2';
+const PREFIX = 'guerras-bravas-v3-';
+const CHANNEL = 'guerras-bravas-v3';
 const MAX_PLAYERS = 4;
 const CONNECT_TIMEOUT = 15_000;
 const HEARTBEAT = 5_000;

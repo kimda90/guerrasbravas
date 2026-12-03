@@ -5,7 +5,7 @@ import RAPIER from '@dimforge/rapier2d-compat';
 import { Game } from '../src/game.js';
 import { applyPlayerCommand } from '../src/commands.js';
 import { makeMatchFrame } from '../src/match-frame.js';
-import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint } from '../src/config.js';
+import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint, aimGuide } from '../src/config.js';
 
 await RAPIER.init();
 
@@ -300,4 +300,76 @@ test('a fence stays after the active unit ends its turn on top', t => {
   settle(game);
   assert.equal(game.barriers.length, 1);
   assert.equal(game.barriers[0].kind, 'barrier');
+});
+
+test('exhausting movement before the attack automatically advances only after resolution', t => {
+  const game = fixture(t), unit = game.active, turn = game.turnSerial;
+  unit.movement = 0;
+  game.update(RULES.fixedStep);
+  assert.equal(game.turnSerial, turn, 'movement alone does not end the turn');
+  game.selectWeapon('stick');
+  game.fire();
+  assert.equal(game.phase, 'resolving');
+  game.update(RULES.fixedStep);
+  assert.equal(game.turnSerial, turn);
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+});
+
+test('exhausting movement after placing a tool automatically closes the same turn', t => {
+  const game = fixture(t), unit = game.active, turn = game.turnSerial;
+  game.selectWeapon('flag');
+  assert.equal(game.placePlatform('flag', { x: unit.x, y: unit.y + 2.5 }), true);
+  assert.equal(game.turnSerial, turn);
+  unit.movement = 0;
+  game.update(RULES.fixedStep);
+  assert.equal(game.phase, 'resolving');
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+});
+
+test('auto close waits for a flag to break and its occupant to fall', t => {
+  const game = fixture(t), unit = game.active, turn = game.turnSerial;
+  game.selectWeapon('flag');
+  const p = { x: unit.x, y: unit.y + 2.5 };
+  assert.equal(game.placePlatform('flag', p), true);
+  unit.body.setTranslation({ x: p.x, y: p.y + 0.09 + RULES.unitHalfHeight }, true);
+  unit.body.setLinvel({ x: 0, y: 0 }, true);
+  Object.assign(unit, unit.body.translation());
+  unit.grounded = true;
+  unit.movement = 0;
+  game.update(RULES.fixedStep);
+  for (let i = 0; i < 240 && game.barriers.length; i++) game.update(RULES.fixedStep);
+  assert.equal(game.barriers.length, 0);
+  assert.equal(game.turnSerial, turn, 'breaking support must precede advancement');
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+});
+
+test('normal aim shows a power-scaled cone; smoke replaces it with trajectory', t => {
+  const game = fixture(t), unit = game.active;
+  game.selectWeapon('chair');
+  const weapon = ITEMS.chair;
+  const low = aimGuide(unit, weapon, 42, 15), high = aimGuide(unit, weapon, 42, 85);
+  assert.ok(high.length > low.length && high.width > low.width);
+  assert.equal(high.trajectory, false);
+  game.updateTrajectory();
+  assert.equal(game.trajectory.points.length, 0);
+  unit.effect = 'smoke';
+  assert.equal(aimGuide(unit, weapon, 42, 85).trajectory, true);
+  game.updateTrajectory();
+  assert.ok(game.trajectory.points.length > 1);
+  unit.acted = true;
+  game.updateTrajectory();
+  assert.equal(game.trajectory.points.length, 0);
+  assert.equal(aimGuide(unit, weapon, 42, 85), null);
+});
+
+test('calm wind is canonical positive zero on the host and in JSON snapshots', t => {
+  const game = fixture(t);
+  t.mock.method(Math, 'random', () => 0.499);
+  game.wind = game.nextWind();
+  assert.equal(Object.is(game.wind, -0), false);
+  assert.equal(game.wind, 0);
+  assert.equal(JSON.parse(JSON.stringify(makeMatchFrame(game))).ui.wind, game.wind);
 });
