@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { RULES, PLATFORMS } from './config.js';
+import { RULES, PLATFORMS, platformParts, platformRotation } from './config.js';
 
 const C = {
   ink: '#24313d', soil: '#9e6241', cream: '#fff3d5', gold: '#ffcf54',
@@ -314,10 +314,15 @@ export class GameView {
     this.placementRange.visible = false;
     this.placementRange.renderOrder = 11;
     this.scene.add(this.placementRange);
-    this.placementPreview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ color: '#98e6a4', transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    this.placementPreview = new THREE.Group();
+    const previewMaterial = new THREE.MeshBasicMaterial({ color: '#98e6a4', transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+    this.placementPreview.userData.material = previewMaterial;
+    for (let i = 0; i < 2; i++) {
+      const part = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), previewMaterial);
+      part.renderOrder = 12;
+      this.placementPreview.add(part);
+    }
     this.placementPreview.visible = false;
-    this.placementPreview.renderOrder = 12;
     this.scene.add(this.placementPreview);
     this.selection.renderOrder = 10;
     this.selection.visible = false;
@@ -515,12 +520,21 @@ export class GameView {
     data.rig.add(data.held);
   }
 
-  createPlatform(kind, color = C.gold) {
+  createPlatform(kind, color = C.gold, teamColor = '#20314b', pattern = 'band') {
     const group = new THREE.Group(), size = PLATFORMS[kind];
     if (kind === 'flag') {
       box(group, size.width, size.height, 0.28, '#a88753');
-      box(group, size.width * 0.72, 0.045, 0.46, color, -0.22, 0.12, 0.06);
-      box(group, 0.13, 0.16, 0.4, '#ece6cf', -size.width / 2 + 0.12, 0, 0);
+      const cloth = platformParts(kind)[1];
+      box(group, cloth.width, cloth.height, 0.09, teamColor, cloth.x, cloth.y, 0.06);
+      if (pattern === 'stripes') {
+        for (const dx of [-0.46, 0, 0.46]) box(group, 0.18, cloth.height, 0.015, color, cloth.x + dx, cloth.y, 0.115);
+      } else if (pattern === 'halves') {
+        box(group, cloth.width / 2, cloth.height, 0.015, color, cloth.x + cloth.width / 4, cloth.y, 0.115);
+      } else if (pattern === 'sash') {
+        const sash = box(group, 0.22, 1.15, 0.015, color, cloth.x, cloth.y, 0.115);
+        sash.rotation.z = -0.6;
+      } else box(group, cloth.width, cloth.height * 0.3, 0.015, color, cloth.x, cloth.y, 0.115);
+      box(group, 0.22, 0.12, 0.32, '#ece6cf', 0, size.height / 2 - 0.06, 0);
     } else {
       for (const x of [-0.64, 0.64]) box(group, 0.12, 1.2, 0.17, '#6a858c', x, 0, 0);
       for (const y of [-0.45, 0, 0.51]) box(group, 1.4, 0.18, 0.32, '#e0b750', 0, y, 0);
@@ -538,8 +552,13 @@ export class GameView {
     this.placementRange.scale.set(RULES.placementRadius, RULES.placementRadius, 1);
     if (!point) return;
     this.placementPreview.position.set(point.x, point.y, 4.3);
-    this.placementPreview.scale.set(size.width, size.height, 1);
-    this.placementPreview.material.color.set(valid ? '#91e7a1' : '#ef6556');
+    this.placementPreview.rotation.z = platformRotation(point.tilt);
+    const parts = platformParts(kind);
+    this.placementPreview.children.forEach((child, index) => {
+      const part = parts[index]; child.visible = Boolean(part);
+      if (part) { child.position.set(part.x, part.y, 0); child.scale.set(part.width, part.height, 1); }
+    });
+    this.placementPreview.userData.material.color.set(valid ? '#91e7a1' : '#ef6556');
   }
 
   createProp(kind, color = C.gold) {

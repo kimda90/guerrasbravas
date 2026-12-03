@@ -28,7 +28,7 @@ export function makeMatchFrame(game, acks = {}, feedback = {}) {
       rotation: projectile.body.rotation(), angvel: projectile.body.angvel(), kind: projectile.weapon.id,
       color: game.teamFor(game.units.find(unit => unit.id === projectile.shooterId).teamId).accent } : null,
     loot: game.loot.map(item => ({ id: item.id, kind: item.kind, ...bodyPose(item.body) })),
-    barriers: game.barriers.map(({ id, x, y, health, kind, color }) => ({ id, x, y, health, kind, color })),
+    barriers: game.barriers.map(({ id, x, y, health, kind, color, tilt, teamColor, pattern }) => ({ id, x, y, health, kind, color, tilt, teamColor, pattern })),
     hazards: game.hazards.map(({ id, x, y }) => ({ id, x, y })),
     trajectory: game.trajectory, events: game.effectEvents.slice(), acks: { ...acks }, feedback: { ...feedback },
   };

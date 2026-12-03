@@ -36,7 +36,7 @@ const canControl = (current = state()) => canMove(current) && !pendingAction;
 
 function renderState(current = state()) {
   if (!current) return;
-  ui.render({ ...current, canControl: canControl(current), networkOnline: online(), pausedLocally,
+  ui.render({ ...current, canMove: canMove(current), canControl: canControl(current), networkOnline: online(), pausedLocally,
     localTeamId: online() ? myTeam() : null, localPlayerId: network?.id || '', players: matchPlayers });
 }
 
@@ -107,7 +107,7 @@ function placeAt(point) {
   const current = state(), kind = placementKind(current);
   if (!kind) return;
   if (!validPlacement(kind, point, current)) { ui.toast('Buscá un espacio libre dentro del círculo.'); return; }
-  dispatch({ type: 'place', weapon: kind, x: point.x, y: point.y });
+  dispatch({ type: 'place', weapon: kind, x: point.x, y: point.y, tilt: point.tilt ?? 0 });
   updatePlacement(null);
 }
 
@@ -296,7 +296,14 @@ try {
     const current = state();
     if (gesture || keyCharge) return;
     if (event.button === 0 && placementKind(current)) {
-      event.preventDefault(); placeAt(view.screenToWorld(event.clientX, event.clientY)); return;
+      if (!event.isPrimary && event.pointerType !== 'mouse') return;
+      event.preventDefault();
+      const point = view.screenToWorld(event.clientX, event.clientY);
+      if (placementKind(current) === 'barrier') { placeAt(point); return; }
+      gesture = { type: 'flag', pointerId: event.pointerId, point, x: event.clientX, turn: current.turn, unit: current.active.id };
+      updatePlacement({ ...point, tilt: 0 }, current);
+      canvas.setPointerCapture(event.pointerId);
+      return;
     }
     // Mouse, touch and pen use the same pull-back gesture.
     if (!event.isPrimary && event.pointerType !== 'mouse') return;
@@ -324,18 +331,29 @@ try {
     if (gesture.type === 'pan') {
       view.panByPixels(event.clientX - gesture.x, event.clientY - gesture.y);
       gesture.x = event.clientX; gesture.y = event.clientY;
+    } else if (gesture.type === 'flag') {
+      const dx = event.clientX - gesture.x;
+      updatePlacement({ ...gesture.point, tilt: Math.abs(dx) < 16 ? 0 : Math.sign(dx) });
     } else if (canFinishAttack()) updateAttack(event);
     else cancelGesture();
   });
   canvas.addEventListener('pointerup', event => {
     if (!gesture || event.pointerId !== gesture.pointerId) return;
+    if (gesture.type === 'flag') {
+      const current = state(), dx = event.clientX - gesture.x;
+      const point = { ...gesture.point, tilt: Math.abs(dx) < 16 ? 0 : Math.sign(dx) };
+      const allowed = event.button === 0 && placementKind(current) === 'flag' && gesture.turn === current.turn && gesture.unit === current.active.id;
+      cancelGesture();
+      if (allowed) placeAt(point);
+      return;
+    }
     if (event.button === 0) updateAttack(event);
     const shouldFire = event.button === 0 && canFinishAttack() && state().power > 0;
     cancelGesture();
     if (shouldFire) fire();
   });
   ui.shell.addEventListener('contextmenu', event => { if (!canUseCamera()) return; event.preventDefault(); cancelGesture(); ui.toggleInventory(); });
-  canvas.addEventListener('pointerleave', () => updatePlacement(null));
+  canvas.addEventListener('pointerleave', () => { if (gesture?.type !== 'flag') updatePlacement(null); });
   canvas.addEventListener('pointercancel', cancelGesture);
   canvas.addEventListener('lostpointercapture', cancelGesture);
   canvas.addEventListener('auxclick', event => { if (event.button === 1) event.preventDefault(); });
@@ -445,7 +463,7 @@ try {
     } else if (!turn && ['menu','victory'].includes(current?.phase)) lastTurn = '';
     updateCharge();
     updatePlacement(placementPoint, current);
-    if (gesture && (gesture.type === 'attack' ? !canFinishAttack() : !canUseCamera())) cancelGesture();
+    if (gesture && (gesture.type === 'attack' ? !canFinishAttack() : gesture.type === 'flag' ? placementKind(current) !== 'flag' || gesture.turn !== current.turn || gesture.unit !== current.active.id : !canUseCamera())) cancelGesture();
     view.render(dt);
     if (!ui.elements['inventory-panel'].hidden && current?.active) {
       const model = game.units.find(unit => unit.id === current.active.id)?.mesh;

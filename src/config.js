@@ -41,7 +41,7 @@ export const WEAPONS = [
   { id: 'bottle', name: 'Botella', tag: 'ZONA', type: 'projectile', mass: 0.75, damage: 16, push: 2.8, blast: 1.5, crater: 0, description: 'Hasta 16 de daño en un radio de 1,5. Deja una zona que causa 8 de daño una vez por personaje hasta la próxima ronda.' },
   { id: 'tire', name: 'Cubierta', tag: 'REBOTE', type: 'projectile', mass: 2.8, damage: 25, push: 6, blast: 1.3, crater: 0, description: 'Hasta 25 de daño y empuje. Rebota hasta tres veces antes de estallar al impactar contra terreno; una unidad detona el impacto. Poco sensible al viento.' },
   { id: 'drum', name: 'Bombo', tag: 'EMPUJE EN ÁREA', type: 'melee', damage: 10, push: 8.3, range: 5.5, description: 'Hasta 10 de daño por objetivo dentro de 5,5 hacia delante. Empuja a varios personajes.' },
-  { id: 'flag', name: 'Bandera', tag: 'PLATAFORMA', type: 'platform', description: 'Plataforma horizontal temporal. Colocala con el mouse a menos de 4,5 unidades. Se rompe si terminás tu turno apoyado sobre ella.' },
+  { id: 'flag', name: 'Bandera', tag: 'PLATAFORMA', type: 'platform', description: 'Asta vertical o inclinada con los colores de tu barra. Arrastrá de costado para inclinarla. Frena proyectiles y se rompe si terminás el turno encima.' },
   { id: 'barrier', name: 'Valla', tag: 'COBERTURA', type: 'barrier', description: 'Cobertura sólida y plataforma estable (45 de resistencia). Colocala con el mouse cerca de la unidad; podés terminar el turno encima.' },
 ];
 
@@ -65,7 +65,7 @@ export function initialInventory(index) {
 
 // Width and height match the actual solid collider and the placement preview.
 export const PLATFORMS = Object.freeze({
-  flag: { width: 2.8, height: 0.18, health: 20 },
+  flag: { width: 0.18, height: 2.8, health: 20 },
   barrier: { width: 1.4, height: 1.2, health: 45 },
 });
 
@@ -110,4 +110,26 @@ export function pullbackAim(pitch, facing, startY, y, horizontal) {
   const elevation = Math.max(-89.9, Math.min(89.9, pitch + (y - startY) * 0.4));
   return { angle: side === 1 ? elevation : 180 - elevation,
     power: Math.abs(horizontal) >= 4 ? Math.min(100, Math.abs(horizontal) / 2) : 0, facing: side };
+}
+
+export const validPlatformTilt = (kind, tilt = 0) =>
+  kind === 'flag' ? [-1, 0, 1].includes(tilt) : kind === 'barrier' && tilt === 0;
+
+// Tilt is the direction of the top of the pole, relative to vertical.
+export const platformRotation = tilt => -(tilt || 0) * Math.PI / 4;
+
+export function platformParts(kind) {
+  const size = PLATFORMS[kind];
+  if (!size) return [];
+  const parts = [{ x: 0, y: 0, width: size.width, height: size.height, type: 'pole' }];
+  if (kind === 'flag') parts.push({ x: 0.69, y: 0.84, width: 1.38, height: 1, type: 'cloth' });
+  return parts;
+}
+
+// This geometry is shared by physics, placement validation, preview and network rendering.
+export function platformBoxes(kind, point) {
+  const angle = platformRotation(point.tilt), cos = Math.cos(angle), sin = Math.sin(angle);
+  return platformParts(kind).map(part => ({ ...part, angle,
+    x: point.x + part.x * cos - part.y * sin,
+    y: point.y + part.x * sin + part.y * cos }));
 }

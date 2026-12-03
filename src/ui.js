@@ -105,7 +105,7 @@ const helpMarkup = `
     <div><kbd>ENTER</kbd><span>Saltar</span></div><div><kbd>↑ ↓</kbd><span>Mover la mira</span></div><div><kbd>ESPACIO</kbd><span>Mantené para cargar; soltá para disparar</span></div>
   </div>
   <p class="help-alternative">En pantalla táctil, arrastrá y soltá sobre el mapa para atacar. Usá las flechas para moverte. El tiempo limita el movimiento. Después de atacar o colocar una herramienta quedan hasta 3 segundos para moverte.</p>
-  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés correr y saltar sin límite de distancia durante el turno. Para banderas y vallas, elegí el objeto y hacé clic en un espacio cercano válido. No termines sobre una bandera.</p>
+  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés correr y saltar sin límite de distancia durante el turno. Para una valla, hacé clic en un espacio cercano válido. Para una bandera, hacé clic para colocarla vertical o arrastrá hacia un costado para inclinarla 45°. No termines sobre una bandera.</p>
 `;
 
 export class GameUI {
@@ -608,7 +608,7 @@ export class GameUI {
 
   render(state) {
     const previousPhase = this.state?.phase;
-    const wasControlling = previousPhase === 'aiming' && this.state?.canControl !== false && !this.state?.pausedLocally;
+    const wasMoving = previousPhase === 'aiming' && this.state?.canMove !== false && !this.state?.pausedLocally;
     const wasPaused = !this.pauseLayer.hidden;
     this.state = state;
     const turnKey = state.phase === 'menu' ? null : String(state.turn) + ':' + state.active?.id;
@@ -622,7 +622,8 @@ export class GameUI {
     const aiming = phaseAiming && canControl && !this.hud.hidden;
     this.shell.classList.toggle('is-waiting', networkOnline && phaseAiming && !canControl);
     if (!aiming) this.setAttackGesture(false);
-    if (wasControlling && !aiming) this.callbacks.onMove?.(0);
+    const moving = phaseAiming && state.canMove !== false && !state.pausedLocally && !this.hud.hidden;
+    if (wasMoving && !moving) this.callbacks.onMove?.(0);
     if (!wasPaused && !this.pauseLayer.hidden) {
       this.pauseLayer.querySelector('.modal-card').scrollTop = 0;
       this.elements['pause-title'].focus({ preventScroll: true });
@@ -725,7 +726,8 @@ export class GameUI {
     this.app.querySelector('.consumable-caption').classList.toggle('is-locked', Boolean(active?.moved || active?.consumed));
 
     this.elements['skip-button'].disabled = !aiming;
-    this.app.querySelectorAll('[data-move], .jump-button').forEach(button => { button.disabled = !aiming || !active; });
+    this.app.querySelectorAll('[data-move]').forEach(button => { button.disabled = !moving || !active; });
+    this.app.querySelector('.jump-button').disabled = !aiming || !active;
     this.elements['pause-button'].setAttribute('aria-label', !this.pauseLayer.hidden ? 'Volver a la partida' : networkOnline ? 'Ver controles' : 'Pausar y ver controles');
     const delivery = this.app.querySelector('.delivery-notice');
     delivery.hidden = !state.announcement;

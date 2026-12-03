@@ -1,7 +1,7 @@
 import RAPIER from '@dimforge/rapier2d-compat';
-import { RULES, TEAMS, WEAPONS, CONSUMABLES, ITEMS, initialInventory, PLATFORMS, projectileSpeed, projectilePoint, windAcceleration, aimGuide } from './config.js';
+import { RULES, TEAMS, WEAPONS, CONSUMABLES, ITEMS, initialInventory, PLATFORMS, projectileSpeed, projectilePoint, windAcceleration, aimGuide, platformParts, platformRotation } from './config.js';
 import { Terrain } from './terrain.js';
-import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, isAlive, nextLivingTeam, spendItem, canPlacePlatform, crateTouchesUnit, movementSpeed } from './rules.js';
+import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, isAlive, nextLivingTeam, spendItem, canPlacePlatform, crateTouchesUnit, movementSpeed, platformBlocksSegment, platformDistance, platformContainsSupport } from './rules.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const names = ['Tano', 'Rulo', 'Pela', 'Toto'];
@@ -163,14 +163,7 @@ export class Game {
 
   lineClear = (a, b) => {
     if (!this.terrain.lineClear(a, b)) return false;
-    for (const barrier of this.barriers) {
-      const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.15));
-      for (let i = 0; i <= steps; i += 1) {
-        const t = i / steps, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-        const size = PLATFORMS[barrier.kind] || PLATFORMS.barrier;
-        if (Math.abs(x - barrier.x) < size.width / 2 && Math.abs(y - barrier.y) < size.height / 2) return false;
-      }
-    }
+    if (this.barriers.some(barrier => platformBlocksSegment(barrier, a, b))) return false;
     return true;
   };
 
@@ -347,14 +340,17 @@ export class Game {
       return false;
     }
     if (this.barriers.length >= 64 || !spendItem(unit, this.units, this.lineClear, kind)) return false;
-    const { x, y } = point;
-    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y));
-    const collider = this.world.createCollider(RAPIER.ColliderDesc.cuboid(size.width / 2, size.height / 2).setFriction(0.9), body);
-    const color = this.teamFor(unit.teamId).accent;
-    const mesh = this.view.createPlatform?.(kind, color) || this.view.createProp(kind, color);
+    const { x, y, tilt = 0 } = point;
+    const angle = platformRotation(tilt);
+    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y).setRotation(angle));
+    const colliders = platformParts(kind).map(part => this.world.createCollider(
+      RAPIER.ColliderDesc.cuboid(part.width / 2, part.height / 2).setTranslation(part.x, part.y).setFriction(0.9), body));
+    const team = this.teamFor(unit.teamId), color = team.accent, teamColor = team.color;
+    const mesh = this.view.createPlatform?.(kind, color, teamColor, team.pattern) || this.view.createProp(kind, color);
     mesh.position.set(x, y, 1.4);
+    mesh.rotation.z = angle;
     this.view.scene.add(mesh);
-    this.barriers.push({ id: ++this.entitySerial, kind, x, y, body, collider, mesh, color, health: size.health });
+    this.barriers.push({ id: ++this.entitySerial, kind, x, y, tilt, body, collider: colliders[0], colliders, mesh, color, teamColor, pattern: team.pattern, health: size.health });
     unit.acted = true;
     this.timeLeft = Math.min(this.timeLeft, RULES.retreatSeconds);
     this.lastUnits.set(unit.teamId, unit.id);
@@ -368,10 +364,11 @@ export class Game {
   breakOccupiedFlags() {
     const unit = this.active;
     if (!isAlive(unit) || !unit.body) return false;
+    if (!unit.grounded) return false;
+    const feet = { x: unit.x, y: unit.y - RULES.unitHalfHeight };
     const flag = this.barriers.find(item => item.kind === 'flag'
-      && Math.abs(unit.x - item.x) <= PLATFORMS.flag.width / 2 + RULES.unitRadius
-      && Math.abs(unit.y - RULES.unitHalfHeight - item.y - PLATFORMS.flag.height / 2) < 0.22
-      && unit.grounded);
+      && platformDistance(item, feet) <= 0.25
+      && platformContainsSupport(item, feet));
     if (!flag) return false;
     this.damageBarrier(flag.collider.handle, flag.health);
     unit.body.wakeUp();
@@ -382,7 +379,7 @@ export class Game {
   }
 
   damageBarrier(handle, amount) {
-    const barrier = this.barriers.find(item => item.collider.handle === handle);
+    const barrier = this.barriers.find(item => item.colliders.some(collider => collider.handle === handle));
     if (!barrier) return;
     barrier.health -= amount;
     if (barrier.health <= 0) {
@@ -452,7 +449,7 @@ export class Game {
     }
     if (weapon.crater) this.terrain.destroy(x, y, weapon.crater);
     for (const barrier of [...this.barriers]) {
-      if (Math.hypot(barrier.x - x, barrier.y - y) < weapon.blast + 1.2) this.damageBarrier(barrier.collider.handle, weapon.damage + (weapon.crater ? 30 : 0));
+      if (platformDistance(barrier, { x, y }) < weapon.blast + 1.2) this.damageBarrier(barrier.collider.handle, weapon.damage + (weapon.crater ? 30 : 0));
     }
     if (weapon.id === 'bottle') {
       const mesh = this.view.createProp('bottle');

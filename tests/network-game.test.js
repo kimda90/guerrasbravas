@@ -5,7 +5,8 @@ import RAPIER from '@dimforge/rapier2d-compat';
 import { Game } from '../src/game.js';
 import { applyPlayerCommand } from '../src/commands.js';
 import { makeMatchFrame } from '../src/match-frame.js';
-import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint, aimGuide, adjustElevation, pullbackAim } from '../src/config.js';
+import { platformContains, platformBlocksSegment } from '../src/rules.js';
+import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint, aimGuide, adjustElevation, pullbackAim, platformBoxes } from '../src/config.js';
 
 await RAPIER.init();
 
@@ -262,7 +263,7 @@ test('platform placement rejects distant coordinates without using inventory; pl
   assert.equal(game.placePlatform('flag', point), true);
   assert.equal(unit.inventory.flag, ammo - 1);
   assert.equal(makeMatchFrame(game).barriers[0].kind, 'flag');
-  unit.body.setTranslation({x: point.x, y: point.y + 0.09 + RULES.unitHalfHeight}, true);
+  unit.body.setTranslation({x: point.x + 0.69, y: point.y + 1.34 + RULES.unitHalfHeight}, true);
   unit.body.setLinvel({x: 0, y: 0}, true);
   Object.assign(unit, unit.body.translation()); unit.grounded = true;
   assert.equal(game.breakOccupiedFlags(), true);
@@ -323,7 +324,7 @@ test('closing the retreat window waits for a flag to break and its occupant to f
   game.selectWeapon('flag');
   const p = { x: unit.x, y: unit.y + 2.5 };
   assert.equal(game.placePlatform('flag', p), true);
-  unit.body.setTranslation({ x: p.x, y: p.y + 0.09 + RULES.unitHalfHeight }, true);
+  unit.body.setTranslation({ x: p.x + 0.69, y: p.y + 1.34 + RULES.unitHalfHeight }, true);
   unit.body.setLinvel({ x: 0, y: 0 }, true);
   Object.assign(unit, unit.body.translation());
   unit.grounded = true;
@@ -373,4 +374,24 @@ test('slingshot vertical motion is inverted and keyboard elevation works for bot
   assert.ok(adjustElevation(42, 2) > 42);
   assert.ok(adjustElevation(138, 2) < 138);
   assert.equal(pullbackAim(42, 1, 100, 100, 0).power, 0);
+});
+
+test('flag poles and cloth share physical cover geometry and only accept vertical or diagonal tilt', t => {
+  const game = fixture(t), unit = game.active;
+  game.selectWeapon('flag');
+  const point = { x: unit.x, y: unit.y + 3, tilt: 1 };
+  assert.equal(game.placePlatform('flag', { ...point, tilt: 2 }), false);
+  assert.equal(game.placePlatform('flag', point), true);
+  const flag = game.barriers[0];
+  assert.equal(flag.colliders.length, 2);
+  assert.ok(Math.abs(flag.body.rotation() + Math.PI / 4) < 0.0001);
+  const [pole, cloth] = platformBoxes('flag', point);
+  assert.ok(platformContains(flag, pole) && platformContains(flag, cloth));
+  assert.ok(platformBlocksSegment(flag, { x: cloth.x - 2, y: cloth.y }, { x: cloth.x + 2, y: cloth.y }));
+  game.world.step();
+  const hit = game.world.castRay(new RAPIER.Ray({ x: cloth.x + 2, y: cloth.y }, { x: -1, y: 0 }), 2.5, true);
+  assert.ok(hit && flag.colliders.some(collider => collider.handle === hit.collider.handle));
+  assert.equal(makeMatchFrame(game).barriers[0].tilt, 1);
+  game.damageBarrier(flag.colliders[1].handle, 30);
+  assert.equal(game.barriers.length, 0);
 });
