@@ -647,9 +647,13 @@ export class Game {
       candidate.x = position.x;
       candidate.y = position.y;
       const velocity = candidate.body.linvel();
-      const ray = new RAPIER.Ray({ x: candidate.x, y: candidate.y - 0.42 }, { x: 0, y: -1 });
-      const grounded = !!this.world.castRay(ray, 0.43, true, undefined, 0x0001ffff, candidate.collider, candidate.body)
-        && velocity.y < 1;
+      // Probe under the capsule's center and shoulders. A single vertical ray
+      // can miss the uphill contact on a sloped surface.
+      const grounded = velocity.y < 1 && [0, -RULES.unitRadius * 0.65, RULES.unitRadius * 0.65].some(dx => {
+        const ray = new RAPIER.Ray({ x: candidate.x + dx, y: candidate.y - 0.42 }, { x: 0, y: -1 });
+        const hit = this.world.castRayAndGetNormal(ray, 0.47, true, undefined, 0x0001ffff, candidate.collider, candidate.body);
+        return Boolean(hit && hit.normal.y >= 0.45);
+      });
       candidate.peak = Math.max(candidate.peak, candidate.y);
       if (grounded && !candidate.grounded) {
         const drop = candidate.peak - candidate.y;

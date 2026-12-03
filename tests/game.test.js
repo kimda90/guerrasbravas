@@ -67,7 +67,8 @@ test('rotation follows the manually played unit and skips eliminated units acros
 
 test('jump while moving preserves horizontal travel and air steering in both directions', t => {
   const game = fixture(t), unit = game.active;
-  unit.body.setTranslation({ x: 53, y: game.terrain.heightAt(53) + RULES.unitHalfHeight + 0.04 }, true);
+  // A flat, isolated landing strip separates jump steering from slope contact.
+  unit.body.setTranslation({ x: 49.5, y: game.terrain.heightAt(49.5) + RULES.unitHalfHeight + 0.04 }, true);
   Object.assign(unit, unit.body.translation()); unit.peak = unit.y;
   const start = { x: unit.x, y: unit.y };
   game.move(1);
@@ -79,8 +80,10 @@ test('jump while moving preserves horizontal travel and air steering in both dir
   advance(game, 18);
   assert.ok(unit.body.linvel().x < -1, 'airborne steering reverses direction');
   game.move(0);
-  advance(game, 90);
-  assert.ok(unit.grounded);
+  advance(game, 120);
+  assert.ok(unit.grounded, `landed at ${unit.x}, ${unit.y}`);
+  assert.ok(unit.health > 0);
+  assert.equal(unit.jumping, false);
 });
 
 test('movement is limited by the clock, not a distance budget', t => {
@@ -159,6 +162,9 @@ test('new rounds relocate living units onto safe ground without resetting health
   const before = game.units.filter(u => u.health > 0).map(u => [u.x, u.y]);
   passTurn(game);
   assert.equal(game.round, 1);
+  // The fixture preserves initial spawn order for unrelated tests. Use a
+  // different deterministic shuffle at the next round to exercise relocation.
+  game.spawnRandom = () => 0.314159;
   passTurn(game);
   assert.equal(game.round, 2);
   const living = game.units.filter(u => u.health > 0);
