@@ -269,7 +269,12 @@ test.describe('mobile', () => {
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(391);
       expect(bounds.y + bounds.height).toBeLessThanOrEqual(845);
     }
-    await page.locator('#pause-button').tap();
+    // The media controls must not cover the pause button's touch target.
+    const pause = page.locator('#pause-button');
+    const media = await page.locator('.session-tools').boundingBox();
+    const pauseBounds = await pause.boundingBox();
+    expect(media.x + media.width).toBeLessThanOrEqual(pauseBounds.x);
+    await pause.tap({ timeout: 10_000 });
     await expect(page.locator('.pause-layer')).toBeVisible();
     await page.locator('#resume-button').tap();
     await expect(page.locator('.pause-layer')).toBeHidden();

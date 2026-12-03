@@ -848,7 +848,7 @@ input[type='range']:disabled { opacity: .35; cursor: default; }
   .broadcast-header .team-short { font-size: 9px; }
   .broadcast-header .team-crest { width: 12px; height: 16px; flex-basis: 12px; }
   .game-shell:not(.is-menu):not(.is-lobby) .top-actions { position: absolute; right: 8px; top: 85px; }
-  .game-shell:not(.is-menu):not(.is-lobby) .session-tools { position: absolute; left: 8px; top: 85px; }
+  .game-shell:not(.is-menu):not(.is-lobby) .session-tools { position: absolute; left: 8px; right: auto; top: 85px; width: max-content; }
   .unit-panel { top: 137px; left: 8px; width: 165px; min-width: 0; padding: 7px; display: block; }
   .unit-panel .roster { display: flex; gap: 4px; }
   .unit-panel .roster-button { min-width: 28px; min-height: 32px; }
