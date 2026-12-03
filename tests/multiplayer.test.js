@@ -231,7 +231,7 @@ test('room collisions, unavailable rooms and incompatible channels fail clearly 
   const local = player(options); local.net.host();
   await flush();
   assert.deepEqual(peers.get(local.net.id).options, options);
-  const prefix = 'guerras-bravas-v2-';
+  const prefix = 'guerras-bravas-v3-';
   assert.ok(host.net.id.startsWith(prefix));
   t.mock.method(crypto, 'randomUUID', () => `${host.net.roomCode.toLowerCase()}00-0000-0000-0000-000000000000`);
   const collision = player(); collision.net.host();

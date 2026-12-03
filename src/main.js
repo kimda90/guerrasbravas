@@ -166,12 +166,9 @@ const ui = new GameUI({
   onSelectUnit: id => { cancelGesture(); dispatch({ type: 'unit', id }); },
   onWeapon: id => { cancelGesture(); placementPoint = null; sound.play('ui'); dispatch({ type: 'weapon', id }); },
   onConsume: id => { cancelGesture(); dispatch({ type: 'consume', id }); },
-  onFire: fire,
   onSkip: () => { cancelGesture(); dispatch({ type: 'skip' }); },
   onMove: move,
   onJump: () => dispatch({ type: 'jump' }),
-  onAim: angle => aim(angle),
-  onPower: power => aim(state()?.angle, power),
   onZoom: delta => view?.zoom(delta),
   onOverview: () => view?.overview(),
   onFocus: () => { const active = state()?.active; if (active?.health > 0) view?.focus(active); },
@@ -264,6 +261,8 @@ try {
 
   if (testing) {
     window.__GB_TEST__ = { snapshot: () => ({ ...state(), camera: view.getCameraState(),
+      aimCone: { visible: view.aimCone.visible, length: view.aimCone.scale.x },
+      trajectoryPoints: view.trajectory.geometry.drawRange.count,
       projectileVelocity: remote ? (remote.playback.latest?.projectile ? { x: remote.playback.latest.projectile.vx, y: remote.playback.latest.projectile.vy } : null)
         : game.projectile ? { ...game.projectile.body.linvel() } : null,
       canControl: canControl(), network: network.snapshot(), playback: remote?.playback.stats ?? null,
@@ -288,23 +287,12 @@ try {
 
   canvas.addEventListener('pointerdown', event => {
     const current = state();
+    if (gesture) return;
     if (event.button === 0 && placementKind(current)) {
       event.preventDefault(); placeAt(view.screenToWorld(event.clientX, event.clientY)); return;
     }
-    if (event.pointerType !== 'mouse') {
-      if (event.button === 0 && canControl(current)) {
-        const point = view.screenToWorld(event.clientX, event.clientY);
-        const own = current.units.find(unit => unit.selectable && Math.hypot(unit.x - point.x, unit.y - point.y) < 1.1);
-        if (own && own.id !== current.active.id) dispatch({ type: 'unit', id: own.id });
-        else {
-          let angle = Math.atan2(point.y - current.active.y - 0.15, point.x - current.active.x) * 180 / Math.PI;
-          if (angle < -90) angle += 360;
-          aim(angle);
-        }
-      }
-      return;
-    }
-    if (gesture) return;
+    // Mouse, touch and pen use the same pull-back gesture.
+    if (!event.isPrimary && event.pointerType !== 'mouse') return;
     if (event.button === 1 && canUseCamera()) {
       gesture = { type: 'pan', pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       ui.viewport.classList.add('is-panning');
@@ -313,6 +301,7 @@ try {
       gesture = { type: 'attack', pointerId: event.pointerId, unit: current.active.id, turn: current.turn,
         weapon: current.selectedWeapon, x: event.clientX, y: event.clientY, facing,
         pitch: facing > 0 ? current.angle : 180 - current.angle };
+      ui.toggleInventory(false);
       ui.setAttackGesture(true);
       updateAttack(event);
     } else return;
@@ -338,7 +327,7 @@ try {
     cancelGesture();
     if (shouldFire) fire();
   });
-  canvas.addEventListener('contextmenu', event => { if (!canUseCamera()) return; event.preventDefault(); cancelGesture(); ui.toggleInventory(); });
+  ui.shell.addEventListener('contextmenu', event => { if (!canUseCamera()) return; event.preventDefault(); cancelGesture(); ui.toggleInventory(); });
   canvas.addEventListener('pointerleave', () => updatePlacement(null));
   canvas.addEventListener('pointercancel', cancelGesture);
   canvas.addEventListener('lostpointercapture', cancelGesture);
@@ -355,6 +344,7 @@ try {
     void sound.unlock(); voice.retryPlayback();
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (key === 'Escape' && gesture) { event.preventDefault(); cancelGesture(); return; }
+    if (key === 'Escape' && !ui.elements['inventory-panel'].hidden) { event.preventDefault(); ui.toggleInventory(false); return; }
     if (editable(event.target)) return;
     if (event.target instanceof HTMLElement && event.target.closest('button') && ['Enter', ' '].includes(event.key)) return;
     if (['a', 'd', 'ArrowLeft', 'ArrowRight'].includes(key)) { event.preventDefault(); held.add(key); updateMovement(); }
@@ -415,6 +405,11 @@ try {
     updatePlacement(placementPoint, current);
     if (gesture && (gesture.type === 'attack' ? !canFinishAttack() : !canUseCamera())) cancelGesture();
     view.render(dt);
+    if (!ui.elements['inventory-panel'].hidden && current?.active) {
+      const model = game.units.find(unit => unit.id === current.active.id)?.mesh;
+      const pos = remote && model ? model.position : current.active;
+      ui.positionInventory(view.project(pos.x, pos.y + (remote ? 0.76 : 0)));
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

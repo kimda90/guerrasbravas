@@ -104,7 +104,7 @@ const helpMarkup = `
     <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><span>Moverte</span></div>
     <div><kbd>ESPACIO</kbd><span>Saltar</span></div>
   </div>
-  <p class="help-alternative">También podés usar ÁNGULO y POTENCIA y el botón de acción o <kbd>ENTER</kbd>. En pantalla táctil, usá estos controles y las flechas.</p>
+  <p class="help-alternative">En pantalla táctil, arrastrá y soltá sobre el mapa para atacar. Usá las flechas para moverte. El turno pasa automáticamente al agotar la acción y el movimiento; también podés pasarlo desde el marcador.</p>
   <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés caminar antes y después de tu único ataque, con el mismo presupuesto. Para banderas y vallas, elegí el objeto y hacé clic en un espacio cercano válido. No termines sobre una bandera.</p>
 `;
 
@@ -121,7 +121,8 @@ export class GameUI {
     this.voiceMessage = '';
     this.soundMuted = false;
     this.leaderboardOpen = false;
-    this.inventoryOpen = !matchMedia('(max-width: 640px), (max-height: 520px)').matches;
+    this.inventoryOpen = false;
+    this.inventoryTurn = null;
     this.leaderboardMarkup = '';
     this.app = document.getElementById('app');
     this.app.innerHTML = `
@@ -138,6 +139,12 @@ export class GameUI {
               <div class="team-info"><div class="team-line"><strong class="team-name">${team.name}</strong><strong class="team-short">${team.short}</strong><span class="team-alive">4</span></div><div class="team-health"><span></span></div></div>
             </div>`).join('')}
           </div>
+          <section class="turn-controls" aria-label="Turno actual" hidden>
+            <div class="turn-meta"><span id="turn-status-label">TU TURNO</span><span id="turn-owner"></span><span id="action-status"></span></div>
+            <div class="turn-roster-row"><div class="roster" aria-label="Personajes del equipo activo">${Array.from({ length: RULES.unitsPerTeam }, (_, i) => `<button class="roster-button" data-roster-index="${i}" aria-label="Personaje ${i + 1}"><span></span><i></i></button>`).join('')}</div><button id="skip-button" class="skip-button" title="Pasar turno" aria-label="Pasar turno">PASAR ${icon('arrow')}</button></div>
+            <div class="turn-inventory-row"><button id="inventory-toggle" class="inventory-toggle" aria-controls="inventory-panel" aria-expanded="false">${icon('inventory')}<span>INVENTARIO</span><kbd>CLIC DER.</kbd></button><span id="selected-item-label"></span></div>
+            <span id="formation-label" class="sr-only"></span><span class="effect-label" hidden></span>
+          </section>
           </div><div class="top-actions" hidden><button id="pause-button" class="icon-button" aria-label="Pausar y ver controles" title="Pausar y ver controles">${icon('pause')}</button></div>
           <div class="menu-location"><span class="status-dot"></span> LA ESQUINA DE LA CANCHA</div>
           <div class="session-tools">${mediaControls(true)}<button id="leaderboard-button" class="icon-button" aria-label="Ver ranking de la partida" aria-expanded="false" title="Ranking de la partida" hidden>${icon('ranking')}</button></div>
@@ -163,7 +170,7 @@ export class GameUI {
             <form id="join-room-form" class="join-room-form"><input id="join-code" class="menu-input code-input" type="text" maxlength="6" minlength="6" pattern="[A-Z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-label="Código de sala de 6 caracteres" required><button id="join-room-button" type="submit" class="join-button" disabled>UNIRME ${icon('arrow')}</button></form>
             <p id="online-status" class="online-status" role="status" aria-live="polite">De 2 a 4 jugadores. Compartí el código con tu barra.</p>
           </div>
-          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Ajustá el ángulo y la potencia. Tocá LANZAR.</span></div>
+          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Arrastrá y soltá sobre el mapa. Usá las flechas para moverte.</span></div>
           <p class="menu-footnote">Mismo dispositivo. Los personajes rotan en cada turno.</p>
         </section>
 
@@ -181,17 +188,6 @@ export class GameUI {
 
         <div class="match-hud" hidden>
           <svg id="attack-pullback" class="attack-pullback" aria-hidden="true" hidden><line id="pullback-line"/><circle id="pullback-anchor" r="4"/><circle id="pullback-handle" r="9"/></svg>
-          <aside class="unit-panel" aria-label="Personaje activo">
-            <div class="unit-heading"><span id="turn-status-label" class="eyebrow">TU TURNO</span></div>
-            <p id="turn-owner" class="turn-owner" hidden></p>
-            <h2 id="unit-name">Esperando turno</h2>
-            <div class="unit-stats"><div><span>VIDA <b id="unit-health">100</b><em id="unit-shield" hidden></em></span><div class="stat-track health-track"><i></i></div></div><div><span>MOVIMIENTO <b id="movement-value">100%</b></span><div class="stat-track movement-track"><i></i></div></div></div>
-            <div class="roster" aria-label="Personajes de tu barra">${Array.from({ length: RULES.unitsPerTeam }, (_, i) => `<button class="roster-button" data-roster-index="${i}" aria-label="Personaje ${i + 1}"><span>${String(i + 1).padStart(2, '0')}</span><i></i></button>`).join('')}</div>
-            <div class="formation-label">${icon('people')}<span id="formation-label">Buscá a tu barra</span></div>
-            <div class="effect-label" hidden></div>
-          </aside>
-
-          <div class="turn-notice" role="status" aria-live="polite"><span id="turn-message">Elegí tu jugada</span></div>
           <div class="delivery-notice" hidden>${icon('package')}<span></span></div>
 
           <div class="camera-controls" aria-label="Cámara"><button class="icon-button" data-camera="in" aria-label="Acercar cámara" title="Acercar">${icon('plus')}</button><button class="icon-button" data-camera="out" aria-label="Alejar cámara" title="Alejar">${icon('minus')}</button><button class="icon-button" data-camera="overview" aria-label="Ver todo el mapa" title="Vista general">${icon('overview')}</button><button class="icon-button" data-camera="focus" aria-label="Centrar unidad activa" title="Centrar unidad activa (C)">${icon('focus')}</button></div>
@@ -199,7 +195,6 @@ export class GameUI {
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
           <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá: tiro al lado opuesto · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
-          <div id="waiting-hint" class="waiting-hint" role="status" hidden></div>
           <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
           <aside class="arsenal-panel" id="inventory-panel" aria-label="Inventario" hidden>
@@ -208,13 +203,6 @@ export class GameUI {
             <span class="consumable-caption sr-only">Consumibles antes de moverte o atacar</span>
             <div class="inventory-grid">${inventoryMarkup()}</div>
           </aside>
-          <section class="bottom-dock" aria-label="Puntería y controles">
-            <button id="inventory-toggle" class="inventory-toggle" aria-controls="inventory-panel" aria-expanded="false">${icon('inventory')}<span>INVENTARIO</span><kbd>CLIC DER.</kbd></button>
-            <div class="aim-panel">
-              <div class="aim-controls"><label class="aim-row" for="angle"><span>ÁNGULO</span><input id="angle" type="range" min="-90" max="270" value="42" step="1" aria-label="Ángulo de lanzamiento"><output for="angle" id="angle-value">42°</output></label><label class="aim-row" for="power"><span>POTENCIA</span><input id="power" type="range" min="0" max="100" value="65" step="1" aria-label="Potencia de lanzamiento"><output for="power" id="power-value">65%</output></label></div>
-              <div class="action-row"><button id="fire-button" class="fire-button"><span>LANZAR</span><kbd>ENTER</kbd>${icon('arrow')}</button><button id="skip-button" class="skip-button">Pasar turno <span>→</span></button></div>
-            </div>
-          </section>
         </div>
 
         <aside id="leaderboard-panel" class="leaderboard-panel" aria-labelledby="leaderboard-title" hidden><div class="leaderboard-heading"><div><p class="eyebrow">ESTA PARTIDA</p><h2 id="leaderboard-title">EL MARCADOR</h2></div><button id="close-leaderboard-button" class="icon-button" aria-label="Cerrar ranking">${icon('close')}</button></div><div id="match-leaderboard"></div><p class="leaderboard-note">En pie · bajas · daño causado</p></aside>
@@ -249,10 +237,6 @@ export class GameUI {
     this.voiceButtons = [...this.app.querySelectorAll('[data-voice-toggle]')];
     this.soundButtons = [...this.app.querySelectorAll('[data-sound-toggle]')];
     this.bindEvents();
-    this.dockObserver = new ResizeObserver(([entry]) => {
-      this.shell.style.setProperty('--dock-height', `${Math.ceil(entry.target.getBoundingClientRect().height)}px`);
-    });
-    this.dockObserver.observe(this.app.querySelector('.bottom-dock'));
     this.updateLayout();
   }
 
@@ -303,7 +287,6 @@ export class GameUI {
     this.elements['close-leaderboard-button'].addEventListener('click', () => this.toggleLeaderboard(false));
     this.elements['play-button'].addEventListener('click', () => c.onStart?.(this.selectedTeamCount));
     this.app.querySelectorAll('[name="team-count"]').forEach(input => input.addEventListener('change', () => { this.selectedTeamCount = Number(input.value); }));
-    this.elements['fire-button'].addEventListener('click', () => c.onFire?.());
     this.elements['inventory-toggle'].addEventListener('click', () => this.toggleInventory());
     this.elements['close-inventory'].addEventListener('click', () => this.toggleInventory(false));
     this.elements['skip-button'].addEventListener('click', () => c.onSkip?.());
@@ -325,14 +308,6 @@ export class GameUI {
       if (this.rosterUnits[index]) c.onSelectUnit?.(this.rosterUnits[index].id);
       if (event.detail) button.blur();
     }));
-    this.elements.angle.addEventListener('input', event => {
-      text(this.elements['angle-value'], `${event.target.value}°`);
-      c.onAim?.(Number(event.target.value));
-    });
-    this.elements.power.addEventListener('input', event => {
-      text(this.elements['power-value'], `${event.target.value}%`);
-      c.onPower?.(Number(event.target.value));
-    });
     this.app.querySelector('[data-camera="in"]').addEventListener('click', () => c.onZoom?.(0.15));
     this.app.querySelector('[data-camera="out"]').addEventListener('click', () => c.onZoom?.(-0.15));
     this.app.querySelector('[data-camera="overview"]').addEventListener('click', () => c.onOverview?.());
@@ -524,7 +499,8 @@ export class GameUI {
     this.pauseLayer.hidden = !paused;
     this.victoryLayer.hidden = !victory;
     this.app.querySelector('.match-clocks').hidden = !playing;
-    this.elements['inventory-panel'].hidden = !playing || paused || victory || !this.inventoryOpen;
+    this.app.querySelector('.turn-controls').hidden = !playing || victory;
+    this.elements['inventory-panel'].hidden = !playing || paused || victory || !this.inventoryOpen || state?.phase !== 'aiming' || state?.canControl === false || state?.active?.acted;
     this.elements['inventory-toggle'].setAttribute('aria-expanded', String(!this.elements['inventory-panel'].hidden));
     this.app.querySelector('.scoreboard').hidden = !playing;
     this.app.querySelector('.top-actions').hidden = !playing || victory;
@@ -554,9 +530,29 @@ export class GameUI {
   }
 
   toggleInventory(open = !this.inventoryOpen) {
-    if (this.hud.hidden || !this.pauseLayer.hidden || !this.victoryLayer.hidden) return;
+    if (this.hud.hidden || !this.pauseLayer.hidden || !this.victoryLayer.hidden || this.state?.canControl === false || this.state?.active?.acted || this.state?.phase !== 'aiming') return;
     this.inventoryOpen = Boolean(open);
     this.updateLayout();
+  }
+
+  positionInventory(point) {
+    const panel = this.elements['inventory-panel'];
+    if (!point || panel.hidden) return;
+    const bounds = this.shell.getBoundingClientRect(), hud = this.app.querySelector('.broadcast-header').getBoundingClientRect();
+    const w = panel.offsetWidth, h = panel.offsetHeight, gap = 22, margin = 8;
+    const x = point.x - bounds.left, y = point.y - bounds.top;
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    const right = x + gap, left = x - gap - w;
+    const maxX = Math.max(margin, bounds.width - w - margin), maxY = Math.max(margin, bounds.height - h - margin);
+    let px = right <= maxX ? Math.max(margin, right) : clamp(left, margin, maxX);
+    let py = clamp(y - h * 0.4, margin, maxY);
+    if (px < hud.right - bounds.left && px + w > hud.left - bounds.left &&
+        py < hud.bottom - bounds.top && py + h > hud.top - bounds.top) {
+      if (hud.right - bounds.left + margin <= maxX) px = hud.right - bounds.left + margin;
+      else py = clamp(hud.bottom - bounds.top + margin, margin, maxY);
+    }
+    panel.style.left = Math.round(px) + 'px';
+    panel.style.top = Math.round(py) + 'px';
   }
 
   showError(message) {
@@ -613,6 +609,8 @@ export class GameUI {
     const wasControlling = previousPhase === 'aiming' && this.state?.canControl !== false && !this.state?.pausedLocally;
     const wasPaused = !this.pauseLayer.hidden;
     this.state = state;
+    const turnKey = state.phase === 'menu' ? null : String(state.turn) + ':' + state.active?.id;
+    if (turnKey !== this.inventoryTurn) { this.inventoryTurn = turnKey; this.inventoryOpen = false; }
     const phaseAiming = state.phase === 'aiming';
     const canControl = state.canControl !== false && !state.pausedLocally;
     const networkOnline = Boolean(state.networkOnline || this.room?.active);
@@ -640,11 +638,10 @@ export class GameUI {
     const players = state.players || this.room?.players || [];
     const owner = players.find(player => player.teamId === currentTeam);
     const ownerName = owner?.name || teams.find(team => team.id === currentTeam)?.name || 'la otra barra';
-    text(this.elements['turn-status-label'], networkOnline && !canControl ? 'ESPERANDO' : 'TU TURNO');
-    this.elements['turn-owner'].hidden = !networkOnline;
-    text(this.elements['turn-owner'], canControl ? 'Jugás con tu barra' : `Juega ${ownerName}`);
-    this.elements['waiting-hint'].hidden = !networkOnline || !phaseAiming || canControl;
-    text(this.elements['waiting-hint'], this.room && !this.room.connected ? this.room.message || 'Se interrumpió la conexión con la sala.' : `Juega ${ownerName}. Podés mover la cámara.`);
+    const ownTurn = !networkOnline || state.localTeamId === currentTeam;
+    text(this.elements['turn-status-label'], ownTurn ? 'TU TURNO' : 'ESPERANDO');
+    text(this.elements['turn-owner'], networkOnline ? ownerName : teams.find(team => team.id === currentTeam)?.short || '');
+    text(this.elements['action-status'], state.phase === 'resolving' ? 'RESOLVIENDO' : active?.acted ? 'ACCIÓN USADA' : '1 ACCIÓN');
     this.teamCards.forEach(card => {
       const team = teams.find(value => value.id === Number(card.dataset.team));
       card.hidden = !team;
@@ -665,16 +662,6 @@ export class GameUI {
     const wind = state.wind || 0;
     text(this.elements['wind-value'], wind === 0 ? 'CALMA' : (wind > 0 ? '→ ' : '← ') + Math.abs(wind).toFixed(1));
     this.app.querySelector('.timer').classList.toggle('is-urgent', phaseAiming && timeLeft <= 5);
-    text(this.elements['unit-name'], active?.name || 'Cambio de turno');
-    text(this.elements['unit-health'], Math.max(0, Math.ceil(active?.health || 0)));
-    this.elements['unit-shield'].hidden = !active?.shield;
-    text(this.elements['unit-shield'], active?.shield ? `+${Math.ceil(active.shield)}` : '');
-    const healthPercent = Math.max(0, Math.min(100, (active?.health || 0) / RULES.maxHealth * 100));
-    const movementPercent = Math.max(0, Math.min(100, (active?.movement || 0) / (active?.maxMovement || RULES.movement) * 100));
-    this.app.querySelector('.health-track i').style.width = `${healthPercent}%`;
-    this.app.querySelector('.movement-track i').style.width = `${movementPercent}%`;
-    text(this.elements['movement-value'], `${Math.round(movementPercent)}%`);
-
     this.rosterUnits = (state.units || []).filter(unit => unit.teamId === currentTeam);
     this.rosterButtons.forEach((button, index) => {
       const unit = this.rosterUnits[index];
@@ -687,12 +674,12 @@ export class GameUI {
       button.setAttribute('aria-pressed', String(unit.id === active?.id));
       button.setAttribute('aria-label', `${unit.name}: ${Math.max(0, Math.ceil(unit.health))} de vida`);
       button.title = unit.name;
+      text(button.querySelector('span'), unit.name);
       button.querySelector('i').style.width = `${Math.max(0, Math.min(100, unit.health / RULES.maxHealth * 100))}%`;
     });
 
     const neighbors = Array.isArray(active?.buff?.neighbors) ? active.buff.neighbors.length : Number(active?.buff?.neighbors) || 0;
     text(this.elements['formation-label'], neighbors ? `AGUANTE +${percent(active.buff.attack)}% ATQ · +${percent(active.buff.defense)}% DEF` : 'Buscá a tu barra');
-    this.app.querySelector('.formation-label').classList.toggle('is-buffed', neighbors > 0);
     const effectLabel = this.app.querySelector('.effect-label');
     const effect = active?.effect;
     effectLabel.hidden = !effect;
@@ -700,6 +687,8 @@ export class GameUI {
 
     const selected = ITEMS[state.selectedWeapon] || WEAPONS[0];
     text(this.elements['weapon-name'], selected.name);
+    text(this.elements['selected-item-label'], active?.acted ? 'Movimiento restante' : selected.name);
+    this.elements['inventory-toggle'].disabled = !aiming || Boolean(active?.acted);
     text(this.elements['weapon-tag'], selected.tag);
     text(this.elements['weapon-description'], selected.description);
     const details = [
@@ -733,16 +722,9 @@ export class GameUI {
     });
     this.app.querySelector('.consumable-caption').classList.toggle('is-locked', Boolean(active?.moved || active?.consumed));
 
-    this.syncRange('angle', state.angle ?? 42, '°', !aiming || active?.acted || Boolean(PLATFORMS[selected.id]));
-    this.syncRange('power', state.power ?? 65, '%', !aiming || active?.acted || selected.type !== 'projectile');
-    const selectedInventory = inventory.find(item => item.id === selected.id);
-    this.elements['fire-button'].disabled = !aiming || !active || !(selectedInventory?.available ?? (selectedInventory?.count || 0) > 0) || (selected.type === 'projectile' && state.power <= 0);
-    const fireLabel = active?.acted ? 'ACCIÓN USADA' : PLATFORMS[selected.id] ? 'COLOCAR CON CLIC' : selected.type === 'melee' ? 'GOLPEAR' : selected.type === 'ray' ? 'DISPARAR' : 'LANZAR';
-    text(this.elements['fire-button'].querySelector('span'), state.phase === 'resolving' ? 'EN JUEGO…' : fireLabel);
     this.elements['skip-button'].disabled = !aiming;
     this.app.querySelectorAll('[data-move], .jump-button').forEach(button => { button.disabled = !aiming || !active || active.movement <= 0; });
     this.elements['pause-button'].setAttribute('aria-label', !this.pauseLayer.hidden ? 'Volver a la partida' : networkOnline ? 'Ver controles' : 'Pausar y ver controles');
-    text(this.elements['turn-message'], networkOnline && phaseAiming ? canControl ? 'Es tu turno' : `Turno de ${ownerName}` : state.turnMessage || (state.phase === 'resolving' ? 'La jugada está en marcha' : 'Elegí tu jugada'));
     const delivery = this.app.querySelector('.delivery-notice');
     delivery.hidden = !state.announcement;
     text(delivery.querySelector('span'), state.announcement || '');
@@ -757,12 +739,4 @@ export class GameUI {
     }
   }
 
-  syncRange(id, value, suffix, disabled) {
-    const input = this.elements[id];
-    input.disabled = disabled;
-    if (document.activeElement !== input) input.value = Math.round(value);
-    text(this.elements[`${id}-value`], `${input.value}${suffix}`);
-    const fill = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100;
-    input.style.setProperty('--range-fill', `${fill}%`);
-  }
 }
