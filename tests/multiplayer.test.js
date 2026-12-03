@@ -26,7 +26,7 @@ function roomNetwork(t) {
       }
       const a = new EventEmitter(), b = new EventEmitter();
       for (const [link, other, owner, target] of [[a, b, this, id], [b, a, remote, this.id]]) {
-        Object.assign(link, { peer: target, label: options.label, sent: [], dataChannel: { bufferedAmount: 0 } });
+        Object.assign(link, { peer: target, label: options.label, metadata: structuredClone(options.metadata), sent: [], dataChannel: { bufferedAmount: 0 } });
         link.send = packet => {
           const copy = structuredClone(packet);
           link.sent.push(copy);
@@ -231,7 +231,7 @@ test('room collisions, unavailable rooms and incompatible channels fail clearly 
   const local = player(options); local.net.host();
   await flush();
   assert.deepEqual(peers.get(local.net.id).options, options);
-  const prefix = 'guerras-bravas-v4-';
+  const prefix = 'guerras-bravas-v5-';
   assert.ok(host.net.id.startsWith(prefix));
   t.mock.method(crypto, 'randomUUID', () => `${host.net.roomCode.toLowerCase()}00-0000-0000-0000-000000000000`);
   const collision = player(); collision.net.host();
@@ -338,4 +338,88 @@ test('foreign or stale media offers and spoofed consent cannot attach audio to a
   await flush();
   assert.deepEqual(host.net.voiceMembers, [third.net.id]);
   assert.equal(host.net.setVoiceStream({ getTracks: () => [{ kind: 'video', readyState: 'live' }] }), false);
+});
+
+test('spectators can watch, chat, and stay for a rematch without participating in gameplay', async t => {
+  const { host, guest, peers, player } = await readyRoom(t, 2);
+  const early = player();
+  early.net.join(host.net.roomCode, true);
+  await flush();
+  assert.equal(early.net.isSpectator, true);
+  assert.equal(early.net.selectTeam(2), false);
+  assert.equal(early.net.setReady(true), false);
+  assert.equal(host.net.snapshot().canStart, true);
+  host.net.startMatch();
+  await flush();
+  const original = host.log.start[0][0];
+  assert.equal(original.length, 2);
+  assert.deepEqual(early.log.start[0][0], original);
+  const late = player();
+  late.net.join(host.net.roomCode, true);
+  await flush();
+  assert.equal(late.net.connected, true);
+  assert.equal(late.net.roundActive, true);
+  assert.equal(late.net.isSpectator, true);
+  assert.deepEqual(late.log.start[0][0], original);
+  const frame = { turn: 5, units: [{ id: 0, x: 12, y: 16 }] };
+  host.net.broadcastFrame(frame);
+  await flush();
+  assert.deepEqual(late.log.frame, [[frame]]);
+  assert.equal(late.net.sendInput({ type: 'skip', turn: 5 }), null);
+  const uplink = peers.get(late.net.id).links.get(host.net.id);
+  uplink.send({ type: 'input', round: 1, seq: 1, command: { type: 'skip', turn: 5 } });
+  uplink.send({ type: 'team', teamId: 3 });
+  uplink.send({ type: 'ready', ready: true });
+  await flush();
+  assert.deepEqual(host.log.input, []);
+  assert.equal(host.net.players.find(member => member.id === late.net.id).teamId, null);
+  host.net.setVoiceStream(mic());
+  const micLate = mic();
+  late.net.setVoiceStream(micLate);
+  await flush();
+  assert.deepEqual(host.log.voiceStream, [[late.net.id, micLate]]);
+  assert.equal(late.log.voiceStream[0][0], host.net.id);
+  const lateId = late.net.id;
+  late.net.leave();
+  await flush();
+  assert.deepEqual(host.log.voiceStream.at(-1), [lateId, null]);
+  assert.deepEqual(host.log.gone, [], 'spectator departures never forfeit a team');
+  assert.equal(host.net.roundActive, true);
+  host.net.endMatch();
+  await flush();
+  assert.equal(early.net.roundActive, false);
+  assert.equal(early.net.isSpectator, true);
+  host.net.setReady(true); guest.net.setReady(true);
+  await flush();
+  assert.equal(host.net.startMatch(), true);
+  await flush();
+  assert.equal(early.log.start.length, 2);
+  assert.equal(early.log.start[1][0].length, 2);
+});
+
+test('spectator slots are separate and late viewers receive the original roster after a player leaves', async t => {
+  const { host, guest, third, player } = await readyRoom(t, 3);
+  const watchers = Array.from({ length: 4 }, () => player());
+  for (const viewer of watchers) viewer.net.join(host.net.roomCode, true);
+  await flush();
+  assert.equal(host.net.players.filter(member => member.spectator).length, 4);
+  const extra = player(); extra.net.join(host.net.roomCode, true);
+  await flush();
+  assert.equal(extra.net.connected, false);
+  assert.match(extra.log.message, /tribuna.*llena/);
+  const fourth = player(); fourth.net.join(host.net.roomCode);
+  await flush();
+  assert.equal(fourth.net.connected, true);
+  fourth.net.setReady(true);
+  await flush();
+  assert.equal(host.net.startMatch(), true);
+  await flush();
+  const original = host.log.start[0][0];
+  watchers[0].net.leave(); guest.net.leave();
+  await flush();
+  const late = player(); late.net.join(host.net.roomCode, true);
+  await flush();
+  assert.equal(late.net.roundActive, true);
+  assert.deepEqual(late.log.start[0][0], original, 'departed players still own their original unit IDs');
+  assert.equal(late.net.players.filter(member => !member.spectator).length, 3);
 });

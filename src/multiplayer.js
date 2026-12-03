@@ -1,9 +1,10 @@
 import Peer from 'peerjs';
 import { WEAPONS, CONSUMABLES } from './config.js';
 
-const PREFIX = 'guerras-bravas-v4-';
-const CHANNEL = 'guerras-bravas-v4';
+const PREFIX = 'guerras-bravas-v5-';
+const CHANNEL = 'guerras-bravas-v5';
 const MAX_PLAYERS = 4;
+const MAX_SPECTATORS = 4;
 const CONNECT_TIMEOUT = 15_000;
 const HEARTBEAT = 5_000;
 const STALE_TIMEOUT = 20_000;
@@ -60,17 +61,22 @@ function audioOnly(stream) {
 
 export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = {}) {
   const links = new Map(), pending = new Map(), calls = new Map();
-  const names = new Map(), teams = new Map(), ready = new Set();
+  const names = new Map(), teams = new Map(), ready = new Set(), spectators = new Set();
+  let matchRoster = [], requestedSpectator = false;
   let peer = null, room = '', hosting = false, connecting = false, active = false, ids = [];
   let round = 0, sequence = 0, inputSequence = 0, localName = '', message = 'Sin conexión';
   let timer = null, openedAt = 0, voiceKeys = new Map(), voiceSupported = false, localStream = null, localKey = null;
   const emit = (event, ...args) => events[event]?.(...args);
   const connected = () => !!peer && !connecting && ids.includes(peer.id);
   const players = () => ids.map((id, index) => ({ id, name: names.get(id) || `Jugador ${index + 1}`,
-    teamId: teams.get(id) ?? null, ready: ready.has(id), voice: voiceKeys.has(id) }));
-  const canStart = () => hosting && connected() && !active && ids.length >= 2
-    && ids.every(id => ready.has(id) && teams.get(id) !== null && teams.has(id))
-    && new Set(ids.map(id => teams.get(id))).size === ids.length;
+    spectator: spectators.has(id), teamId: teams.get(id) ?? null, ready: ready.has(id), voice: voiceKeys.has(id) }));
+  const playingIds = () => ids.filter(id => !spectators.has(id));
+  const canStart = () => {
+    const roster = playingIds();
+    return hosting && connected() && !active && roster.length >= 2
+      && roster.every(id => ready.has(id) && teams.get(id) !== null && teams.has(id))
+      && new Set(roster.map(id => teams.get(id))).size === roster.length;
+  };
   function status(text) { message = text; emit('status', text, room); }
 
   function send(link, packet) {
@@ -134,7 +140,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
   function lobby(nextVoiceKeys = voiceKeys) {
     const previous = voiceKeys;
     voiceKeys = nextVoiceKeys;
-    if (hosting) sendAll({ type: 'lobby', players: players(), voiceKeys: ids.map(id => voiceKeys.get(id) ?? null), round, active });
+    if (hosting) sendAll({ type: 'lobby', players: players(), voiceKeys: ids.map(id => voiceKeys.get(id) ?? null), round, active, matchPlayers: active ? matchRoster : [] });
     if (previous !== voiceKeys && peer) syncVoice(previous);
     emit('lobby');
   }
@@ -147,7 +153,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
   }
 
   function updateTeam(id, next) {
-    if (active || !teamId(next) || !ids.includes(id)) return false;
+    if (active || !teamId(next) || !ids.includes(id) || spectators.has(id)) return false;
     if (next !== null && ids.some(other => other !== id && teams.get(other) === next)) {
       const text = 'Ese equipo ya está elegido. Elegí otro.';
       if (id === peer.id) status(text); else send(links.get(id), { type: 'notice', message: text });
@@ -161,7 +167,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
   }
 
   function updateReady(id, value) {
-    if (active || typeof value !== 'boolean' || !ids.includes(id) || (value && teams.get(id) === null)) return false;
+    if (active || typeof value !== 'boolean' || !ids.includes(id) || spectators.has(id) || (value && teams.get(id) === null)) return false;
     if (value) ready.add(id); else ready.delete(id);
     lobby();
     return true;
@@ -178,7 +184,8 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     peer = null;
     room = '';
     ids = [];
-    names.clear(); teams.clear(); ready.clear();
+    names.clear(); teams.clear(); ready.clear(); spectators.clear();
+    matchRoster = []; requestedSpectator = false;
     for (const link of pending.keys()) link.close();
     pending.clear(); links.clear();
     hosting = connecting = active = false;
@@ -190,29 +197,45 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     emit('lobby');
   }
 
-  function begin(number) {
+  function begin(number, roster = players().filter(player => !player.spectator)) {
     round = number;
     active = true;
     sequence = inputSequence = 0;
-    emit('start', players(), round);
+    // Preserve the original team-to-unit mapping after players depart.
+    matchRoster = roster.map(({ id, name, teamId }) => ({ id, name, teamId }));
+    emit('start', matchRoster.map(player => ({ ...player })), round);
     emit('lobby');
   }
 
   function validLobby(packet, hostId) {
     const roster = packet.players, keys = packet.voiceKeys;
     if (!integer(packet.round) || typeof packet.active !== 'boolean' || !Array.isArray(roster)
-      || roster.length < 1 || roster.length > MAX_PLAYERS || !Array.isArray(keys) || keys.length !== roster.length
+      || roster.length < 1 || roster.length > MAX_PLAYERS + MAX_SPECTATORS || !Array.isArray(keys) || keys.length !== roster.length
       || roster[0]?.id !== hostId || !roster.some(player => player?.id === peer.id)
       || new Set(roster.map(player => player?.id)).size !== roster.length) return false;
     const selected = [];
     for (let i = 0; i < roster.length; i++) {
       const player = roster[i], key = keys[i];
       if (!player || !validId(player.id) || !player.name || nameText(player.name) !== player.name
-        || !teamId(player.teamId) || typeof player.ready !== 'boolean' || typeof player.voice !== 'boolean'
-        || (player.ready && player.teamId === null) || (key !== null && !validVoiceKey(key)) || player.voice !== (key !== null)) return false;
+        || typeof player.spectator !== 'boolean' || !teamId(player.teamId) || typeof player.ready !== 'boolean' || typeof player.voice !== 'boolean'
+        || (player.ready && player.teamId === null) || (player.spectator && (player.ready || player.teamId !== null))
+        || (key !== null && !validVoiceKey(key)) || player.voice !== (key !== null)) return false;
       if (player.teamId !== null) selected.push(player.teamId);
     }
-    return new Set(selected).size === selected.length;
+    if (roster[0].spectator || roster.filter(player => player.spectator).length > MAX_SPECTATORS
+      || roster.filter(player => !player.spectator).length > MAX_PLAYERS
+      || roster.find(player => player.id === peer.id).spectator !== requestedSpectator
+      || new Set(selected).size !== selected.length) return false;
+    const match = packet.matchPlayers;
+    if (!Array.isArray(match)) return false;
+    if (!packet.active) return match.length === 0;
+    return match.length >= 2 && match.length <= MAX_PLAYERS
+      && match[0]?.id === hostId
+      && match.every(player => player && validId(player.id) && player.name && nameText(player.name) === player.name
+        && player.teamId !== null && teamId(player.teamId))
+      && new Set(match.map(player => player.id)).size === match.length
+      && new Set(match.map(player => player.teamId)).size === match.length
+      && roster.filter(player => !player.spectator).every(player => match.some(entry => entry.id === player.id && entry.teamId === player.teamId));
   }
 
   function attach(link, owner) {
@@ -225,7 +248,8 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       if (!hosting) return leave('El anfitrión cerró la sala o perdió la conexión');
       ids = ids.filter(id => id !== link.peer);
       names.delete(link.peer); teams.delete(link.peer); ready.delete(link.peer);
-      emit('gone', link.peer);
+      const wasSpectator = spectators.delete(link.peer);
+      if (!wasSpectator) emit('gone', link.peer);
       if (voiceKeys.has(link.peer)) voiceState(link.peer, null); else lobby();
     }
     link.roomDisconnect = disconnected;
@@ -235,10 +259,12 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       link.roomSeen = Date.now();
       if (!hosting) return;
       let rejection;
+      const spectating = link.metadata?.spectator === true;
       if (link.label !== CHANNEL) rejection = 'Actualizá el juego para unirte';
       else if (!validId(link.peer)) rejection = 'Identificador de conexión inválido';
-      else if (active) rejection = 'La partida ya empezó';
-      else if (ids.length >= MAX_PLAYERS) rejection = 'La sala está llena';
+      else if (active && !spectating) rejection = 'La partida ya empezó. Podés entrar como espectador.';
+      else if (spectating && spectators.size >= MAX_SPECTATORS) rejection = 'La tribuna está llena';
+      else if (!spectating && playingIds().length >= MAX_PLAYERS) rejection = 'La sala está llena';
       else if (links.has(link.peer)) rejection = 'Ya estás en la sala';
       if (rejection) {
         send(link, { type: 'reject', reason: rejection });
@@ -246,7 +272,8 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       }
       links.set(link.peer, link);
       ids.push(link.peer);
-      teams.set(link.peer, [0, 1, 2, 3].find(candidate => ![...teams.values()].includes(candidate)));
+      if (spectating) { spectators.add(link.peer); teams.set(link.peer, null); }
+      else teams.set(link.peer, [0, 1, 2, 3].find(candidate => ![...teams.values()].includes(candidate)));
       lobby();
     });
     link.on('close', disconnected);
@@ -265,7 +292,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
           if (next !== null) { names.set(link.peer, next); lobby(); }
         } else if (packet.type === 'team') updateTeam(link.peer, packet.teamId);
         else if (packet.type === 'ready') updateReady(link.peer, packet.ready);
-        else if (packet.type === 'input' && active && packet.round === round && integer(packet.seq) && packet.seq > 0) {
+        else if (packet.type === 'input' && active && !spectators.has(link.peer) && packet.round === round && integer(packet.seq) && packet.seq > 0) {
           const command = commandValue(packet.command);
           if (!command) return;
           if (lastRound !== round) { lastInput = 0; lastRound = round; }
@@ -278,30 +305,38 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       if (packet.type === 'reject') return leave(typeof packet.reason === 'string' ? packet.reason.slice(0, 100) : 'Sala no disponible');
       if (packet.type === 'notice' && typeof packet.message === 'string') { status(packet.message.slice(0, 100)); return; }
       if (packet.type === 'lobby' && validLobby(packet, link.peer)
-        && ((!ids.length && !packet.active) || (packet.round === round && packet.active === active))) {
-        round = packet.round;
+        && ((!ids.length && (!packet.active || requestedSpectator)) || (packet.round === round && packet.active === active))) {
         const previous = ids;
+        const previousSpectators = new Set(spectators);
+        const lateJoin = !previous.length && packet.active;
+        round = packet.round;
         ids = packet.players.map(player => player.id);
-        names.clear(); teams.clear(); ready.clear();
-        packet.players.forEach(player => { names.set(player.id, player.name); teams.set(player.id, player.teamId); if (player.ready) ready.add(player.id); });
+        names.clear(); teams.clear(); ready.clear(); spectators.clear();
+        packet.players.forEach(player => {
+          names.set(player.id, player.name); teams.set(player.id, player.teamId);
+          if (player.ready) ready.add(player.id);
+          if (player.spectator) spectators.add(player.id);
+        });
         connecting = false;
         voiceSupported = true;
         if (!previous.length) {
           if (localName) send(link, { type: 'name', name: localName });
           status('Sala conectada');
         }
-        for (const id of previous) if (!ids.includes(id)) emit('gone', id);
+        for (const id of previous) if (!ids.includes(id) && !previousSpectators.has(id)) emit('gone', id);
+        if (lateJoin) begin(packet.round, packet.matchPlayers);
         const next = new Map();
         ids.forEach((id, i) => { if (packet.voiceKeys[i]) next.set(id, packet.voiceKeys[i]); });
         lobby(next);
-      } else if (packet.type === 'start' && !active && packet.round === round + 1 && ids.length >= 2
-        && ids.every(id => ready.has(id) && teams.get(id) !== null)) begin(packet.round);
+      } else if (packet.type === 'start' && !active && packet.round === round + 1 && playingIds().length >= 2
+        && playingIds().every(id => ready.has(id) && teams.get(id) !== null)) begin(packet.round);
       else if (packet.type === 'frame' && active && packet.round === round && integer(packet.seq)
         && packet.seq > sequence && packetFits(packet.frame, 1_900_000)) {
         sequence = packet.seq;
         emit('frame', packet.frame);
       } else if (packet.type === 'reset' && active && packet.round === round) {
         active = false;
+        matchRoster = [];
         ready.clear();
         emit('reset');
         emit('lobby');
@@ -321,10 +356,11 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     }
   }
 
-  function open(code, isHost) {
+  function open(code, isHost, spectating = false) {
     if (!/^[A-Z0-9]{6}$/.test(code)) { status('Ingresá un código de seis caracteres'); return false; }
     if (peer) leave();
     hosting = isHost;
+    requestedSpectator = !isHost && spectating === true;
     connecting = true;
     room = code;
     openedAt = Date.now();
@@ -346,7 +382,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
         lobby();
       } else {
         try {
-          const link = owner.connect(PREFIX + code, { label: CHANNEL, reliable: true });
+          const link = owner.connect(PREFIX + code, { label: CHANNEL, reliable: true, metadata: { spectator: requestedSpectator } });
           links.set(link.peer, link);
           attach(link, owner);
         } catch { leave('No se pudo conectar con la sala'); }
@@ -385,12 +421,13 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     get round() { return round; },
     get roomCode() { return room; },
     get players() { return players(); },
+    get isSpectator() { return !!peer && spectators.has(peer.id); },
     get voiceSupported() { return voiceSupported; },
     get voiceMembers() { return ids.filter(id => voiceKeys.has(id)); },
     snapshot() { return { id: peer?.id ?? '', isHost: hosting, connected: connected(), connecting, code: room,
-      players: players(), active, round, canStart: canStart(), message }; },
+      players: players(), spectator: !!peer && spectators.has(peer.id), active, round, canStart: canStart(), message }; },
     host() { return open(crypto.randomUUID().slice(0, 6).toUpperCase(), true); },
-    join(code) { return open(String(code).trim().toUpperCase(), false); },
+    join(code, spectating = false) { return open(String(code).trim().toUpperCase(), false, spectating); },
     leave,
     setName(value) {
       const next = nameText(value);
@@ -403,12 +440,12 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       return localName;
     },
     selectTeam(value) {
-      if (!connected() || active || !teamId(value)) return false;
+      if (!connected() || active || spectators.has(peer.id) || !teamId(value)) return false;
       if (hosting) return updateTeam(peer.id, value);
       return send(links.get(ids[0]), { type: 'team', teamId: value });
     },
     setReady(value) {
-      if (!connected() || active || typeof value !== 'boolean') return false;
+      if (!connected() || active || spectators.has(peer.id) || typeof value !== 'boolean') return false;
       if (hosting) return updateReady(peer.id, value);
       return send(links.get(ids[0]), { type: 'ready', ready: value });
     },
@@ -421,6 +458,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     endMatch() {
       if (!hosting || !active) return false;
       active = false;
+      matchRoster = [];
       ready.clear();
       sendAll({ type: 'reset', round });
       emit('reset');
@@ -429,7 +467,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     },
     sendInput(value) {
       const command = commandValue(value);
-      if (!active || !connected() || !command) return null;
+      if (!active || !connected() || spectators.has(peer.id) || !command) return null;
       const seq = ++inputSequence;
       if (hosting) { emit('input', peer.id, command, seq); return seq; }
       return send(links.get(ids[0]), { type: 'input', round, seq, command }) ? seq : null;
