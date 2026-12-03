@@ -29,7 +29,7 @@ const read = key => { try { return localStorage.getItem(key) || ''; } catch { re
 const online = () => Boolean(network?.roundActive);
 const state = () => remote?.snapshot() || game?.snapshot();
 const myTeam = () => matchPlayers.find(player => player.id === network?.id)?.teamId;
-const ownsTurn = current => !online() || current?.active?.teamId === myTeam();
+const ownsTurn = current => !online() || (!network.isSpectator && current?.active?.teamId === myTeam());
 const canMove = (current = state()) => current?.phase === 'aiming' && current.active?.health > 0
   && ownsTurn(current) && !pausedLocally && (!remote || Boolean(remote.playback.latest));
 const canControl = (current = state()) => canMove(current) && !pendingAction;
@@ -37,7 +37,7 @@ const canControl = (current = state()) => canMove(current) && !pendingAction;
 function renderState(current = state()) {
   if (!current) return;
   ui.render({ ...current, canMove: canMove(current), canControl: canControl(current), networkOnline: online(), pausedLocally,
-    localTeamId: online() ? myTeam() : null, localPlayerId: network?.id || '', players: matchPlayers });
+    localTeamId: online() ? myTeam() : null, localPlayerId: network?.id || '', spectator: online() && network.isSpectator, players: matchPlayers });
 }
 
 function cancelGesture() {
@@ -186,7 +186,7 @@ const ui = new GameUI({
   onPause: pause,
   onMainMenu: () => { releaseControls(); voice?.reset(); network?.leave(); resetMatch(); },
   onCreateRoom: async name => { await sound.unlock(); rememberName(name); network.host(); },
-  onJoinRoom: async (code, name) => { await sound.unlock(); rememberName(name); network.join(code); },
+  onJoinRoom: async (code, name, spectating) => { await sound.unlock(); rememberName(name); network.join(code, spectating); },
   onLeaveRoom: () => { releaseControls(); voice?.reset(); network?.leave('Saliste de la sala'); },
   onTeamSelect: id => { sound.play('ui'); network?.selectTeam(id); },
   onReady: ready => { sound.play('ready'); network?.setReady(ready); },
@@ -233,8 +233,8 @@ try {
       matchPlayers = players;
       acks = {}; feedback = {}; feedbackSerial = lastFeedback = 0;
       pausedLocally = false; pendingAction = null; lastTurn = '';
-      game.reset(players, true);
-      if (!network.isHost) remote = new RemoteMatch(game, event => sound.play(event));
+      game.reset(players, network.isHost);
+      if (!network.isHost) remote = new RemoteMatch(game, event => sound.play(event), { skipInitialEvents: network.isSpectator });
       ui.setRoom(network.snapshot());
       renderState();
     },
@@ -311,8 +311,8 @@ try {
     }
     // Mouse, touch and pen use the same pull-back gesture.
     if (!event.isPrimary && event.pointerType !== 'mouse') return;
-    if (event.button === 1 && canUseCamera()) {
-      gesture = { type: 'pan', pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    if (canUseCamera() && (event.button === 1 || (network?.isSpectator && event.button === 0))) {
+      gesture = { type: 'pan', pointerId: event.pointerId, mask: event.button === 1 ? 4 : 1, x: event.clientX, y: event.clientY };
       ui.viewport.classList.add('is-panning');
     } else if (event.button === 0 && canControl(current) && !current.active.acted) {
       const facing = Math.cos(current.angle * Math.PI / 180) < 0 ? -1 : 1;
@@ -330,7 +330,7 @@ try {
   canvas.addEventListener('pointermove', event => {
     if (!gesture && placementKind()) updatePlacement(view.screenToWorld(event.clientX, event.clientY));
     if (!gesture || event.pointerId !== gesture.pointerId) return;
-    const buttonMask = gesture.type === 'pan' ? 4 : 1;
+    const buttonMask = gesture.type === 'pan' ? gesture.mask : 1;
     if (!(event.buttons & buttonMask)) { cancelGesture(); return; }
     if (gesture.type === 'pan') {
       view.panByPixels(event.clientX - gesture.x, event.clientY - gesture.y);
@@ -461,10 +461,10 @@ try {
     const current = state();
     const turn = ['aiming','resolving'].includes(current?.phase) && (!remote || remote.playback.latest) ? `${current.turn}:${current.active?.id}` : '';
     if (turn && turn !== lastTurn) {
-      if (lastTurn) { cancelGesture(); held.clear(); localMove = 0; }
+      if (lastTurn && !(network?.isSpectator && gesture?.type === 'pan')) { cancelGesture(); held.clear(); localMove = 0; }
       lastTurn = turn;
       placementPoint = null;
-      if (current.active?.health > 0) view.focus(current.active);
+      if (current.active?.health > 0 && !network?.isSpectator) view.focus(current.active);
     } else if (!turn && ['menu','victory'].includes(current?.phase)) lastTurn = '';
     updateCharge();
     updatePlacement(placementPoint, current);

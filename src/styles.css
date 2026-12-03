@@ -919,3 +919,19 @@ input[type='range']:disabled { opacity: .35; cursor: default; }
   .game-shell:not(.is-menu):not(.is-lobby) .broadcast-header { max-width: min(420px, 58vw); }
   .arsenal-panel { max-height: calc(100dvh - 16px); }
 }
+
+/* Spectators share room audio and camera controls, but never own a team. */
+.spectator-option { display:flex; align-items:center; gap:9px; margin:12px 0 8px; cursor:pointer; color:var(--ink); }
+.spectator-option input { accent-color:#b58a26; width:17px; height:17px; flex:0 0 auto; }
+.spectator-option strong { display:block; font-size:12px; }
+.spectator-option small { display:block; font-size:10px; color:#667a76; margin-top:2px; }
+.lobby-spectators { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.lobby-spectator { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 9px; border:1px solid #dfe1d6; border-radius:6px; font-size:11px; color:var(--ink); background:#eeeee4; }
+.lobby-spectator strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.spectator-mic .icon { width:14px; height:14px; }
+.match-room-info { display:flex; gap:10px; align-items:center; margin-top:7px; font-size:10px; font-weight:700; color:#d1e2e6; }
+.match-code { display:flex; align-items:center; gap:4px; color:inherit; background:transparent; border:0; padding:3px 0; cursor:pointer; font-size:10px; }
+.match-code b { letter-spacing:1px; color:#f7d471; }
+.match-code .icon { width:12px; height:12px; }
+.is-spectator .touch-pad, .is-spectator .keyboard-hint { display:none !important; }
+.is-spectator .turn-roster-row .roster-button { cursor:default; }

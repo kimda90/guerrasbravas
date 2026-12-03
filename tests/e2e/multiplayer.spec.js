@@ -6,11 +6,11 @@ test.describe.configure({ timeout: 120_000 });
 const snapshot = page => page.evaluate(() => window.__GB_TEST__.snapshot());
 const states = (host, guest) => Promise.all([snapshot(host), snapshot(guest)]);
 
-async function participants(browser, testInfo, run, microphone = false) {
+async function participants(browser, testInfo, run, microphone = false, count = 2) {
   const contexts = [], pages = [];
   const errors = [], diagnostics = [];
   try {
-    for (const label of ['host', 'guest']) {
+    for (const label of ['host', 'guest', 'spectator'].slice(0, count)) {
       const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4173',
         viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1,
         permissions: microphone ? ['microphone'] : [] });
@@ -34,16 +34,16 @@ async function participants(browser, testInfo, run, microphone = false) {
       await page.waitForFunction(() => Boolean(window.__GB_TEST__), null, { timeout: 30_000 });
       await expect(page.locator('.viewport canvas')).toBeVisible();
     }));
-    await run({ host: pages[0], guest: pages[1] });
+    await run({ host: pages[0], guest: pages[1], spectator: pages[2] });
     expect(errors, 'both independent pages must remain free of runtime errors').toEqual([]);
   } catch (error) {
     for (let i = 0; i < pages.length; i++) {
       if (pages[i].isClosed()) continue;
       try {
-        await testInfo.attach(`${i === 0 ? 'host' : 'guest'}-failure`, {
+        await testInfo.attach(`${['host', 'guest', 'spectator'][i]}-failure`, {
           body: await pages[i].screenshot(), contentType: 'image/png',
         });
-        diagnostics.push({ page: i === 0 ? 'host' : 'guest', kind: 'failure-state', state: await snapshot(pages[i]) });
+        diagnostics.push({ page: ['host', 'guest', 'spectator'][i], kind: 'failure-state', state: await snapshot(pages[i]) });
       } catch { /* Preserve the original failure if a page stopped responding. */ }
     }
     throw error;
@@ -293,4 +293,56 @@ test('voice is mutual opt-in, switching it off or leaving cleans streams, and mu
     await expect(guest.locator('#sound-button')).toHaveAttribute('aria-pressed', 'true');
     expect(await guest.evaluate(() => localStorage.getItem('guerras-bravas-sound-muted'))).toBe('true');
   }, true);
+});
+
+test('a late spectator watches the authoritative match and joins voice without a team', async ({ browser }, testInfo) => {
+  test.setTimeout(180_000);
+  await participants(browser, testInfo, async ({ host, guest, spectator }) => {
+    const code = await createAndJoin(host, guest);
+    await host.locator('#ready-button').click();
+    await guest.locator('#ready-button').click();
+    await expect(host.locator('#start-online-button')).toBeEnabled();
+    await host.locator('#start-online-button').click();
+    await waitTurn(host, guest, 0);
+    await host.locator('#voice-button').click();
+    await spectator.locator('#online-mode-button').click();
+    await spectator.locator('#player-name').fill('Desde la tribuna');
+    await spectator.locator('#join-code').fill(code);
+    await spectator.locator('#join-spectator').check();
+    await spectator.locator('#join-room-button').click();
+    await expect.poll(async () => {
+      const state = await snapshot(spectator);
+      return [state.network.spectator, state.network.active, state.phase, state.units.length];
+    }, { timeout: 30_000 }).toEqual([true, true, 'aiming', 8]);
+    await expect(spectator.locator('#turn-status-label')).toHaveText('ESPECTADOR');
+    await expect(spectator.locator('#skip-button')).toBeHidden();
+    await expect(spectator.locator('#inventory-toggle')).toBeHidden();
+    const before = await snapshot(host);
+    const viewer = await snapshot(spectator);
+    expect(viewer.canControl).toBe(false);
+    expect(viewer.localPhysicsSteps).toBe(0);
+    expect(viewer.terrainRevision).toBe(before.terrainRevision);
+    expect(viewer.units.map(unit => [unit.id, unit.health])).toEqual(before.units.map(unit => [unit.id, unit.health]));
+    await attemptKeyboardAction(spectator);
+    expect((await snapshot(host)).active.acted).toBe(false);
+    expect((await snapshot(host)).active.moved).toBe(false);
+    await spectator.locator('#voice-button').click();
+    const hostId = before.network.id, viewerId = viewer.network.id;
+    await expect.poll(async () => {
+      const a = await snapshot(host), b = await snapshot(spectator);
+      return [a.voice.remoteStreams.includes(viewerId), b.voice.remoteStreams.includes(hostId)];
+    }, { timeout: 30_000 }).toEqual([true, true]);
+    await expect(host.locator('#match-spectator-count')).toHaveText('TRIBUNA 1 / 4');
+    await spectator.locator('[data-camera="overview"]').click();
+    await spectator.locator('#leaderboard-button').click();
+    await expect(spectator.locator('#match-leaderboard tbody tr')).toHaveCount(2);
+    await spectator.locator('#close-leaderboard-button').click();
+    await spectator.locator('#pause-button').click();
+    await spectator.locator('#pause-leave-room-button').click();
+    await expect.poll(async () => (await snapshot(host)).network.players.length).toBe(2);
+    await expect.poll(async () => (await snapshot(host)).voice.remoteStreams).toEqual([]);
+    const after = await snapshot(host);
+    expect(after.network.active).toBe(true);
+    expect(after.teams.every(team => team.alive > 0)).toBe(true);
+  }, true, 3);
 });

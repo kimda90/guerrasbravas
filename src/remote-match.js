@@ -3,13 +3,14 @@ import { createFramePlayback } from './frame-playback.js';
 import { platformBlocksSegment } from './rules.js';
 
 export class RemoteMatch {
-  constructor(game, onEvent) {
+  constructor(game, onEvent, { skipInitialEvents = false } = {}) {
     this.game = game;
     this.view = game.view;
     this.onEvent = onEvent;
     this.playback = createFramePlayback();
     this.models = new Map();
     this.lastEvent = 0;
+    this.skipInitialEvents = skipInitialEvents;
     this.draft = null;
   }
 
@@ -19,6 +20,11 @@ export class RemoteMatch {
       || frame.ui.phase !== 'aiming' || frame.ui.active?.acted)) this.draft = null;
     this.game.terrain.applySnapshot(frame.terrain.polygons, frame.terrain.revision);
     this.view.setWaterLevel(frame.ui.waterY);
+    // A late spectator receives the current world, not a replay of earlier explosions.
+    if (this.skipInitialEvents) {
+      this.lastEvent = frame.events.at(-1)?.id ?? 0;
+      this.skipInitialEvents = false;
+    }
     for (const event of frame.events) {
       if (event.id <= this.lastEvent) continue;
       this.lastEvent = event.id;
