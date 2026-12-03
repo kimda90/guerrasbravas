@@ -15,7 +15,7 @@ import './styles.css';
 let game, view, network, voice, remote;
 let gesture = null, pausedLocally = false, pendingAction = null, localMove = 0;
 let placementPoint = null;
-let keyCharge = null;
+let keyCharge = null, keyboardAimAt = 0;
 let matchPlayers = [], lastMembers = [], acks = {}, feedback = {}, feedbackSerial = 0, lastFeedback = 0;
 let executingPeer = null, lastRemoteMoveAt = 0, lastMoveSent = 0, lastTurn = '';
 let voiceStatus = 'off';
@@ -289,7 +289,7 @@ try {
     && state().active?.id === gesture.unit && state().turn === gesture.turn && state().selectedWeapon === gesture.weapon;
   const updateAttack = event => {
     if (!canFinishAttack()) return;
-    const result = pullbackAim(gesture.pitch, gesture.facing, gesture.y, event.clientY, gesture.x - event.clientX);
+    const result = pullbackAim(gesture.initialAngle, gesture.facing, gesture.y, event.clientY, gesture.x - event.clientX);
     gesture.facing = result.facing;
     aim(result.angle, result.power);
     ui.updateAttackGesture({ startX: gesture.x, startY: gesture.y, x: event.clientX, y: event.clientY,
@@ -318,7 +318,7 @@ try {
       const facing = Math.cos(current.angle * Math.PI / 180) < 0 ? -1 : 1;
       gesture = { type: 'attack', pointerId: event.pointerId, unit: current.active.id, turn: current.turn,
         weapon: current.selectedWeapon, x: event.clientX, y: event.clientY, facing,
-        pitch: facing > 0 ? current.angle : 180 - current.angle };
+        initialAngle: current.angle };
       ui.toggleInventory(false);
       ui.setAttackGesture(true);
       updateAttack(event);
@@ -369,6 +369,19 @@ try {
   document.addEventListener('pointerdown', () => { void sound.unlock(); voice.retryPlayback(); }, { capture: true });
   const editable = element => element instanceof HTMLElement && !!element.closest('input,select,textarea');
   const updateMovement = () => move((held.has('d') || held.has('ArrowRight') ? 1 : 0) - (held.has('a') || held.has('ArrowLeft') ? 1 : 0));
+  const updateKeyboardAim = now => {
+    const direction = Number(held.has('ArrowUp')) - Number(held.has('ArrowDown'));
+    const current = state();
+    if (!direction || gesture || !canControl(current) || current.active.acted || PLATFORMS[current.selectedWeapon]) {
+      keyboardAimAt = now;
+      return;
+    }
+    const elapsed = (now - keyboardAimAt) / 1000;
+    if (elapsed < 1 / 30) return;
+    keyboardAimAt = now;
+    const angle = adjustElevation(current.angle, direction * RULES.aimDegreesPerSecond * Math.min(elapsed, 0.25));
+    if (angle !== current.angle) aim(angle);
+  };
   const canCharge = (current = state()) => canControl(current) && !current.active.acted && !placementKind(current)
     && (!keyCharge || (keyCharge.turn === current.turn && keyCharge.unit === current.active.id && keyCharge.weapon === current.selectedWeapon));
   const updateCharge = () => {
@@ -390,8 +403,16 @@ try {
       if (!held.has(key)) { held.add(key); updateMovement(); }
     }
     if (key === 'ArrowUp' || key === 'ArrowDown') {
-      event.preventDefault();
-      if (!gesture && canControl() && !state().active.acted) aim(adjustElevation(state().angle, key === 'ArrowUp' ? 2 : -2));
+      const current = state();
+      if (canControl(current) && !current.active.acted && !PLATFORMS[current.selectedWeapon]) {
+        event.preventDefault();
+        if (!event.repeat && !held.has(key)) {
+          held.add(key);
+          keyboardAimAt = performance.now();
+          const direction = Number(held.has('ArrowUp')) - Number(held.has('ArrowDown'));
+          if (!gesture && direction) aim(adjustElevation(current.angle, direction * 2));
+        }
+      }
       return;
     }
     if (key === ' ') {
@@ -429,6 +450,7 @@ try {
       return;
     }
     if (!held.delete(key)) return;
+    if (key === 'ArrowUp' || key === 'ArrowDown') { keyboardAimAt = performance.now(); return; }
     updateMovement();
   });
   window.addEventListener('blur', releaseControls);
@@ -466,6 +488,7 @@ try {
       placementPoint = null;
       if (current.active?.health > 0 && !network?.isSpectator) view.focus(current.active);
     } else if (!turn && ['menu','victory'].includes(current?.phase)) lastTurn = '';
+    updateKeyboardAim(now);
     updateCharge();
     updatePlacement(placementPoint, current);
     if (gesture && (gesture.type === 'attack' ? !canFinishAttack() : gesture.type === 'flag' ? placementKind(current) !== 'flag' || gesture.turn !== current.turn || gesture.unit !== current.active.id : !canUseCamera())) cancelGesture();

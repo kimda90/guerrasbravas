@@ -368,9 +368,16 @@ test('calm wind is canonical positive zero on the host and in JSON snapshots', t
 test('slingshot vertical motion is inverted and keyboard elevation works for both sides', () => {
   const up = pullbackAim(42, 1, 100, 70, 100);
   const down = pullbackAim(42, 1, 100, 130, 100);
-  assert.ok(up.angle < 42 && down.angle > 42);
-  const leftUp = pullbackAim(42, -1, 100, 70, -100);
-  assert.ok(Math.sin(leftUp.angle * Math.PI / 180) < Math.sin(138 * Math.PI / 180));
+  assert.ok(up.angle < 0 && down.angle > 0);
+  const leftUp = pullbackAim(138, -1, 100, 70, -100);
+  const leftDown = pullbackAim(138, -1, 100, 130, -100);
+  assert.ok(Math.sin(leftUp.angle * Math.PI / 180) < 0);
+  assert.ok(Math.sin(leftDown.angle * Math.PI / 180) > 0);
+  assert.equal(up.angle, pullbackAim(-60, 1, 100, 70, 100).angle, 'drag direction is independent of the old angle');
+  const vertical = pullbackAim(42, 1, 100, 70, 0);
+  assert.ok(vertical.angle < -89);
+  assert.equal(vertical.power, 15);
+  assert.equal(pullbackAim(42, 1, 100, 130, 40).power, 25);
   assert.ok(adjustElevation(42, 2) > 42);
   assert.ok(adjustElevation(138, 2) < 138);
   assert.equal(pullbackAim(42, 1, 100, 100, 0).power, 0);
