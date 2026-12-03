@@ -34,7 +34,7 @@ Los comandos admitidos son movimiento, salto, puntería, disparo, selección de 
 
 Se rechazan parámetros fuera de rango, números no finitos, tipos desconocidos, mensajes excesivos, secuencias repetidas y paquetes de partidas anteriores. La comprobación final del turno y equipo se realiza en el anfitrión. Después de procesar un comando, incluso si la jugada no puede ejecutarse —por ejemplo, una plataforma fuera del radio o que intersecta terreno o personajes—, el anfitrión incluye su secuencia en `acks`. El invitado mantiene bloqueadas las acciones pendientes hasta recibir esa confirmación y puede mostrar el motivo mediante `feedback`.
 
-Los espacios de nombres son propios del juego: prefijo de sala `guerras-bravas-v4-` y canal `guerras-bravas-v4`. No se reutilizan canales de Bondis.
+Los espacios de nombres son propios del juego: prefijo de sala `guerras-bravas-v5-` y canal `guerras-bravas-v5`. No se reutilizan canales de Bondis.
 
 ## Ritmo de red y presentación
 
@@ -148,3 +148,7 @@ La adaptación cambia las carreras por turnos de artillería: máximo cuatro jug
 El anfitrión conserva la autoridad sobre viento, velocidad de movimiento y acción usada. El estado distingue resolución física de cierre: una vez resuelto el único ataque, el mismo personaje vuelve a jugar durante un máximo de tres segundos de retirada hasta pasar o agotar el reloj. Los invitados reciben viento, tiempo total, acción usada y posiciones/tipo de plataformas en los snapshots. El comando de colocación contiene tipo y coordenadas; el host valida rango, solapamiento, fase, dueño del turno, disponibilidad y una sola acción. Las salas v4 aíslan clientes de compilaciones antiguas. La previsualización de colocación no sustituye esta validación.
 
 El cierre automático se decide en el anfitrión, sin depender del reloj del invitado. El cono de puntería usa los mismos parámetros en ambos clientes; solo el consumible smoke habilita la trayectoria. El namespace v4 requiere recargar todos los clientes antes de crear otra sala.
+
+### Modo espectador
+
+Una sala admite hasta cuatro jugadores activos y cuatro espectadores. Al introducir el código, seleccioná «Entrar como espectador» para acceder a la sala o a una partida en curso. El anfitrión conserva la lista original de equipos para reconstruir las unidades incluso después de una desconexión. Los espectadores reciben los mismos snapshots de terreno y unidades, pueden mover la cámara y consultar el marcador, pero no eligen equipo, no marcan listo, no envían acciones y no cuentan en el ranking. También pueden quedarse para la revancha. Todos los participantes, incluidos los espectadores, pueden activar voluntariamente la voz; el micrófono permanece apagado hasta que se solicite permiso. La red de voz es compartida y no graba conversaciones. Las salas v5 requieren que todos recarguen el juego.

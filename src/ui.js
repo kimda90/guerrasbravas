@@ -143,6 +143,7 @@ export class GameUI {
             <div class="turn-meta"><span id="turn-status-label">TU TURNO</span><span id="turn-owner"></span><span id="action-status"></span></div>
             <div class="turn-roster-row"><div class="roster" aria-label="Personajes del equipo activo">${Array.from({ length: RULES.unitsPerTeam }, (_, i) => `<button class="roster-button" data-roster-index="${i}" aria-label="Personaje ${i + 1}"><span></span><i></i></button>`).join('')}</div><button id="skip-button" class="skip-button" title="Pasar turno" aria-label="Pasar turno">PASAR ${icon('arrow')}</button></div>
             <div class="turn-inventory-row"><button id="inventory-toggle" class="inventory-toggle" aria-controls="inventory-panel" aria-expanded="false">${icon('inventory')}<span>INVENTARIO</span><kbd>CLIC DER.</kbd></button><span id="selected-item-label"></span></div>
+            <div id="match-room-info" class="match-room-info" hidden><button id="copy-match-code" class="match-code" title="Copiar código de sala" aria-label="Copiar código de sala"><span>SALA</span> <b id="match-room-code"></b> ${icon('copy')}</button><span id="match-spectator-count"></span></div>
             <span id="formation-label" class="sr-only"></span><span class="effect-label" hidden></span>
           </section>
           </div><div class="top-actions" hidden><button id="pause-button" class="icon-button" aria-label="Pausar y ver controles" title="Pausar y ver controles">${icon('pause')}</button></div>
@@ -168,7 +169,8 @@ export class GameUI {
             <button id="create-room-button" class="play-button" type="button" disabled><span>CREAR SALA</span>${icon('plus')}</button>
             <div class="join-divider"><span>O ENTRÁ CON UN CÓDIGO</span></div>
             <form id="join-room-form" class="join-room-form"><input id="join-code" class="menu-input code-input" type="text" maxlength="6" minlength="6" pattern="[A-Z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-label="Código de sala de 6 caracteres" required><button id="join-room-button" type="submit" class="join-button" disabled>UNIRME ${icon('arrow')}</button></form>
-            <p id="online-status" class="online-status" role="status" aria-live="polite">De 2 a 4 jugadores. Compartí el código con tu barra.</p>
+            <label class="spectator-option"><input type="checkbox" id="join-spectator"><span><strong>Entrar como espectador</strong><small>Mirá la partida en vivo, con chat de voz opcional.</small></span></label>
+            <p id="online-status" class="online-status" role="status" aria-live="polite">De 2 a 4 jugadores y hasta 4 espectadores.</p>
           </div>
           <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ENTER</kbd> saltar · <kbd>ESPACIO</kbd> cargar y soltar</span><span class="touch-only">Arrastrá y soltá sobre el mapa. Usá las flechas para moverte.</span></div>
           <p class="menu-footnote">Mismo dispositivo. Los personajes rotan en cada turno.</p>
@@ -178,9 +180,10 @@ export class GameUI {
           <div class="lobby-heading"><div><p class="eyebrow">SALA ONLINE · 2–4 JUGADORES</p><h2 id="lobby-title">SE ARMA<br>LA PREVIA.</h2></div><div class="room-code-box"><label for="room-code-display">CÓDIGO DE SALA</label><div><input id="room-code-display" readonly aria-label="Código de la sala"><button id="copy-room-button" class="icon-button" aria-label="Copiar código de sala" title="Copiar código">${icon('copy')}</button></div><span>Pasáselo a tu barra.</span></div></div>
           <div class="lobby-section-heading"><h3>QUIÉNES JUEGAN</h3><span id="lobby-player-count">1 / 4</span></div>
           <div id="lobby-players" class="lobby-players"></div>
-          <div class="lobby-section-heading"><h3>ELEGÍ TU BARRA</h3><span>Un equipo por jugador</span></div>
+          <div id="spectator-section" hidden><div class="lobby-section-heading"><h3>TRIBUNA · ESPECTADORES</h3><span id="lobby-spectator-count">0 / 4</span></div><div id="lobby-spectators" class="lobby-spectators"></div></div>
+          <div id="team-selection"><div class="lobby-section-heading"><h3>ELEGÍ TU BARRA</h3><span>Un equipo por jugador</span></div>
           <div class="lobby-teams">${TEAMS.map(team => `<button class="lobby-team" data-lobby-team="${team.id}" style="--team-color:${team.color};--team-accent:${team.accent}" aria-pressed="false"><span class="team-crest" data-pattern="${team.pattern}" aria-hidden="true"></span><span><strong>${team.name}</strong><small>Disponible</small></span><span class="team-selection-mark">${icon('check')}</span></button>`).join('')}</div>
-          <p class="team-release-note">Tocá otra vez tu equipo para liberarlo y cambiar de barra.</p>
+          <p class="team-release-note">Tocá otra vez tu equipo para liberarlo y cambiar de barra.</p></div>
           <p id="lobby-status" class="lobby-status" role="status" aria-live="polite">Elegí equipo y avisá cuando estés listo.</p>
           <div class="lobby-start-actions"><button id="ready-button" class="ready-button" disabled>${icon('check')}<span>ESTOY LISTO</span></button><button id="start-online-button" class="play-button" disabled><span>EMPEZAR PARTIDA</span>${icon('arrow')}</button><p id="host-start-note" hidden>El anfitrión empieza cuando todos estén listos.</p></div>
           <div class="lobby-footer"><p id="lobby-voice-status">Voz opcional. Activala cuando quieras.</p><button id="leave-room-button" class="text-button">Salir de la sala</button></div>
@@ -261,7 +264,7 @@ export class GameUI {
     this.elements['create-room-button'].addEventListener('click', () => c.onCreateRoom?.(this.elements['player-name'].value.trim()));
     this.elements['join-room-form'].addEventListener('submit', event => {
       event.preventDefault();
-      if (!this.elements['join-room-button'].disabled) c.onJoinRoom?.(this.elements['join-code'].value, this.elements['player-name'].value.trim());
+      if (!this.elements['join-room-button'].disabled) c.onJoinRoom?.(this.elements['join-code'].value, this.elements['player-name'].value.trim(), this.elements['join-spectator'].checked);
     });
     ['leave-room-button', 'pause-leave-room-button', 'result-leave-room-button'].forEach(id => this.elements[id].addEventListener('click', () => c.onLeaveRoom?.()));
     ['pause-menu-button', 'result-menu-button'].forEach(id => this.elements[id].addEventListener('click', () => c.onMainMenu?.()));
@@ -272,6 +275,11 @@ export class GameUI {
       const teamId = Number(button.dataset.lobbyTeam);
       c.onTeamSelect?.(this.getLocalPlayer()?.teamId === teamId ? null : teamId);
     }));
+    this.elements['copy-match-code'].addEventListener('click', async () => {
+      if (!this.room?.code) return;
+      try { await navigator.clipboard.writeText(this.room.code); this.toast('Código copiado. Compartilo con la tribuna.'); }
+      catch { this.toast('Código de sala: ' + this.room.code); }
+    });
     this.elements['copy-room-button'].addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(this.room.code);
@@ -386,18 +394,20 @@ export class GameUI {
     const named = Boolean(this.elements['player-name'].value.trim());
     this.elements['player-name'].disabled = connecting;
     this.elements['join-code'].disabled = connecting;
+    this.elements['join-spectator'].disabled = connecting;
     this.elements['create-room-button'].disabled = !this.ready || !named || connecting;
     this.elements['join-room-button'].disabled = !this.ready || !named || !/^[A-Z0-9]{6}$/.test(this.elements['join-code'].value) || connecting;
     this.app.querySelectorAll('[data-mode]').forEach(button => { button.disabled = connecting; });
     text(this.elements['create-room-button'].querySelector('span'), connecting ? 'CONECTANDO…' : 'CREAR SALA');
     const message = this.room?.message === 'Sin conexión' ? '' : this.room?.message;
-    text(this.elements['online-status'], message || (connecting ? 'Conectando con la sala…' : 'De 2 a 4 jugadores. Compartí el código con tu barra.'));
+    text(this.elements['online-status'], message || (connecting ? 'Conectando con la sala…' : 'De 2 a 4 jugadores y hasta 4 espectadores.'));
   }
 
   updateRoom() {
     const room = this.room;
     if (!room) return;
-    const players = room.players || [];
+    const members = room.players || [];
+    const players = members.filter(player => !player.spectator), spectators = members.filter(player => player.spectator);
     const me = this.getLocalPlayer();
     this.elements['room-code-display'].value = room.code || '------';
     this.elements['copy-room-button'].disabled = !room.code;
@@ -414,23 +424,34 @@ export class GameUI {
       this.playerMarkup = playerMarkup;
       this.elements['lobby-players'].innerHTML = playerMarkup;
     }
+    this.elements['spectator-section'].hidden = spectators.length === 0;
+    text(this.elements['lobby-spectator-count'], `${spectators.length} / 4`);
+    const spectatorMarkup = spectators.map(player => `<div class="lobby-spectator"><strong>${escapeHTML(player.name)}${player.id === room.id ? ' · TÚ' : ''}</strong><span title="${player.voice ? 'Micrófono activo' : 'Micrófono apagado'}" class="spectator-mic">${icon(player.voice ? 'mic' : 'micOff')}</span></div>`).join('');
+    if (this.spectatorMarkup !== spectatorMarkup) {
+      this.spectatorMarkup = spectatorMarkup;
+      this.elements['lobby-spectators'].innerHTML = spectatorMarkup;
+    }
+    this.elements['team-selection'].hidden = Boolean(me?.spectator);
+    this.elements['ready-button'].hidden = Boolean(me?.spectator);
+    text(this.elements['match-room-code'], room.code || '');
+    text(this.elements['match-spectator-count'], `TRIBUNA ${spectators.length} / 4`);
     this.lobbyTeamButtons.forEach(button => {
       const teamId = Number(button.dataset.lobbyTeam);
       const owner = players.find(player => player.teamId === teamId);
       const mine = owner?.id === room.id;
-      button.disabled = !room.connected || Boolean(owner && !mine);
+      button.disabled = !room.connected || Boolean(me?.spectator) || Boolean(owner && !mine);
       button.classList.toggle('is-owned', mine);
       button.classList.toggle('is-taken', Boolean(owner && !mine));
       button.setAttribute('aria-pressed', String(mine));
       text(button.querySelector('small'), mine ? 'Tu equipo · Tocá para liberar' : owner?.name || 'Disponible');
     });
-    this.elements['ready-button'].disabled = !room.connected || !me || me.teamId == null || !this.ready;
+    this.elements['ready-button'].disabled = !room.connected || !me || Boolean(me.spectator) || me.teamId == null || !this.ready;
     this.elements['ready-button'].classList.toggle('is-ready', Boolean(me?.ready));
     text(this.elements['ready-button'].querySelector('span'), me?.ready ? 'NO ESTOY LISTO' : 'ESTOY LISTO');
     this.elements['start-online-button'].hidden = !room.isHost;
     this.elements['start-online-button'].disabled = !room.connected || !room.canStart || !this.ready;
     this.elements['host-start-note'].hidden = Boolean(room.isHost);
-    text(this.elements['lobby-status'], room.message || (!room.connected ? 'La conexión se interrumpió.' : players.length < 2 ? 'Falta otra barra. Compartí el código para invitarla.' : room.canStart ? 'Todos listos. La cancha está esperando.' : 'Cada jugador elige equipo y marca «Estoy listo».'));
+    text(this.elements['lobby-status'], me?.spectator && room.connected ? 'Estás en la tribuna. La partida empieza cuando los jugadores estén listos.' : room.message || (!room.connected ? 'La conexión se interrumpió.' : players.length < 2 ? 'Falta otra barra. Compartí el código para invitarla.' : room.canStart ? 'Todos listos. La cancha está esperando.' : 'Cada jugador elige equipo y marca «Estoy listo».'));
   }
 
   setVoiceState(state, message = '') {
@@ -485,23 +506,28 @@ export class GameUI {
     const networkOnline = Boolean(state?.networkOnline || this.room?.active);
     const playingOnline = networkOnline && state && !['menu', 'victory'].includes(state.phase);
     const inLobby = Boolean(this.room && (this.room.connected || this.getLocalPlayer()) && !this.room.active && !playingOnline);
+    const waitingForMatch = Boolean(this.room?.active && state?.phase === 'menu');
     const playing = Boolean(state && state.phase !== 'menu' && !inLobby);
     const paused = playing && (state.phase === 'paused' || state.pausedLocally);
     const victory = playing && state.phase === 'victory';
     const inRoom = Boolean(this.room && (this.room.connected || this.getLocalPlayer()));
     this.shell.classList.toggle('is-online', networkOnline || inRoom);
     this.shell.classList.toggle('is-lobby', inLobby);
+    this.shell.classList.toggle('is-spectator', Boolean(this.room?.spectator));
     this.shell.classList.toggle('is-menu', !playing && !inLobby);
     this.shell.classList.toggle('is-help-open', Boolean(paused));
     this.shell.classList.toggle('is-modal-open', Boolean(paused || victory));
     this.shell.dataset.mode = this.mode;
-    this.menu.hidden = playing || inLobby;
+    this.menu.hidden = playing || inLobby || waitingForMatch;
     this.lobby.hidden = !inLobby;
     this.hud.hidden = !playing;
     this.pauseLayer.hidden = !paused;
     this.victoryLayer.hidden = !victory;
     this.app.querySelector('.match-clocks').hidden = !playing;
     this.app.querySelector('.turn-controls').hidden = !playing || victory;
+    this.elements['match-room-info'].hidden = !playing || !networkOnline;
+    this.elements['skip-button'].hidden = Boolean(this.room?.spectator);
+    this.elements['inventory-toggle'].hidden = Boolean(this.room?.spectator);
     this.elements['inventory-panel'].hidden = !playing || paused || victory || !this.inventoryOpen || state?.phase !== 'aiming' || state?.canControl === false || state?.active?.acted;
     this.elements['inventory-toggle'].setAttribute('aria-expanded', String(!this.elements['inventory-panel'].hidden));
     this.app.querySelector('.scoreboard').hidden = !playing;
@@ -642,7 +668,7 @@ export class GameUI {
     const owner = players.find(player => player.teamId === currentTeam);
     const ownerName = owner?.name || teams.find(team => team.id === currentTeam)?.name || 'la otra barra';
     const ownTurn = !networkOnline || state.localTeamId === currentTeam;
-    text(this.elements['turn-status-label'], ownTurn ? 'TU TURNO' : 'ESPERANDO');
+    text(this.elements['turn-status-label'], state.spectator ? 'ESPECTADOR' : ownTurn ? 'TU TURNO' : 'ESPERANDO');
     text(this.elements['turn-owner'], networkOnline ? ownerName : teams.find(team => team.id === currentTeam)?.short || '');
     text(this.elements['action-status'], state.phase === 'resolving' ? 'RESOLVIENDO' : active?.acted ? 'RETIRADA' : '1 ACCIÓN');
     this.teamCards.forEach(card => {
