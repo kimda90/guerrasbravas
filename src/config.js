@@ -7,9 +7,13 @@ export const RULES = Object.freeze({
   turnSeconds: 25,
   unitsPerTeam: 4,
   maxHealth: 100,
-  movement: 5.4,
+  retreatSeconds: 3,
   speed: 4.8,
-  jumpSpeed: 7.2,
+  jumpSpeed: 8.6,
+  groundAcceleration: 42,
+  airAcceleration: 28,
+  groundBraking: 48,
+  airBraking: 12,
   unitRadius: 0.34,
   unitHalfHeight: 0.76,
   allyRadius: 3.6,
@@ -41,8 +45,8 @@ export const WEAPONS = [
 
 export const CONSUMABLES = [
   { id: 'choripan', name: 'Choripán', label: '+25 VIDA', description: 'Recuperá 25 de vida antes de moverte.' },
-  { id: 'bag', name: 'Bolsita blanca', label: '+40% MOV.', description: 'Más movimiento; recibís 20% más daño hasta tu próximo turno.' },
-  { id: 'smoke', name: 'Cigarros locos', label: '+PUNTERÍA', description: 'Ves la trayectoria completa; tenés 30% menos movimiento.' },
+  { id: 'bag', name: 'Bolsita blanca', label: '+40% VEL.', description: 'Corrés 40% más rápido; recibís 20% más daño hasta tu próximo turno.' },
+  { id: 'smoke', name: 'Cigarros locos', label: '+PUNTERÍA', description: 'Ves la trayectoria completa; corrés 30% más lento.' },
 ];
 
 export const ITEMS = Object.fromEntries([...WEAPONS, ...CONSUMABLES].map(item => [item.id, item]));

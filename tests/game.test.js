@@ -65,25 +65,38 @@ test('rotation follows the manually played unit and skips eliminated units acros
   assert.equal(game.active, roster[3], 'a sole survivor continues receiving turns');
 });
 
-test('airborne movement uses the remaining budget after releasing the key and stops when exhausted', t => {
-  const game = fixture(t);
-  const unit = game.active;
-  unit.movement = 1.05;
-  const startX = unit.x, startY = unit.y;
-  game.jump();
-  const horizontalBudget = unit.movement;
+test('jump while moving preserves horizontal travel and air steering in both directions', t => {
+  const game = fixture(t), unit = game.active;
+  const start = { x: unit.x, y: unit.y };
   game.move(1);
-  advance(game, 1);
+  game.jump();
+  advance(game, 12);
+  assert.ok(unit.x > start.x + 0.5);
+  assert.ok(unit.y > start.y + 0.5);
+  game.move(-1);
+  advance(game, 18);
+  assert.ok(unit.body.linvel().x < -1, 'airborne steering reverses direction');
   game.move(0);
-  const releasedBudget = unit.movement;
-  advance(game, 20);
-  assert.ok(unit.movement < releasedBudget - 0.2, 'airborne drift must spend movement');
-  assert.equal(unit.movement, 0);
-  assert.ok(unit.x - startX <= horizontalBudget + 0.01, 'drift cannot exceed the available travel');
-  assert.ok(unit.y > startY + 0.5, 'the budget must stop horizontal travel while still airborne');
-  const stoppedX = unit.x;
-  advance(game, 8);
-  assert.ok(Math.abs(unit.x - stoppedX) < 0.005);
+  advance(game, 90);
+  assert.ok(unit.grounded);
+});
+
+test('movement is limited by the clock, not a distance budget', t => {
+  const game = fixture(t), unit = game.active;
+  const startX = unit.x;
+  game.move(1);
+  // Keep the controlled unit on a safe flat section to exercise a long walk.
+  advance(game, 65);
+  game.move(-1);
+  advance(game, 45);
+  game.move(1);
+  advance(game, 35);
+  assert.equal(game.active, unit);
+  assert.equal(game.phase, 'aiming');
+  assert.ok(game.timeLeft > 20);
+  assert.ok(unit.body && Math.abs(unit.body.linvel().x) > 1);
+  assert.notEqual(unit.x, startX);
+  assert.equal('movement' in game.snapshot().active, false);
 });
 
 test('the final survivor can still fall into the water before victory is decided', t => {

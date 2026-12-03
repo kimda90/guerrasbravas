@@ -408,17 +408,12 @@ export class GameView {
     const teamDot = mesh(bar, new THREE.CircleGeometry(0.11, 6), team.accent, -0.75, 0, 0.03, { emissive: team.accent, emissiveIntensity: 0.25 });
     teamDot.material.side = THREE.DoubleSide;
     group.add(bar);
-    const movementBar = new THREE.Group();
-    movementBar.position.set(0, 1.94, 0.5);
-    box(movementBar, 1.22, 0.14, 0.035, '#24363b');
-    const movementFill = box(movementBar, 1.08, 0.075, 0.015, '#80d8f8', 0, 0, 0.028);
-    group.add(movementBar);
     const nameCanvas = document.createElement('canvas');
     nameCanvas.width = 256; nameCanvas.height = 64;
     const nameTexture = new THREE.CanvasTexture(nameCanvas);
     nameTexture.colorSpace = THREE.SRGBColorSpace;
     const nameLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: nameTexture, transparent: true, depthTest: false, depthWrite: false }));
-    nameLabel.position.set(0, 2.24, 0.7);
+    nameLabel.position.set(0, 2.06, 0.7);
     nameLabel.scale.set(2.35, 0.59, 1);
     nameLabel.renderOrder = 30;
     group.add(nameLabel);
@@ -439,13 +434,13 @@ export class GameView {
     const buffTexture = new THREE.CanvasTexture(buffCanvas);
     buffTexture.colorSpace = THREE.SRGBColorSpace;
     const buffLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: buffTexture, transparent: true, depthTest: false, depthWrite: false }));
-    buffLabel.position.set(0, 2.64, 0.7);
+    buffLabel.position.set(0, 2.49, 0.7);
     buffLabel.scale.set(3.6, 0.81, 1);
     buffLabel.renderOrder = 30;
     buffLabel.visible = false;
     group.add(buffLabel);
     group.userData = { rig, legs, arms, fill, bar, marker, aura, effectDot, width, held, heldKind, team,
-      movementBar, movementFill, nameCanvas, nameTexture, nameLabel, displayedName: null,
+      nameCanvas, nameTexture, nameLabel, displayedName: null,
       buffCanvas, buffTexture, buffLabel, displayedBuff: '' };
     group.position.z = 1.8;
     this.scene.add(group);
@@ -470,10 +465,6 @@ export class GameView {
     data.fill.material.color.set(health > 0.55 ? '#b0e79a' : health > 0.25 ? '#ffd36a' : '#ef7465');
     data.marker.visible = Boolean(state.active);
     data.marker.position.y = (state.buff > 0 ? 3.48 : 2.92) + Math.sin(time * 4) * 0.08;
-    data.movementBar.visible = Boolean(state.active);
-    const remaining = THREE.MathUtils.clamp((state.movement ?? 0) / (state.maxMovement || RULES.movement), 0, 1);
-    data.movementFill.scale.x = Math.max(0.001, remaining);
-    data.movementFill.position.x = -(1 - remaining) * 0.54;
     if (data.displayedName !== state.name) {
       data.displayedName = state.name;
       const ctx = data.nameCanvas.getContext('2d');

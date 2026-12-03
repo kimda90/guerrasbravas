@@ -29,8 +29,9 @@ const online = () => Boolean(network?.roundActive);
 const state = () => remote?.snapshot() || game?.snapshot();
 const myTeam = () => matchPlayers.find(player => player.id === network?.id)?.teamId;
 const ownsTurn = current => !online() || current?.active?.teamId === myTeam();
-const canControl = (current = state()) => current?.phase === 'aiming' && current.active?.health > 0
-  && ownsTurn(current) && !pausedLocally && !pendingAction && (!remote || Boolean(remote.playback.latest));
+const canMove = (current = state()) => current?.phase === 'aiming' && current.active?.health > 0
+  && ownsTurn(current) && !pausedLocally && (!remote || Boolean(remote.playback.latest));
+const canControl = (current = state()) => canMove(current) && !pendingAction;
 
 function renderState(current = state()) {
   if (!current) return;
@@ -62,7 +63,7 @@ function processCommand(id, command, sequence) {
 function dispatch(command) {
   const current = state();
   const stop = command.type === 'move' && command.direction === 0;
-  if (!current || (!canControl(current) && !(stop && current.phase === 'aiming' && ownsTurn(current)))) return false;
+  if (!current || (!canControl(current) && !(command.type === 'move' && canMove(current)) && !(stop && current.phase === 'aiming' && ownsTurn(current)))) return false;
   const input = { ...command, turn: current.turn };
   if (!online()) applyPlayerCommand(game, current.active.teamId, input);
   else if (network.isHost) processCommand(network.id, input);
@@ -117,7 +118,7 @@ function fire() {
 }
 
 function move(direction) {
-  localMove = canControl() ? direction : 0;
+  localMove = canMove() ? direction : 0;
   if (dispatch({ type: 'move', direction: localMove })) lastMoveSent = performance.now();
 }
 
@@ -385,7 +386,7 @@ try {
       remote.update(dt);
       remoteUiTime += dt;
       if (remoteUiTime > 0.08) { renderState(); remoteUiTime = 0; }
-      if (localMove && canControl() && now - lastMoveSent > 200) move(localMove);
+      if (localMove && canMove() && now - lastMoveSent > 200) move(localMove);
     } else {
       if (online() && game.moveInput && !ownsTurn(game.snapshot()) && now - lastRemoteMoveAt > 850) game.move(0);
       game.update(dt);

@@ -104,8 +104,8 @@ const helpMarkup = `
     <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><span>Moverte</span></div>
     <div><kbd>ESPACIO</kbd><span>Saltar</span></div>
   </div>
-  <p class="help-alternative">En pantalla táctil, arrastrá y soltá sobre el mapa para atacar. Usá las flechas para moverte. El turno pasa automáticamente al agotar la acción y el movimiento; también podés pasarlo desde el marcador.</p>
-  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés caminar antes y después de tu único ataque, con el mismo presupuesto. Para banderas y vallas, elegí el objeto y hacé clic en un espacio cercano válido. No termines sobre una bandera.</p>
+  <p class="help-alternative">En pantalla táctil, arrastrá y soltá sobre el mapa para atacar. Usá las flechas para moverte. El tiempo limita el movimiento. Después de atacar o colocar una herramienta quedan hasta 3 segundos para moverte.</p>
+  <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés correr y saltar sin límite de distancia durante el turno. Para banderas y vallas, elegí el objeto y hacé clic en un espacio cercano válido. No termines sobre una bandera.</p>
 `;
 
 export class GameUI {
@@ -685,11 +685,11 @@ export class GameUI {
     const effectLabel = this.app.querySelector('.effect-label');
     const effect = active?.effect;
     effectLabel.hidden = !effect;
-    text(effectLabel, effect === 'bag' ? 'PASADO DE VUELTAS · +40% MOV.' : effect === 'smoke' ? 'EN LA SUYA · +PUNTERÍA' : effect || '');
+    text(effectLabel, effect === 'bag' ? 'PASADO DE VUELTAS · +40% VEL.' : effect === 'smoke' ? 'EN LA SUYA · +PUNTERÍA' : effect || '');
 
     const selected = ITEMS[state.selectedWeapon] || WEAPONS[0];
     text(this.elements['weapon-name'], selected.name);
-    text(this.elements['selected-item-label'], active?.acted ? 'Movimiento restante' : selected.name);
+    text(this.elements['selected-item-label'], active?.acted ? 'Retirada' : selected.name);
     this.elements['inventory-toggle'].disabled = !aiming || Boolean(active?.acted);
     text(this.elements['weapon-tag'], selected.tag);
     text(this.elements['weapon-description'], selected.description);
@@ -725,7 +725,7 @@ export class GameUI {
     this.app.querySelector('.consumable-caption').classList.toggle('is-locked', Boolean(active?.moved || active?.consumed));
 
     this.elements['skip-button'].disabled = !aiming;
-    this.app.querySelectorAll('[data-move], .jump-button').forEach(button => { button.disabled = !aiming || !active || active.movement <= 0; });
+    this.app.querySelectorAll('[data-move], .jump-button').forEach(button => { button.disabled = !aiming || !active; });
     this.elements['pause-button'].setAttribute('aria-label', !this.pauseLayer.hidden ? 'Volver a la partida' : networkOnline ? 'Ver controles' : 'Pausar y ver controles');
     const delivery = this.app.querySelector('.delivery-notice');
     delivery.hidden = !state.announcement;

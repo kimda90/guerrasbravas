@@ -43,16 +43,7 @@ export function consumeEffect(unit, itemId) {
   if (!canConsume(unit, itemId)) return false;
   unit.consumed = true;
   if (itemId === 'choripan') unit.health = Math.min(RULES.maxHealth, unit.health + 25);
-  if (itemId === 'bag') {
-    unit.effect = 'bag';
-    unit.maxMovement = RULES.movement * 1.4;
-    unit.movement = unit.maxMovement;
-  }
-  if (itemId === 'smoke') {
-    unit.effect = 'smoke';
-    unit.maxMovement = RULES.movement * 0.7;
-    unit.movement = unit.maxMovement;
-  }
+  if (itemId === 'bag' || itemId === 'smoke') unit.effect = itemId;
   return true;
 }
 
@@ -96,4 +87,8 @@ export function crateTouchesUnit(position, unit) {
   const dx = Math.max(0, Math.abs(position.x - unit.x) - 0.4);
   const dy = Math.max(0, Math.abs(position.y - unit.y) - 0.4 - 0.42);
   return Math.hypot(dx, dy) <= RULES.unitRadius;
+}
+
+export function movementSpeed(unit) {
+  return RULES.speed * (unit.effect === 'bag' ? 1.4 : unit.effect === 'smoke' ? 0.7 : 1);
 }
