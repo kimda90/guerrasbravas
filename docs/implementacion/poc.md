@@ -37,8 +37,8 @@ La conexión online usa servicios de señalización de PeerJS. El flujo de sala,
 El ataque usa un gesto continuo sobre el escenario, con el botón izquierdo mantenido:
 
 1. Presionar fija el punto inicial del gesto y empieza una **carga nueva en 0**, independientemente de la potencia anterior.
-2. El lado del arrastre horizontal **elige la dirección del tiro**: arrastrar a la izquierda dispara hacia la derecha y arrastrar a la derecha dispara hacia la izquierda, desde cualquier orientación previa. La distancia horizontal absoluta desde el clic carga la potencia entre **0 y 100**. Volver al punto inicial descarga; cruzarlo invierte el tiro sin soltar el botón ni usar deslizadores o teclado.
-3. Arrastrar hacia arriba baja la trayectoria y hacia abajo la eleva. Este ajuste parte de la elevación inicial y es independiente de la carga horizontal; al invertir el lado del tiro se conserva la elevación ajustada. Ambos ejes se pueden combinar.
+2. El lado del arrastre horizontal **elige la dirección del tiro**: arrastrar a la izquierda dispara hacia la derecha y arrastrar a la derecha dispara hacia la izquierda, desde cualquier orientación previa. La distancia total desde el clic carga la potencia entre **0 y 100**. Volver al punto inicial descarga; cruzarlo invierte el tiro sin soltar el botón ni usar deslizadores o teclado.
+3. Arrastrar hacia arriba baja la trayectoria y hacia abajo la eleva. La mira apunta en dirección opuesta al vector de arrastre completo, sin depender del ángulo anterior. Ambos ejes se pueden combinar.
 4. Soltar con carga ejecuta el arma o herramienta **una sola vez**. Soltar en 0 descarta el gesto sin gastar munición ni terminar el turno.
 5. Esc cancela el gesto sin ejecutar la acción ni gastar el objeto.
 
@@ -200,3 +200,7 @@ El HUD de transmisión está arriba a la izquierda, con los nombres de las unida
 - Los consumibles que antes modificaban distancia ahora modifican velocidad: +40% bolsita, −30% cigarrillos. Los demás efectos se conservan. Las salas v4 requieren recargar a todos los participantes.
 
 El reloj usa tiempo transcurrido real en vez de depender de la tasa de cuadros; el anfitrión sigue resolviendo la física con pasos acotados. Una pausa local detiene el reloj y la resolución de un ataque conserva los segundos de retirada.
+
+### Controles continuos
+
+El arrastre funciona como una gomera: la dirección del disparo es la opuesta al vector completo de arrastre y la distancia total controla la potencia. Arrastrar hacia arriba apunta hacia abajo aunque el ángulo anterior fuese positivo. Mantener ↑ o ↓ ajusta la mira a 70 grados por segundo sin depender de la repetición del teclado. Mantener A/D conserva la intención de movimiento durante la resolución del disparo y la reanuda durante la retirada, sin superar el reloj de turno. No hay presupuesto de distancia; las colisiones y la gravedad siguen aplicándose. La simulación recupera hasta 250 ms de física por cuadro para que las caídas moderadas de FPS no ralenticen el movimiento respecto al reloj.

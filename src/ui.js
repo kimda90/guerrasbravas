@@ -611,7 +611,7 @@ export class GameUI {
     }
   }
 
-  updateAttackGesture({ startX, startY, x, y, power, pullDirection }) {
+  updateAttackGesture({ startX, startY, x, y, power }) {
     if (this.elements['attack-gesture'].hidden || ![startX, startY, x, y].every(Number.isFinite)) return;
     const rect = this.shell.getBoundingClientRect();
     const svg = this.elements['attack-pullback'];

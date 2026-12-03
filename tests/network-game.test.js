@@ -434,3 +434,16 @@ test('an eliminated shooter skips retreat and advances to the next living team',
   assert.equal(game.active.acted, false);
   assert.equal(game.timeLeft, RULES.turnSeconds);
 });
+
+test('movement keep-alives preserve aiming direction while movement stays unlimited', t => {
+  const game = fixture(t), unit = game.active;
+  game.move(1);
+  game.aim(138);
+  game.move(1);
+  assert.equal(game.angle, 138);
+  assert.equal(game.moveInput, 1);
+  assert.equal(game.active, unit);
+  game.move(-1);
+  assert.equal(game.active.facing, -1);
+  assert.equal(game.moveInput, -1);
+});

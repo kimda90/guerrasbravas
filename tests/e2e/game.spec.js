@@ -371,3 +371,24 @@ test('canceling a keyboard charge prevents a shot when Space is released', async
   expect((await snapshot(page)).active.acted).toBe(false);
   expect((await snapshot(page)).projectile).toBe(false);
 });
+
+test('holding movement during an attack resumes walking automatically during retreat', async ({ page }) => {
+  test.setTimeout(90_000);
+  await startMatch(page, 2, true);
+  const initial = await snapshot(page);
+  await page.locator('#inventory-toggle').click();
+  await page.locator('[data-weapon="stick"]').click();
+  await page.keyboard.down('Space');
+  await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(10);
+  await page.keyboard.up('Space');
+  await expect.poll(async () => (await snapshot(page)).active.acted).toBe(true);
+  await page.keyboard.down('d');
+  // This is one keydown, not repeated key presses after the shot resolves.
+  await expect.poll(async () => {
+    const state = await snapshot(page);
+    return state.active.id === initial.active.id && state.phase === 'aiming' && state.active.x > initial.active.x + 0.3;
+  }, { timeout: 15_000 }).toBe(true);
+  await page.keyboard.up('d');
+  const retreat = await snapshot(page);
+  expect(retreat.timeLeft).toBeLessThanOrEqual(3);
+});

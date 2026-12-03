@@ -4,6 +4,7 @@ export const RULES = Object.freeze({
   worldBottom: -8,
   gravity: -14,
   fixedStep: 1 / 60,
+  maxPhysicsCatchUp: 0.25,
   turnSeconds: 25,
   unitsPerTeam: 4,
   maxHealth: 100,

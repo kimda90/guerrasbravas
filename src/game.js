@@ -235,8 +235,11 @@ export class Game {
 
   setPower(power) { this.power = clamp(Number(power), 0, 100); this.dirty = true; }
   move(direction) {
-    this.moveInput = this.phase === 'aiming' && isAlive(this.active) ? direction : 0;
-    if (this.moveInput) {
+    const next = this.phase === 'aiming' && isAlive(this.active) ? direction : 0;
+    const changed = next !== this.moveInput;
+    this.moveInput = next;
+    // Keep-alive packets must not reset a player's independently chosen aim.
+    if (changed && this.moveInput) {
       // Turning preserves the vertical elevation of the aiming target.
       const facing = Math.cos(this.angle * Math.PI / 180) < 0 ? -1 : 1;
       if (facing !== this.moveInput) this.aim(180 - this.angle);
@@ -680,7 +683,8 @@ export class Game {
     // The turn clock follows elapsed time, not the rendering/physics frame rate.
     // Physics stays bounded and continues resolving before advancing the turn.
     elapsed = Number.isFinite(elapsed) ? Math.max(0, elapsed) : 0;
-    dt = Math.max(0, Math.min(dt, 0.08));
+    dt = Math.max(0, Math.min(dt, RULES.maxPhysicsCatchUp));
+    if (this.phase === 'aiming') dt = Math.min(dt, this.timeLeft);
     this.clock += dt;
     if (this.phase === 'aiming' || this.phase === 'resolving') {
       this.matchElapsed += elapsed;

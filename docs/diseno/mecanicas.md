@@ -81,7 +81,7 @@ La propuesta para los objetos arrojadizos incluye:
 
 Los cigarros locos amplían temporalmente la previsualización; su regla figura en [Power-ups y consumibles](power-ups-y-consumibles.md).
 
-El gesto solicitado es similar al pool: tirar el mouse hacia la izquierda elige un tiro hacia la derecha; tirar hacia la derecha elige un tiro hacia la izquierda, sin depender de la orientación previa. Cada clic empieza una carga nueva y el movimiento vertical modifica únicamente la elevación. Ver [controles del POC](../implementacion/poc.md#controles-con-mouse).
+El gesto solicitado es similar al pool: tirar el mouse hacia la izquierda elige un tiro hacia la derecha; tirar hacia la derecha elige un tiro hacia la izquierda, sin depender de la orientación previa. Cada clic empieza una carga nueva y el vector de arrastre completo determina la dirección opuesta del disparo. Ver [controles del POC](../implementacion/poc.md#controles-con-mouse).
 
 ### Viento
 
