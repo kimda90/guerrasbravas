@@ -8,6 +8,8 @@ export const RULES = Object.freeze({
   unitsPerTeam: 4,
   maxHealth: 100,
   retreatSeconds: 3,
+  chargePerSecond: 65,
+  targetDistance: 5,
   speed: 4.8,
   jumpSpeed: 8.6,
   groundAcceleration: 42,
@@ -88,8 +90,24 @@ export function aimGuide(active, weapon, angle, power) {
   const charge = Math.max(0, Math.min(100, power)) / 100;
   return {
     x: active.x + direction.x * 0.8, y: active.y + 0.25 + direction.y * 0.45,
-    angle: radians, length: weapon.type === 'melee' ? 0.5 + (weapon.range - 0.5) * charge : 0.5 + 6.5 * charge,
+    angle: radians, targetX: active.x + direction.x * RULES.targetDistance,
+    targetY: active.y + 0.25 + direction.y * RULES.targetDistance,
+    length: weapon.type === 'melee' ? 0.5 + (weapon.range - 0.5) * charge : 0.5 + 6.5 * charge,
     width: weapon.type === 'melee' ? 0.25 + charge * 0.9 : 0.18 + charge * 1.1,
     trajectory: active.effect === 'smoke' && ['projectile', 'ray'].includes(weapon.type),
   };
+}
+
+// The vertical target moves in screen/world elevation, regardless of the firing side.
+export function aimFacing(angle) { return Math.cos(angle * Math.PI / 180) < 0 ? -1 : 1; }
+export function adjustElevation(angle, delta, facing = aimFacing(angle)) {
+  const pitch = facing === 1 ? angle : 180 - angle;
+  const next = Math.max(-89.9, Math.min(89.9, pitch + delta));
+  return facing === 1 ? next : 180 - next;
+}
+export function pullbackAim(pitch, facing, startY, y, horizontal) {
+  const side = Math.abs(horizontal) >= 4 ? Math.sign(horizontal) : facing;
+  const elevation = Math.max(-89.9, Math.min(89.9, pitch + (y - startY) * 0.4));
+  return { angle: side === 1 ? elevation : 180 - elevation,
+    power: Math.abs(horizontal) >= 4 ? Math.min(100, Math.abs(horizontal) / 2) : 0, facing: side };
 }

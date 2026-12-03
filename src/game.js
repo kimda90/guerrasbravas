@@ -733,7 +733,7 @@ export class Game {
   updateTrajectory() {
     const weapon = ITEMS[this.selectedWeapon];
     const guide = this.phase === 'aiming' ? aimGuide(this.active, weapon, this.angle, this.power) : null;
-    this.view.setAimGuide?.(guide && !guide.trajectory ? guide : null);
+    this.view.setAimGuide?.(guide);
     if (!guide?.trajectory) { this.setTrajectory([]); return; }
     const direction = this.shotVector(), origin = this.shotOrigin();
     const points = [origin];

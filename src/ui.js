@@ -95,14 +95,14 @@ function inventoryMarkup() {
 const helpMarkup = `
   <div class="help-shot">
     <strong>${icon('cursor')} ELEGÍ EL LADO CON EL ARRASTRE</strong>
-    <p>Mantené el botón izquierdo. Arrastrá a la izquierda para disparar a la derecha, o a la derecha para disparar a la izquierda. Más recorrido horizontal, más carga. Cruzá el punto inicial para invertir el disparo. Arriba y abajo ajustan el ángulo. Soltá para lanzar; en cero no dispara.</p>
+    <p>Mantené el botón izquierdo. Arrastrá a la izquierda para disparar a la derecha, o a la derecha para disparar a la izquierda. Más recorrido horizontal, más carga. Cruzá el punto inicial para invertir el disparo. Tirá hacia arriba para apuntar hacia abajo, y hacia abajo para apuntar hacia arriba. Soltá para lanzar; en cero no dispara.</p>
     <span><kbd>ESC</kbd> cancela el disparo</span>
   </div>
   <div class="help-grid">
     <div><kbd>BOTÓN CENTRAL</kbd><span>Mantené y arrastrá para mover la cámara</span></div>
     <div><kbd>RUEDA</kbd><span>Acercar o alejar la cámara</span></div><div><kbd>BOTÓN DERECHO</kbd><span>Mostrar u ocultar inventario</span></div>
     <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><span>Moverte</span></div>
-    <div><kbd>ESPACIO</kbd><span>Saltar</span></div>
+    <div><kbd>ENTER</kbd><span>Saltar</span></div><div><kbd>↑ ↓</kbd><span>Mover la mira</span></div><div><kbd>ESPACIO</kbd><span>Mantené para cargar; soltá para disparar</span></div>
   </div>
   <p class="help-alternative">En pantalla táctil, arrastrá y soltá sobre el mapa para atacar. Usá las flechas para moverte. El tiempo limita el movimiento. Después de atacar o colocar una herramienta quedan hasta 3 segundos para moverte.</p>
   <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés correr y saltar sin límite de distancia durante el turno. Para banderas y vallas, elegí el objeto y hacé clic en un espacio cercano válido. No termines sobre una bandera.</p>
@@ -170,7 +170,7 @@ export class GameUI {
             <form id="join-room-form" class="join-room-form"><input id="join-code" class="menu-input code-input" type="text" maxlength="6" minlength="6" pattern="[A-Z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-label="Código de sala de 6 caracteres" required><button id="join-room-button" type="submit" class="join-button" disabled>UNIRME ${icon('arrow')}</button></form>
             <p id="online-status" class="online-status" role="status" aria-live="polite">De 2 a 4 jugadores. Compartí el código con tu barra.</p>
           </div>
-          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ESPACIO</kbd> saltar</span><span class="touch-only">Arrastrá y soltá sobre el mapa. Usá las flechas para moverte.</span></div>
+          <div class="menu-controls"><span class="menu-shot mouse-only"><b>CLIC IZQUIERDO</b> Mantené y arrastrá: el tiro va al lado opuesto.</span><span class="menu-camera mouse-only">↑↓ ángulo · Soltá para lanzar · Botón central: cámara · Rueda: zoom</span><span class="mouse-only"><kbd>A</kbd><kbd>D</kbd> moverte</span><span class="mouse-only"><kbd>ENTER</kbd> saltar · <kbd>ESPACIO</kbd> cargar y soltar</span><span class="touch-only">Arrastrá y soltá sobre el mapa. Usá las flechas para moverte.</span></div>
           <p class="menu-footnote">Mismo dispositivo. Los personajes rotan en cada turno.</p>
         </section>
 
@@ -194,8 +194,8 @@ export class GameUI {
           <p class="rotate-hint">Mejor en horizontal</p>
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
-          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá: tiro al lado opuesto · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ESPACIO</kbd> saltar</span></div>
-          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
+          <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá: tiro al lado opuesto · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ENTER</kbd> saltar · <kbd>ESPACIO</kbd> disparar</span></div>
+          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo inverso</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
           <aside class="arsenal-panel" id="inventory-panel" aria-label="Inventario" hidden>
             <div class="inventory-heading"><strong>INVENTARIO</strong><button class="icon-button" id="close-inventory" aria-label="Ocultar inventario">${icon('close')}</button></div>

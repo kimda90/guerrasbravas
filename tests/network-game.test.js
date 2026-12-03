@@ -5,7 +5,7 @@ import RAPIER from '@dimforge/rapier2d-compat';
 import { Game } from '../src/game.js';
 import { applyPlayerCommand } from '../src/commands.js';
 import { makeMatchFrame } from '../src/match-frame.js';
-import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint, aimGuide } from '../src/config.js';
+import { RULES, TEAMS, ITEMS, windAcceleration, projectilePoint, aimGuide, adjustElevation, pullbackAim } from '../src/config.js';
 
 await RAPIER.init();
 
@@ -362,4 +362,15 @@ test('calm wind is canonical positive zero on the host and in JSON snapshots', t
   assert.equal(Object.is(game.wind, -0), false);
   assert.equal(game.wind, 0);
   assert.equal(JSON.parse(JSON.stringify(makeMatchFrame(game))).ui.wind, game.wind);
+});
+
+test('slingshot vertical motion is inverted and keyboard elevation works for both sides', () => {
+  const up = pullbackAim(42, 1, 100, 70, 100);
+  const down = pullbackAim(42, 1, 100, 130, 100);
+  assert.ok(up.angle < 42 && down.angle > 42);
+  const leftUp = pullbackAim(42, -1, 100, 70, -100);
+  assert.ok(Math.sin(leftUp.angle * Math.PI / 180) < Math.sin(138 * Math.PI / 180));
+  assert.ok(adjustElevation(42, 2) > 42);
+  assert.ok(adjustElevation(138, 2) < 138);
+  assert.equal(pullbackAim(42, 1, 100, 100, 0).power, 0);
 });

@@ -93,8 +93,8 @@ async function waitTurn(host, guest, teamId) {
 async function attemptKeyboardAction(page) {
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.down('d');
-  await page.keyboard.press('w');
   await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
   await page.keyboard.up('d');
 }
 
@@ -140,7 +140,7 @@ test('two players select clubs, share one authoritative battle and return to the
     expect(untouched.turn).toBe(initialHost.turn);
     expect(untouched.active.id).toBe(initialHost.active.id);
     expect(untouched.active.moved).toBe(false);
-    expect(untouched.active.movement).toBe(initialHost.active.movement);
+    expect(untouched.active.speed).toBe(initialHost.active.speed);
     expect(untouched.projectile).toBe(false);
     expect(untouched.inventory.find(item => item.id === 'chair').ownCount)
       .toBe(initialHost.inventory.find(item => item.id === 'chair').ownCount);

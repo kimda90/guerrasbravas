@@ -296,6 +296,17 @@ export class GameView {
     this.aimCone.visible = false;
     this.aimCone.frustumCulled = false;
     this.scene.add(this.aimCone);
+    const targetMaterial = new THREE.MeshBasicMaterial({ color: '#ffdc73', depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+    this.aimTarget = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.27, 0.35, 32), targetMaterial);
+    this.aimTarget.add(ring);
+    for (const [x, y, rotation] of [[0.44,0,0],[-0.44,0,0],[0,0.44,Math.PI/2],[0,-0.44,Math.PI/2]]) {
+      const tick = new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.075), targetMaterial);
+      tick.position.set(x,y,0); tick.rotation.z = rotation; this.aimTarget.add(tick);
+    }
+    this.aimTarget.traverse(child => { child.renderOrder = 22; });
+    this.aimTarget.visible = false;
+    this.scene.add(this.aimTarget);
     this.selection = new THREE.Mesh(new THREE.CircleGeometry(1, 96),
       new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthTest: true, depthWrite: false }));
     this.placementRange = new THREE.Mesh(new THREE.RingGeometry(0.984, 1.016, 96),
@@ -667,8 +678,10 @@ export class GameView {
   }
 
   setAimGuide(guide) {
-    this.aimCone.visible = Boolean(guide);
+    this.aimCone.visible = Boolean(guide && !guide.trajectory);
+    this.aimTarget.visible = Boolean(guide);
     if (!guide) return;
+    this.aimTarget.position.set(guide.targetX, guide.targetY, 4.4);
     this.aimCone.position.set(guide.x, guide.y, 4.2);
     this.aimCone.rotation.z = guide.angle;
     this.aimCone.scale.set(guide.length, guide.width, 1);

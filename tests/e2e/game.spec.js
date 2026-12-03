@@ -75,7 +75,7 @@ test('consumables change movement and are locked after consuming or moving', asy
   await page.locator('[data-consume="bag"]').click();
   await expect.poll(async () => (await snapshot(page)).active.effect).toBe('bag');
   const boosted = await snapshot(page);
-  expect(boosted.active.maxMovement).toBeGreaterThan(before.active.maxMovement * 1.39);
+  expect(boosted.active.speed).toBeGreaterThan(before.active.speed * 1.39);
   await expect(page.locator('[data-consume="smoke"]')).toBeDisabled();
   await page.locator('#skip-button').click();
   await expect.poll(async () => {
@@ -89,7 +89,8 @@ test('consumables change movement and are locked after consuming or moving', asy
   await expect.poll(async () => (await snapshot(page)).active.moved).toBe(true);
   await page.keyboard.up('d');
   const moved = await snapshot(page);
-  expect(moved.active.movement).toBeLessThan(next.active.movement);
+  expect(moved.active.speed).toBe(next.active.speed);
+  expect(moved.active.moved).toBe(true);
   await expect(page.locator('[data-consume="bag"]')).toBeDisabled();
   expect(errors).toEqual([]);
 });
@@ -112,7 +113,7 @@ for (const { shotDirection, direction } of [
 
     await page.mouse.move(700, 400, { steps: 4 });
     const vertical = await snapshot(page);
-    expect(vertical.angle).toBeGreaterThan(before.angle);
+    expect(vertical.angle).toBeLessThan(before.angle);
     expect(vertical.power).toBe(0);
     expect(vertical.phase).toBe('aiming');
     expect(vertical.projectile).toBe(false);
@@ -174,7 +175,7 @@ test('clicking, tiny drags, and unloading to the anchor release without spending
       await page.mouse.up();
       await expect(page.locator('#attack-gesture')).toBeHidden();
       expect((await snapshot(page)).power).toBe(0);
-      await page.keyboard.press('Enter');
+      // A zero-charge mouse release must not spend an action.
       const released = await snapshot(page);
       expect(released.phase).toBe('aiming');
       expect(released.active.id).toBe(before.active.id);
@@ -321,4 +322,32 @@ test('smoke swaps the cone for the ballistic trajectory and the inventory follow
   expect(box.x + box.width).toBeLessThanOrEqual(1440);
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(960);
+});
+
+test('arrow keys raise/lower the target and Space charges until release, Enter jumps', async ({ page }) => {
+  await startMatch(page);
+  await expect.poll(async () => (await snapshot(page)).aimTarget.visible).toBe(true);
+  const before = await snapshot(page);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => (await snapshot(page)).aimTarget.y).toBeGreaterThan(before.aimTarget.y);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(async () => (await snapshot(page)).angle).toBeCloseTo(before.angle, 5);
+  await page.keyboard.down('Space');
+  await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(15);
+  expect((await snapshot(page)).projectile).toBe(false);
+  const charged = (await snapshot(page)).power;
+  await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(charged);
+  await page.keyboard.up('Space');
+  await expect.poll(async () => (await snapshot(page)).active.acted).toBe(true);
+  expect((await snapshot(page)).timeLeft).toBeLessThanOrEqual(3);
+});
+
+test('canceling a keyboard charge prevents a shot when Space is released', async ({ page }) => {
+  await startMatch(page);
+  await page.keyboard.down('Space');
+  await expect.poll(async () => (await snapshot(page)).power).toBeGreaterThan(10);
+  await page.keyboard.press('Escape');
+  await page.keyboard.up('Space');
+  expect((await snapshot(page)).active.acted).toBe(false);
+  expect((await snapshot(page)).projectile).toBe(false);
 });

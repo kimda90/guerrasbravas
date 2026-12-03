@@ -95,7 +95,7 @@ export class RemoteMatch {
       if (!alive.has(key)) { this.view.remove(model); this.models.delete(key); }
     }
     const guide = state.phase === 'aiming' && active ? aimGuide({ ...active, acted: state.active?.acted }, ITEMS[state.selectedWeapon], state.angle, state.power) : null;
-    this.view.setAimGuide?.(guide && !guide.trajectory ? guide : null);
+    this.view.setAimGuide?.(guide);
     if (guide?.trajectory && this.draft) this.preview(state, active, frame);
     else this.view.setTrajectory(guide?.trajectory ? frame.trajectory.points : [], frame.trajectory.color);
   }
