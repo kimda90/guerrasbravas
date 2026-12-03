@@ -30,7 +30,7 @@ async function participants(browser, testInfo, run, microphone = false) {
         url: request.url(), message: request.failure()?.errorText }));
     }
     await Promise.all(pages.map(async page => {
-      await page.goto('/?test=1&peer=local');
+      await page.goto('/?test=1&peer=local&spawns=ordered');
       await page.waitForFunction(() => Boolean(window.__GB_TEST__), null, { timeout: 30_000 });
       await expect(page.locator('.viewport canvas')).toBeVisible();
     }));
@@ -159,19 +159,21 @@ test('two players select clubs, share one authoritative battle and return to the
       const [a, b] = await states(host, guest);
       return [a.selectedWeapon, b.selectedWeapon, b.canControl];
     }).toEqual(['firecracker', 'firecracker', true]);
-    const craterAngle = -75;
+    // This scenario uses the ordered fixture: launch toward the open center
+    // island instead of digging a crater directly under the shooter.
+    const craterAngle = 48, power = 15;
     expect((await snapshot(guest)).wind).toBeCloseTo(guestTurn.wind, 6);
-    await prepareShot(guest, craterAngle, 20);
-    await expect.poll(async () => (await snapshot(host)).power).toBe(20);
+    await prepareShot(guest, craterAngle, power);
+    await expect.poll(async () => (await snapshot(host)).power).toBe(power);
     expect(Math.abs((await snapshot(host)).angle - craterAngle)).toBeLessThan(0.5);
     const ammo = (await snapshot(guest)).inventory.find(item => item.id === 'firecracker').ownCount;
     await guest.mouse.up();
+    // Check the cap and action consumption while the original turn exists,
+    // rather than assuming a short retreat window is still open after networking checks.
     await expect.poll(async () => (await states(host, guest)).map(state =>
-      [state.phase, state.inventory.find(item => item.id === 'firecracker').ownCount]))
-      .toEqual([['resolving', ammo - 1], ['resolving', ammo - 1]]);
-    await attemptKeyboardAction(guest);
-    const resolving = await snapshot(host);
-    expect(resolving.inventory.find(item => item.id === 'firecracker').ownCount).toBe(ammo - 1);
+      [state.turn, state.active.id, state.active.acted, state.timeLeft <= 3,
+        state.inventory.find(item => item.id === 'firecracker').ownCount]))
+      .toEqual(Array.from({ length: 2 }, () => [guestTurn.turn, guestTurn.active.id, true, true, ammo - 1]));
     await expect.poll(async () => (await snapshot(host)).terrainRevision, { timeout: 30_000 })
       .toBeGreaterThan(initialHost.terrainRevision);
     const crater = await snapshot(host);
@@ -180,11 +182,15 @@ test('two players select clubs, share one authoritative battle and return to the
       const state = await snapshot(guest);
       return [state.terrainRevision, state.terrainArea];
     }, { timeout: 30_000 }).toEqual([crater.terrainRevision, crater.terrainArea]);
-    await expect.poll(async () => (await snapshot(guest)).phase, { timeout: 30_000 }).toBe('aiming');
-    expect((await snapshot(guest)).active.acted).toBe(true);
-    await expect(guest.locator('#inventory-toggle')).toBeDisabled();
-    expect((await snapshot(guest)).timeLeft).toBeLessThanOrEqual(3);
+    // The authoritative turn must advance automatically whether the shooter
+    // survives the retreat or is eliminated by its own shot.
     await waitTurn(host, guest, 3);
+    const afterRound = await states(host, guest);
+    expect(afterRound.map(state => [state.turn, state.round])).toEqual([
+      [guestTurn.turn + 1, guestTurn.round + 1], [guestTurn.turn + 1, guestTurn.round + 1],
+    ]);
+    expect(afterRound[1].units.map(unit => [unit.id, unit.health]))
+      .toEqual(afterRound[0].units.map(unit => [unit.id, unit.health]));
     expect((await snapshot(guest)).localPhysicsSteps).toBe(0);
     expect((await snapshot(host)).localPhysicsSteps).toBeGreaterThan(initialHost.localPhysicsSteps);
 

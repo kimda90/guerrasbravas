@@ -5,8 +5,8 @@ async function snapshot(page) {
   return page.evaluate(() => window.__GB_TEST__.snapshot());
 }
 
-async function startMatch(page, teams = 2) {
-  await page.goto('/?test=1');
+async function startMatch(page, teams = 2, ordered = false) {
+  await page.goto(ordered ? '/?test=1&spawns=ordered' : '/?test=1');
   await expect(page.getByRole('button', { name: 'Jugar', exact: true })).toBeEnabled();
   await page.locator('.team-option').filter({ has: page.locator(`input[value="${teams}"]`) }).click();
   await page.getByRole('button', { name: 'Jugar', exact: true }).click();
@@ -41,16 +41,20 @@ test('the production build starts a rendered match with a running Rapier world',
 test('a launched firecracker removes terrain and starts the three-second retreat', async ({ page }) => {
   test.setTimeout(90_000);
   const errors = captureErrors(page);
-  await startMatch(page);
+  await startMatch(page, 2, true);
   const before = await snapshot(page);
   await page.locator('#inventory-toggle').click();
   await page.locator('[data-weapon="firecracker"]').click();
-  const craterAngle = -75;
-  await prepareShot(page, craterAngle, 20);
+  // Fire across the plateau, not into the firing unit's own support.
+  const craterAngle = 30;
+  await prepareShot(page, craterAngle, 10);
   await page.mouse.up();
-  await expect.poll(async () => (await snapshot(page)).active.acted).toBe(true);
-  expect((await snapshot(page)).inventory.find(item => item.id === 'firecracker').ownCount)
-    .toBe(before.inventory.find(item => item.id === 'firecracker').ownCount - 1);
+  await expect.poll(async () => {
+    const state = await snapshot(page);
+    return [state.turn, state.active.id, state.active.acted, state.timeLeft <= 3,
+      state.inventory.find(item => item.id === 'firecracker').ownCount];
+  }).toEqual([before.turn, before.active.id, true, true,
+    before.inventory.find(item => item.id === 'firecracker').ownCount - 1]);
   await expect.poll(async () => (await snapshot(page)).terrainArea, { timeout: 15_000 })
     .toBeLessThan(before.terrainArea - 0.5);
   await expect.poll(async () => (await snapshot(page)).phase, { timeout: 15_000 }).toBe('aiming');

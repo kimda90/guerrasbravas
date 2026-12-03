@@ -414,3 +414,16 @@ test('low frame rates cannot stretch the three-second retreat or the ordinary tu
   settle(game);
   assert.equal(game.turnSerial, turn + 1);
 });
+
+test('an eliminated shooter skips retreat and advances to the next living team', t => {
+  const game = fixture(t), shooter = game.active, turn = game.turnSerial;
+  game.selectWeapon('stick');
+  game.fire();
+  assert.equal(game.timeLeft, RULES.retreatSeconds);
+  game.eliminate(shooter);
+  settle(game);
+  assert.equal(game.turnSerial, turn + 1);
+  assert.notEqual(game.active.teamId, shooter.teamId);
+  assert.equal(game.active.acted, false);
+  assert.equal(game.timeLeft, RULES.turnSeconds);
+});

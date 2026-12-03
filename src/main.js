@@ -200,6 +200,10 @@ const ui = new GameUI({
 try {
   view = new GameView(ui.viewport);
   await RAPIER.init();
+  // Scripted browser scenarios may use the original ordered spawn fixture.
+  // Never change randomized gameplay on the published site.
+  const orderedFixture = testing && ['localhost', '127.0.0.1'].includes(location.hostname)
+    && parameters.get('spawns') === 'ordered';
   game = new Game(view, {
     render: renderState,
     toast(message) {
@@ -207,7 +211,7 @@ try {
         feedback[executingPeer] = { id: ++feedbackSerial, message };
       } else ui.toast(message);
     },
-  }, event => { if (!online() || network.isHost) sound.play(event); });
+  }, event => { if (!online() || network.isHost) sound.play(event); }, orderedFixture ? () => 0.999999 : undefined);
 
   // The local signal server is used only by localhost browser tests. Published games use PeerJS Cloud.
   const localSignal = testing && parameters.get('peer') === 'local' && ['localhost', '127.0.0.1'].includes(location.hostname);
