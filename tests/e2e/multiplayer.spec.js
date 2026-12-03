@@ -163,9 +163,9 @@ test('two players select clubs, share one authoritative battle and return to the
     // island instead of digging a crater directly under the shooter.
     const craterAngle = 48, power = 15;
     expect((await snapshot(guest)).wind).toBeCloseTo(guestTurn.wind, 6);
-    await prepareShot(guest, craterAngle, power);
-    await expect.poll(async () => (await snapshot(host)).power).toBe(power);
-    expect(Math.abs((await snapshot(host)).angle - craterAngle)).toBeLessThan(0.5);
+    const actualAim = await prepareShot(guest, craterAngle, power);
+    await expect.poll(async () => (await snapshot(host)).power).toBeCloseTo(actualAim.power, 5);
+    await expect.poll(async () => (await snapshot(host)).angle).toBeCloseTo(actualAim.angle, 5);
     const ammo = (await snapshot(guest)).inventory.find(item => item.id === 'firecracker').ownCount;
     await guest.mouse.up();
     // Check the cap and action consumption while the original turn exists,

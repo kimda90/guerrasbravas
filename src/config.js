@@ -4,11 +4,13 @@ export const RULES = Object.freeze({
   worldBottom: -8,
   gravity: -14,
   fixedStep: 1 / 60,
+  maxPhysicsCatchUp: 0.25,
   turnSeconds: 25,
   unitsPerTeam: 4,
   maxHealth: 100,
   retreatSeconds: 3,
   chargePerSecond: 65,
+  aimDegreesPerSecond: 70,
   targetDistance: 5,
   speed: 4.8,
   jumpSpeed: 8.6,
@@ -105,11 +107,16 @@ export function adjustElevation(angle, delta, facing = aimFacing(angle)) {
   const next = Math.max(-89.9, Math.min(89.9, pitch + delta));
   return facing === 1 ? next : 180 - next;
 }
-export function pullbackAim(pitch, facing, startY, y, horizontal) {
-  const side = Math.abs(horizontal) >= 4 ? Math.sign(horizontal) : facing;
-  const elevation = Math.max(-89.9, Math.min(89.9, pitch + (y - startY) * 0.4));
+// Screen Y grows downward; the opposite screen vector points toward positive
+// world Y when the player pulls downward. No previous pitch biases the shot.
+export function pullbackAim(initialAngle, facing, startY, y, horizontal) {
+  const vertical = y - startY;
+  const distance = Math.hypot(horizontal, vertical);
+  if (distance < 4) return { angle: initialAngle, power: 0, facing: aimFacing(initialAngle) };
+  const side = horizontal === 0 ? facing : Math.sign(horizontal);
+  const elevation = Math.max(-89.9, Math.min(89.9, Math.atan2(vertical, Math.abs(horizontal)) * 180 / Math.PI));
   return { angle: side === 1 ? elevation : 180 - elevation,
-    power: Math.abs(horizontal) >= 4 ? Math.min(100, Math.abs(horizontal) / 2) : 0, facing: side };
+    power: Math.min(100, distance / 2), facing: side };
 }
 
 export const validPlatformTilt = (kind, tilt = 0) =>

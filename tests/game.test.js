@@ -187,3 +187,24 @@ test('new matches can use different randomized starting positions', t => {
   game.reset(2, true);
   assert.notDeepEqual(game.units.map(u => u.x), before);
 });
+
+test('one continuous walk exceeds the old distance budget at five frames per second', t => {
+  const game = fixture(t), unit = game.active;
+  const neighbor = game.units.find(other => other !== unit && other.x < 10);
+  // Keep the path clear on the left plateau; no movement through other bodies.
+  if (neighbor) {
+    neighbor.body.setTranslation({ x: 36.3, y: game.terrain.heightAt(36.3) + RULES.unitHalfHeight + 0.04 }, true);
+    Object.assign(neighbor, neighbor.body.translation()); neighbor.peak = neighbor.y;
+  }
+  unit.body.setTranslation({ x: 1.5, y: 16 + RULES.unitHalfHeight + 0.04 }, true);
+  unit.body.setLinvel({ x: 0, y: 0 }, true);
+  Object.assign(unit, unit.body.translation()); unit.peak = unit.y;
+  const startX = unit.x, startClock = game.timeLeft, startSteps = game.physicsSteps;
+  game.move(1);
+  for (let i = 0; i < 7; i++) game.update(0.2, 0.2);
+  assert.ok(unit.x - startX > 5.4, `continuous travel: ${unit.x - startX}`);
+  assert.equal(game.active, unit);
+  assert.equal(game.phase, 'aiming');
+  assert.ok(Math.abs(game.timeLeft - (startClock - 1.4)) < 0.001);
+  assert.ok(game.physicsSteps - startSteps >= 83);
+});

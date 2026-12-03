@@ -95,14 +95,14 @@ function inventoryMarkup() {
 const helpMarkup = `
   <div class="help-shot">
     <strong>${icon('cursor')} ELEGÍ EL LADO CON EL ARRASTRE</strong>
-    <p>Mantené el botón izquierdo. Arrastrá a la izquierda para disparar a la derecha, o a la derecha para disparar a la izquierda. Más recorrido horizontal, más carga. Cruzá el punto inicial para invertir el disparo. Tirá hacia arriba para apuntar hacia abajo, y hacia abajo para apuntar hacia arriba. Soltá para lanzar; en cero no dispara.</p>
+    <p>Mantené el botón izquierdo. Arrastrá a la izquierda para disparar a la derecha, o a la derecha para disparar a la izquierda. La distancia total del arrastre determina la carga. La mira apunta exactamente en la dirección opuesta al arrastre: arriba tira hacia abajo y abajo hacia arriba. Volvé al punto inicial para descargar. Soltá para lanzar; en cero no dispara.</p>
     <span><kbd>ESC</kbd> cancela el disparo</span>
   </div>
   <div class="help-grid">
     <div><kbd>BOTÓN CENTRAL</kbd><span>Mantené y arrastrá para mover la cámara</span></div>
     <div><kbd>RUEDA</kbd><span>Acercar o alejar la cámara</span></div><div><kbd>BOTÓN DERECHO</kbd><span>Mostrar u ocultar inventario</span></div>
     <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><span>Moverte</span></div>
-    <div><kbd>ENTER</kbd><span>Saltar</span></div><div><kbd>↑ ↓</kbd><span>Mover la mira</span></div><div><kbd>ESPACIO</kbd><span>Mantené para cargar; soltá para disparar</span></div>
+    <div><kbd>ENTER</kbd><span>Saltar</span></div><div><kbd>↑ ↓</kbd><span>Mantené para mover la mira</span></div><div><kbd>ESPACIO</kbd><span>Mantené para cargar; soltá para disparar</span></div>
   </div>
   <p class="help-alternative">En pantalla táctil, arrastrá y soltá sobre el mapa para atacar. Usá las flechas para moverte. El tiempo limita el movimiento. Después de atacar o colocar una herramienta quedan hasta 3 segundos para moverte.</p>
   <p class="help-note">Los personajes de tu barra rotan automáticamente en cada turno. Acercate a tus aliados para compartir objetos. Los consumibles se usan antes de moverte o atacar. Podés correr y saltar sin límite de distancia durante el turno. Para una valla, hacé clic en un espacio cercano válido. Para una bandera, hacé clic para colocarla vertical o arrastrá hacia un costado para inclinarla 45°. No termines sobre una bandera.</p>
@@ -198,7 +198,7 @@ export class GameUI {
 
           <div class="touch-pad" aria-label="Movimiento táctil"><button data-move="-1" aria-label="Mover a la izquierda">${icon('left')}</button><button data-move="1" aria-label="Mover a la derecha">${icon('right')}</button><button class="jump-button" aria-label="Saltar">${icon('jump')}</button></div>
           <div class="keyboard-hint"><span><b>CLIC IZQUIERDO</b> Arrastrá: tiro al lado opuesto · Soltá para lanzar</span><span>Botón central: cámara · Rueda: zoom</span><span><kbd>A</kbd><kbd>D</kbd> mover <kbd>ENTER</kbd> saltar · <kbd>ESPACIO</kbd> disparar</span></div>
-          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">← Arrastrá a izquierda o derecha →</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>↑↓ Ángulo inverso</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
+          <div id="attack-gesture" class="attack-gesture" role="status" aria-live="polite" hidden><strong id="pullback-direction">Arrastrá en dirección opuesta al tiro</strong><span class="gesture-charge"><output id="pullback-charge" aria-label="Carga" aria-live="off">0%</output> CARGA</span><i aria-hidden="true">·</i><span>Dirección opuesta</span><i aria-hidden="true">·</i><span id="pullback-release">Sin carga no hay disparo</span><i aria-hidden="true">·</i><span>Esc cancela</span></div>
 
           <aside class="arsenal-panel" id="inventory-panel" aria-label="Inventario" hidden>
             <div class="inventory-heading"><strong>INVENTARIO</strong><button class="icon-button" id="close-inventory" aria-label="Ocultar inventario">${icon('close')}</button></div>
@@ -611,7 +611,7 @@ export class GameUI {
     }
   }
 
-  updateAttackGesture({ startX, startY, x, y, power, pullDirection }) {
+  updateAttackGesture({ startX, startY, x, y, power }) {
     if (this.elements['attack-gesture'].hidden || ![startX, startY, x, y].every(Number.isFinite)) return;
     const rect = this.shell.getBoundingClientRect();
     const svg = this.elements['attack-pullback'];
@@ -624,8 +624,10 @@ export class GameUI {
     this.elements['pullback-handle'].setAttribute('cy', y2);
     const charge = Math.round(Math.max(0, Math.min(100, Number(power) || 0)));
     text(this.elements['pullback-charge'], `${charge}%`);
-    const directionLabel = charge > 0 && pullDirection < 0 ? '← Arrastrá: disparo a la derecha'
-      : charge > 0 && pullDirection > 0 ? 'Arrastrá: disparo a la izquierda →' : '← Arrastrá a izquierda o derecha →';
+    const horizontal = x1 - x2, vertical = y2 - y1;
+    const side = Math.abs(horizontal) < 4 ? '' : horizontal > 0 ? 'derecha' : 'izquierda';
+    const elevation = Math.abs(vertical) < 4 ? '' : vertical > 0 ? 'arriba' : 'abajo';
+    const directionLabel = charge > 0 ? 'Disparo: ' + [side, elevation].filter(Boolean).join(' / ') : 'Arrastrá en dirección opuesta al tiro';
     text(this.elements['pullback-direction'], directionLabel);
     text(this.elements['pullback-release'], charge > 0 ? 'Soltá para lanzar' : 'Sin carga no hay disparo');
     svg.classList.toggle('is-charged', charge > 0);
