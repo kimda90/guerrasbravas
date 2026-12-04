@@ -38,8 +38,9 @@ function commandState(game) {
       position: unit.body?.translation(), velocity: unit.body?.linvel() })) };
 }
 
-test('nonconsecutive club selections preserve player identities and rotate four units per actual team', t => {
+test('nonconsecutive clubs preserve identities and rotate all four units without rerandomizing spawns', t => {
   const game = fixture(t);
+  game.spawnRandom = () => assert.fail('spawn randomization must only run at match start');
   assert.deepEqual(game.teams.map(team => [team.id, team.playerId, team.playerName]), [
     [3, 'player-3', 'Jugador 3'], [1, 'player-1', 'Jugador 1'],
   ]);

@@ -143,10 +143,12 @@ npm run test:e2e
 ```
 
 - Las pruebas de Node verifican reglas de proximidad, consumo y daño, además de cráteres, pérdida de apoyo y regresiones de la simulación real de Rapier. También cubren sala y validación de mensajes con peers simulados, consentimiento y limpieza de voz, SFX, autoridad de comandos e interpolación de frames.
-- Las pruebas de Playwright abren la compilación de producción, arrancan una partida, lanzan un petardo, comprueban la reducción del terreno, el movimiento posterior al ataque y el cambio de turno al pasar, prueban consumibles/movimiento y revisan los controles móviles y la pausa. También verifican el ataque por arrastre y su cancelación, el desplazamiento con botón central y el zoom con rueda.
+- Las pruebas locales de Playwright abren la compilación de producción y verifican renderizado, HUD e inventario, consumibles, puntería y cancelación con mouse/teclado, movimiento durante la retirada, seguimiento de cámara, desplazamiento y zoom manual, controles móviles y pausa. El escenario online de batalla verifica el petardo, la reducción y réplica del terreno, el consumo de munición y el avance automático de turno.
 - El gancho de inspección `window.__GB_TEST__.snapshot()` solo se expone en desarrollo o con `?test=1`; devuelve estado de lectura para las pruebas.
 
 Los escenarios online de Playwright usan varios contextos de navegador, WebRTC real, un PeerServer local y micrófonos sintéticos. Su alcance y comandos están en la [guía de multijugador](multijugador.md#pruebas-y-verificación). La existencia de esos escenarios no certifica conectividad entre redes públicas; el resultado de cada ejecución debe consultarse en Actions o en la salida local.
+
+Para mantener corta la suite, las variantes matemáticas de puntería y los límites de reglas se prueban en Node; el navegador conserva recorridos representativos de los controles reales. HUD y arranque, controles de teclado y modos de cámara comparten respectivamente una partida por escenario. La rotación completa de unidades y la prohibición de volver a mezclar posiciones comparten diez turnos de simulación; las pruebas de conservación de posiciones/velocidades y de una nueva distribución al reiniciar siguen separadas. Se mantienen independientes los tres escenarios online de batalla, voz y espectador. La suite sigue ejecutándose completa antes de publicar.
 
 Se puede indicar un Chromium ya instalado con `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. En CI, Playwright instala su navegador y dependencias. La configuración de pruebas habilita WebGL por software en entornos sin GPU.
 
