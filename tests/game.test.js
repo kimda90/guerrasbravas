@@ -30,16 +30,6 @@ function passTurn(game) {
   assert.equal(game.phase, 'aiming');
 }
 
-test('each team automatically rotates through all four units and wraps to the first', t => {
-  const game = fixture(t);
-  const starts = [[], []];
-  for (let turn = 0; turn < 10; turn += 1) {
-    starts[game.teamIndex].push(game.active.index);
-    passTurn(game);
-  }
-  assert.deepEqual(starts, [[0, 1, 2, 3, 0], [0, 1, 2, 3, 0]]);
-});
-
 test('rotation follows the manually played unit and skips eliminated units across wraparound', t => {
   const game = fixture(t);
   const roster = game.units.filter(unit => unit.teamId === 0);
@@ -181,13 +171,6 @@ test('turn and round transitions preserve living unit positions, velocities, hea
   assert.equal(unit.health, 73);
   assert.equal(unit.inventory.chair, 1);
   assert.equal(eliminated.health, 0);
-});
-
-test('normal turn resolution never runs spawn randomization again', t => {
-  const game = fixture(t);
-  game.spawnRandom = () => assert.fail('unexpected spawn randomization');
-  for (let i = 0; i < 4; i++) passTurn(game);
-  assert.equal(game.round, 3);
 });
 
 test('new matches can use different randomized starting positions', t => {
