@@ -34,7 +34,11 @@ Los comandos admitidos son movimiento, salto, puntería, disparo, selección de 
 
 Se rechazan parámetros fuera de rango, números no finitos, tipos desconocidos, mensajes excesivos, secuencias repetidas y paquetes de partidas anteriores. La comprobación final del turno y equipo se realiza en el anfitrión. Después de procesar un comando, incluso si la jugada no puede ejecutarse —por ejemplo, una plataforma fuera del radio o que intersecta terreno o personajes—, el anfitrión incluye su secuencia en `acks`. El invitado mantiene bloqueadas las acciones pendientes hasta recibir esa confirmación y puede mostrar el motivo mediante `feedback`.
 
-Los espacios de nombres son propios del juego: prefijo de sala `guerras-bravas-v5-` y canal `guerras-bravas-v5`. No se reutilizan canales de Bondis.
+Los espacios de nombres son propios del juego: prefijo de sala `guerras-bravas-v6-` y canal `guerras-bravas-v6`. No se reutilizan canales de Bondis.
+
+### Chat de texto de la sala
+
+Disponible en el lobby antes de cada partida, tanto para jugadores como para espectadores. El anfitrión valida los mensajes `chatSend` y obtiene el remitente de la conexión, sin confiar en nombres ni identificadores enviados por el cliente. Difunde `chatMessage` y entrega `chatHistory` a quienes ingresan. Cada mensaje admite hasta 240 caracteres y se limita a uno cada 400 ms por participante. El historial mantiene los últimos 40 mensajes en memoria, incluido al regresar para la revancha; cada cliente lo limpia al abandonar la sala. Los clientes muestran el texto sin interpretar HTML. No se envían mensajes de texto durante una partida activa.
 
 ## Ritmo de red y presentación
 
@@ -137,7 +141,7 @@ Los micrófonos del E2E son sintéticos y los permisos se preparan en el context
 
 La base de sala autoritativa y consentimiento de voz se tomó de **Carrera de Bondis**, revisión [`f8dd7ddbf021cb56725b2b0f6023dffafac1e3ad`](https://github.com/kimda90/carrera-de-bondis/tree/f8dd7ddbf021cb56725b2b0f6023dffafac1e3ad). Se leyeron y adaptaron `src/multiplayer.js`, `src/voice.js`, `src/group-frame.js` y sus pruebas.
 
-La adaptación cambia las carreras por turnos de artillería: máximo cuatro jugadores, equipo exclusivo, acciones con turno y ACK, snapshots del terreno y cuerpos, y presentación remota sin predicción ni resimulación local. Se omitieron chat de texto, bocinas y otras señales específicas de Bondis. La voz conserva su negociación de consentimiento y limpieza; el buffer de frames conserva el principio de retraso corto y corrección de reloj, con interpolación propia para unidades y proyectiles.
+La adaptación cambia las carreras por turnos de artillería: máximo cuatro jugadores, equipo exclusivo, acciones con turno y ACK, snapshots del terreno y cuerpos, y presentación remota sin predicción ni resimulación local. La adaptación inicial omitió el chat de texto, las bocinas y otras señales específicas de Bondis; la revisión v6 incorpora el chat de sala. La voz conserva su negociación de consentimiento y limpieza; el buffer de frames conserva el principio de retraso corto y corrección de reloj, con interpolación propia para unidades y proyectiles.
 
 - [PeerJS: conexiones de datos y medios](https://peerjs.com/client/getting-started).
 - [PeerJS: señalización, NAT y TURN](https://peerjs.com/client/faq).
@@ -151,4 +155,4 @@ El cierre automático se decide en el anfitrión, sin depender del reloj del inv
 
 ### Modo espectador
 
-Una sala admite hasta cuatro jugadores activos y cuatro espectadores. Al introducir el código, seleccioná «Entrar como espectador» para acceder a la sala o a una partida en curso. El anfitrión conserva la lista original de equipos para reconstruir las unidades incluso después de una desconexión. Los espectadores reciben los mismos snapshots de terreno y unidades, pueden mover la cámara y consultar el marcador, pero no eligen equipo, no marcan listo, no envían acciones y no cuentan en el ranking. También pueden quedarse para la revancha. Todos los participantes, incluidos los espectadores, pueden activar voluntariamente la voz; el micrófono permanece apagado hasta que se solicite permiso. La red de voz es compartida y no graba conversaciones. Las salas v5 requieren que todos recarguen el juego.
+Una sala admite hasta cuatro jugadores activos y cuatro espectadores. Al introducir el código, seleccioná «Entrar como espectador» para acceder a la sala o a una partida en curso. El anfitrión conserva la lista original de equipos para reconstruir las unidades incluso después de una desconexión. Los espectadores reciben los mismos snapshots de terreno y unidades, pueden mover la cámara y consultar el marcador, pero no eligen equipo, no marcan listo, no envían acciones y no cuentan en el ranking. También pueden quedarse para la revancha. Todos los participantes, incluidos los espectadores, pueden activar voluntariamente la voz; el micrófono permanece apagado hasta que se solicite permiso. La red de voz es compartida y no graba conversaciones. Las salas v6 requieren que todos recarguen el juego.

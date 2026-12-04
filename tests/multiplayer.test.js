@@ -231,7 +231,7 @@ test('room collisions, unavailable rooms and incompatible channels fail clearly 
   const local = player(options); local.net.host();
   await flush();
   assert.deepEqual(peers.get(local.net.id).options, options);
-  const prefix = 'guerras-bravas-v5-';
+  const prefix = 'guerras-bravas-v6-';
   assert.ok(host.net.id.startsWith(prefix));
   t.mock.method(crypto, 'randomUUID', () => `${host.net.roomCode.toLowerCase()}00-0000-0000-0000-000000000000`);
   const collision = player(); collision.net.host();
@@ -338,6 +338,70 @@ test('foreign or stale media offers and spoofed consent cannot attach audio to a
   await flush();
   assert.deepEqual(host.net.voiceMembers, [third.net.id]);
   assert.equal(host.net.setVoiceStream({ getTracks: () => [{ kind: 'video', readyState: 'live' }] }), false);
+});
+
+test('lobby chat authenticates senders, bounds history, synchronizes new members and clears on leaving', async t => {
+  const { host, guest, peers, player } = await readyRoom(t, 2);
+  host.net.setName('Host');
+  guest.net.setName('Invitado');
+  await flush();
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  assert.equal(host.net.sendChat('  Hola  '), true);
+  assert.equal(host.net.sendChat('spam'), false);
+  assert.equal(guest.net.sendChat('   '), false);
+  assert.equal(guest.net.sendChat('x'.repeat(241)), false);
+  const up = peers.get(guest.net.id).links.get(host.net.id);
+  up.send({ type: 'chatSend', sender: host.net.id, name: 'Host', text: '<b>Hola</b>' });
+  up.send({ type: 'chatSend', text: 'spam' });
+  up.send({ type: 'chatSend', text: 'x'.repeat(241) });
+  up.send({ type: 'chatMessage', entry: { id: 99, sender: host.net.id, name: 'Host', spectator: false, text: 'fake' } });
+  await flush();
+  assert.deepEqual(host.net.snapshot().chat.map(({ sender, name, text }) => ({ sender, name, text })), [
+    { sender: host.net.id, name: 'Host', text: 'Hola' },
+    { sender: guest.net.id, name: 'Invitado', text: '<b>Hola</b>' },
+  ]);
+  assert.deepEqual(guest.net.snapshot().chat, host.net.snapshot().chat);
+  for (let i = 0; i < 42; i++) {
+    now += 400;
+    assert.equal(host.net.sendChat('mensaje ' + i), true);
+  }
+  await flush();
+  assert.equal(host.net.snapshot().chat.length, 40);
+  const third = player();
+  third.net.setName('Tercero');
+  third.net.join(host.net.roomCode);
+  await flush();
+  assert.deepEqual(third.net.players.map(member => member.teamId), [0, 1, 2]);
+  assert.deepEqual(third.net.snapshot().chat, host.net.snapshot().chat);
+  third.net.setReady(true);
+  await flush();
+  assert.equal(host.net.startMatch(), true);
+  await flush();
+  assert.equal(third.net.roundActive, true);
+  assert.equal(third.log.start[0][0].length, 3);
+  assert.equal(third.net.sendChat('durante partida'), false);
+  up.send({ type: 'chatSend', text: 'durante partida' });
+  await flush();
+  assert.equal(host.net.snapshot().chat.at(-1).text, 'mensaje 41');
+  host.net.endMatch();
+  await flush();
+  const watcher = player();
+  watcher.net.setName('Tribuna');
+  watcher.net.join(host.net.roomCode, true);
+  await flush();
+  assert.deepEqual(watcher.net.snapshot().chat, host.net.snapshot().chat);
+  assert.equal(watcher.net.sendChat('Revancha'), true);
+  await flush();
+  assert.equal(host.net.snapshot().chat.at(-1).spectator, true);
+  assert.equal(guest.net.snapshot().chat.at(-1).text, 'Revancha');
+  watcher.net.leave();
+  await flush();
+  assert.deepEqual(watcher.net.snapshot().chat, []);
+  host.net.leave();
+  await flush();
+  assert.deepEqual(guest.net.snapshot().chat, []);
+  assert.deepEqual(third.net.snapshot().chat, []);
 });
 
 test('spectators can watch, chat, and stay for a rematch without participating in gameplay', async t => {

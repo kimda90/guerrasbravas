@@ -102,6 +102,14 @@ async function attemptKeyboardAction(page) {
 test('two players select clubs, share one authoritative battle and return to the lobby after a forfeit', async ({ browser }, testInfo) => {
   await participants(browser, testInfo, async ({ host, guest }) => {
     const code = await createAndJoin(host, guest);
+    await host.locator('#lobby-chat-input').fill('¿Listos para jugar?');
+    await host.locator('#lobby-chat-send').click();
+    await expect(guest.locator('#lobby-chat-log')).toContainText('¿Listos para jugar?');
+    await guest.locator('#lobby-chat-input').fill('<b>Vamos</b>');
+    await guest.locator('#lobby-chat-input').press('Enter');
+    await expect(host.locator('#lobby-chat-log')).toContainText('<b>Vamos</b>');
+    await expect(host.locator('#lobby-chat-log b')).toHaveCount(0);
+    await expect(host.locator('#lobby-chat-log')).toContainText('Rulo invitado');
     await host.locator('[data-lobby-team="3"]').click();
     // Joining already assigns club 1; switch away first so a click does not release it.
     await guest.locator('[data-lobby-team="2"]').click();
@@ -218,6 +226,8 @@ test('two players select clubs, share one authoritative battle and return to the
     await expect(host.locator('#result-leaderboard')).toContainText('Desconectado');
     await host.locator('#return-lobby-button').click();
     await expect(host.locator('.lobby-panel')).toBeVisible();
+    await expect(host.locator('#lobby-chat-log')).toContainText('¿Listos para jugar?');
+    await expect(host.locator('#lobby-chat-input')).toBeEnabled();
     const lobby = await snapshot(host);
     expect(lobby.network.active).toBe(false);
     expect(lobby.network.code).toBe(code);
@@ -299,6 +309,19 @@ test('a late spectator watches the authoritative match and joins voice without a
   test.setTimeout(180_000);
   await participants(browser, testInfo, async ({ host, guest, spectator }) => {
     const code = await createAndJoin(host, guest);
+    // Use the third browser as a player before testing late spectator admission.
+    await spectator.locator('#online-mode-button').click();
+    await spectator.locator('#player-name').fill('Tercer jugador');
+    await spectator.locator('#join-code').fill(code);
+    await spectator.locator('#join-room-button').click();
+    await expect.poll(async () => (await Promise.all([host, guest, spectator].map(snapshot)))
+      .map(state => state.network.players.map(member => member.teamId)), { timeout: 30_000 })
+      .toEqual([[0, 1, 2], [0, 1, 2], [0, 1, 2]]);
+    await expect(spectator.locator('#ready-button')).toBeEnabled();
+    await expect(spectator.locator('#lobby-chat-input')).toBeEnabled();
+    await spectator.locator('#leave-room-button').click();
+    await expect.poll(async () => (await snapshot(spectator)).network.connected).toBe(false);
+    await expect.poll(async () => (await states(host, guest)).map(state => state.network.players.length)).toEqual([2, 2]);
     await host.locator('#ready-button').click();
     await guest.locator('#ready-button').click();
     await expect(host.locator('#start-online-button')).toBeEnabled();
