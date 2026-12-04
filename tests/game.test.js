@@ -152,32 +152,43 @@ test('announcing another drop does not change the contents of an existing ammo c
   assert.equal(unit.inventory.chair, chairs);
 });
 
-test('new rounds relocate living units onto safe ground without resetting health or items', t => {
+test('turn and round transitions preserve positions, velocity, health and items without another shuffle', t => {
   const game = fixture(t);
   const unit = game.active;
+  // Preserve a position that is not the original spawn, including its physics state.
+  unit.body.setTranslation({ x: 49.5, y: game.terrain.heightAt(49.5) + RULES.unitHalfHeight + 0.04 }, true);
+  unit.body.setLinvel({ x: 1.25, y: -0.5 }, true);
+  Object.assign(unit, unit.body.translation());
+  unit.peak = unit.y;
   unit.health = 73;
   unit.inventory.chair = 1;
   const eliminated = game.units.at(-1);
   game.eliminate(eliminated);
-  const before = game.units.filter(u => u.health > 0).map(u => [u.x, u.y]);
-  passTurn(game);
-  assert.equal(game.round, 1);
-  // The fixture preserves initial spawn order for unrelated tests. Use a
-  // different deterministic shuffle at the next round to exercise relocation.
-  game.spawnRandom = () => 0.314159;
-  passTurn(game);
-  assert.equal(game.round, 2);
+  game.spawnRandom = () => { throw new Error('spawn randomization is only allowed at match reset'); };
   const living = game.units.filter(u => u.health > 0);
-  assert.ok(living.some((u, i) => Math.hypot(u.x - before[i][0], u.y - before[i][1]) > 1));
+  const poses = () => living.map(u => ({
+    id: u.id, x: u.x, y: u.y, translation: u.body.translation(), velocity: u.body.linvel(),
+  }));
+  const before = poses();
+  // Isolate turn transition logic from normal physics integration.
+  for (let i = 0; i < 4; i++) {
+    game.finishTurn();
+    assert.deepEqual(poses(), before, 'turn changes must never teleport living units or reset their velocity');
+  }
+  assert.equal(game.round, 3);
+  assert.equal(game.turnSerial, 5);
   assert.equal(unit.health, 73);
   assert.equal(unit.inventory.chair, 1);
   assert.equal(eliminated.health, 0);
-  for (const u of living) {
-    assert.ok(u.y > game.waterY + RULES.unitHalfHeight);
-    assert.equal(game.terrain.solidAt(u.x, u.y), false);
-    assert.equal(game.terrain.solidAt(u.x, u.y - RULES.unitHalfHeight - 0.16), true);
-  }
-  assert.ok(living.every((u, i) => living.slice(i + 1).every(v => Math.hypot(u.x - v.x, u.y - v.y) >= 1.79)));
+  assert.ok(game.loot.length > 0, 'round-based supply drops still occur');
+  // Sudden death must raise the water without rescuing units from their positions.
+  game.round = RULES.suddenDeathRound - 1;
+  const waterY = game.waterY;
+  game.finishTurn();
+  game.finishTurn();
+  assert.equal(game.round, RULES.suddenDeathRound);
+  assert.ok(game.waterY > waterY);
+  assert.deepEqual(poses(), before);
 });
 
 test('new matches can use different randomized starting positions', t => {
