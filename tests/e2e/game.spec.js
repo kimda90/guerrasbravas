@@ -253,6 +253,60 @@ test('middle drag pans the map and the wheel zooms without changing the attack',
   expect(errors).toEqual([]);
 });
 
+test('the camera follows walking and jumping, and manual overview suspends tracking until refocused', async ({ page }) => {
+  await startMatch(page, 2, true);
+  // The second team starts on a central plateau, away from camera bounds.
+  const first = await snapshot(page);
+  await page.locator('#skip-button').click();
+  await expect.poll(async () => {
+    const s = await snapshot(page);
+    return s.phase === 'aiming' && s.turn === first.turn + 1;
+  }).toBe(true);
+  await expect.poll(async () => {
+    const s = await snapshot(page);
+    return Math.abs(s.camera.x - s.camera.targetX);
+  }).toBeLessThan(0.2);
+  const before = await snapshot(page);
+  expect(before.camera.followingUnit).toBe(true);
+  await page.keyboard.down('d');
+  try {
+    await expect.poll(async () => (await snapshot(page)).active.x).toBeGreaterThan(before.active.x + 0.5);
+    await expect.poll(async () => (await snapshot(page)).camera.x).toBeGreaterThan(before.camera.x + 0.2);
+  } finally {
+    await page.keyboard.up('d');
+  }
+  await expect.poll(async () => {
+    const s = await snapshot(page);
+    return Math.abs(s.camera.targetX - s.active.x);
+  }).toBeLessThan(0.05);
+  await expect.poll(async () => (await snapshot(page)).active.grounded).toBe(true);
+  const ground = await snapshot(page);
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await snapshot(page)).camera.targetY).toBeGreaterThan(ground.camera.targetY + 0.3);
+
+  await page.getByRole('button', { name: 'Ver todo el mapa', exact: true }).click();
+  const overview = await snapshot(page);
+  expect(overview.camera.followingUnit).toBe(false);
+  expect(overview.camera.targetX).toBe(44);
+  await expect.poll(async () => (await snapshot(page)).camera.targetZoom).toBe(1);
+  await expect.poll(async () => (await snapshot(page)).active.grounded).toBe(true);
+  expect((await snapshot(page)).camera.targetX).toBe(44);
+
+  await page.keyboard.press('c');
+  await expect.poll(async () => (await snapshot(page)).camera.followingUnit).toBe(true);
+  await expect.poll(async () => {
+    const s = await snapshot(page);
+    return Math.abs(s.camera.targetX - s.active.x);
+  }).toBeLessThan(0.05);
+  await page.mouse.move(700, 460);
+  await page.mouse.wheel(0, -120);
+  expect((await snapshot(page)).camera.followingUnit).toBe(true);
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(740, 460);
+  await page.mouse.up({ button: 'middle' });
+  expect((await snapshot(page)).camera.followingUnit).toBe(false);
+});
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   test('mobile menu and match controls fit the viewport and remain usable', async ({ page }) => {
