@@ -152,32 +152,42 @@ test('announcing another drop does not change the contents of an existing ammo c
   assert.equal(unit.inventory.chair, chairs);
 });
 
-test('new rounds relocate living units onto safe ground without resetting health or items', t => {
+test('turn and round transitions preserve living unit positions, velocities, health and items', t => {
   const game = fixture(t);
   const unit = game.active;
   unit.health = 73;
   unit.inventory.chair = 1;
   const eliminated = game.units.at(-1);
   game.eliminate(eliminated);
-  const before = game.units.filter(u => u.health > 0).map(u => [u.x, u.y]);
-  passTurn(game);
-  assert.equal(game.round, 1);
-  // The fixture preserves initial spawn order for unrelated tests. Use a
-  // different deterministic shuffle at the next round to exercise relocation.
-  game.spawnRandom = () => 0.314159;
-  passTurn(game);
-  assert.equal(game.round, 2);
-  const living = game.units.filter(u => u.health > 0);
-  assert.ok(living.some((u, i) => Math.hypot(u.x - before[i][0], u.y - before[i][1]) > 1));
+
+  // Include a unit that has moved away from its starting position.
+  unit.body.setTranslation({ x: unit.x + 0.5, y: unit.y + 0.3 }, true);
+  unit.body.setLinvel({ x: 1.2, y: -0.5 }, true);
+  Object.assign(unit, unit.body.translation());
+  unit.grounded = false;
+  const poses = () => game.units.filter(u => u.health > 0).map(u => ({
+    id: u.id, x: u.x, y: u.y, position: u.body.translation(),
+    velocity: u.body.linvel(), grounded: u.grounded,
+  }));
+  game.spawnRandom = () => assert.fail('spawn randomization must only run at match start');
+
+  const before = poses();
+  // Direct transitions isolate turn logic from legitimate physical movement.
+  for (let i = 0; i < 4; i++) {
+    game.finishTurn();
+    assert.deepEqual(poses(), before);
+  }
+  assert.equal(game.round, 3);
   assert.equal(unit.health, 73);
   assert.equal(unit.inventory.chair, 1);
   assert.equal(eliminated.health, 0);
-  for (const u of living) {
-    assert.ok(u.y > game.waterY + RULES.unitHalfHeight);
-    assert.equal(game.terrain.solidAt(u.x, u.y), false);
-    assert.equal(game.terrain.solidAt(u.x, u.y - RULES.unitHalfHeight - 0.16), true);
-  }
-  assert.ok(living.every((u, i) => living.slice(i + 1).every(v => Math.hypot(u.x - v.x, u.y - v.y) >= 1.79)));
+});
+
+test('normal turn resolution never runs spawn randomization again', t => {
+  const game = fixture(t);
+  game.spawnRandom = () => assert.fail('unexpected spawn randomization');
+  for (let i = 0; i < 4; i++) passTurn(game);
+  assert.equal(game.round, 3);
 });
 
 test('new matches can use different randomized starting positions', t => {

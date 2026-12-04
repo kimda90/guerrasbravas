@@ -1,7 +1,7 @@
 import RAPIER from '@dimforge/rapier2d-compat';
 import { RULES, TEAMS, WEAPONS, CONSUMABLES, ITEMS, initialInventory, PLATFORMS, projectileSpeed, projectilePoint, windAcceleration, aimGuide, platformParts, platformRotation } from './config.js';
 import { Terrain } from './terrain.js';
-import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, isAlive, nextLivingTeam, spendItem, canPlacePlatform, crateTouchesUnit, movementSpeed, platformBlocksSegment, platformDistance, platformContainsSupport, shuffled, roundSpawnPoints } from './rules.js';
+import { canConsume, consumeEffect, damageResult, formationOf, inventoryFor, isAlive, nextLivingTeam, spendItem, canPlacePlatform, crateTouchesUnit, movementSpeed, platformBlocksSegment, platformDistance, platformContainsSupport, shuffled } from './rules.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const names = ['Tano', 'Rulo', 'Pela', 'Toto'];
@@ -549,24 +549,6 @@ export class Game {
       this.view.setWaterLevel(this.waterY);
       this.announcement = '¡Sube el agua! Buscá terreno alto.';
     }
-    this.randomizeRoundPositions();
-  }
-
-  randomizeRoundPositions() {
-    const living = this.units.filter(isAlive);
-    const points = roundSpawnPoints(this.terrain, living.length, this.waterY, this.barriers, this.hazards, this.spawnRandom);
-    if (!points) return false;
-    for (let i = 0; i < living.length; i++) {
-      const unit = living[i], point = points[i];
-      unit.body.setTranslation({ x: point.x, y: point.y + RULES.unitHalfHeight }, true);
-      unit.body.setLinvel({ x: 0, y: 0 }, true);
-      Object.assign(unit, unit.body.translation());
-      unit.peak = unit.y;
-      unit.grounded = true;
-      unit.jumping = false;
-      unit.facing = point.x > 44 ? -1 : 1;
-    }
-    return true;
   }
 
   spawnDrop({ x, kind }) {
