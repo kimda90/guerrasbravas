@@ -44,6 +44,9 @@ function focusActiveUnit(current = state()) {
 }
 const myTeam = () => matchPlayers.find(player => player.id === network?.id)?.teamId;
 const ownsTurn = current => !online() || (!network.isSpectator && current?.active?.teamId === myTeam());
+const playMatchSound = event => {
+  if (event.type !== 'countdown' || !online() || (!network.isSpectator && event.teamId === myTeam() && !pausedLocally)) sound.play(event);
+};
 const canMove = (current = state()) => current?.phase === 'aiming' && current.active?.health > 0
   && ownsTurn(current) && !pausedLocally && (!remote || Boolean(remote.playback.latest));
 const canQueueMovement = (current = state()) => current?.active?.health > 0
@@ -231,7 +234,7 @@ try {
         feedback[executingPeer] = { id: ++feedbackSerial, message };
       } else ui.toast(message);
     },
-  }, event => { if (!online() || network.isHost) sound.play(event); }, orderedFixture ? () => 0.999999 : undefined);
+  }, event => { if (!online() || network.isHost) playMatchSound(event); }, orderedFixture ? () => 0.999999 : undefined);
 
   // The local signal server is used only by localhost browser tests. Published games use PeerJS Cloud.
   const localSignal = testing && parameters.get('peer') === 'local' && ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -254,7 +257,7 @@ try {
       acks = {}; feedback = {}; feedbackSerial = lastFeedback = 0;
       pausedLocally = false; pendingAction = null; lastTurn = '';
       game.reset(players, network.isHost);
-      if (!network.isHost) remote = new RemoteMatch(game, event => sound.play(event), { skipInitialEvents: network.isSpectator });
+      if (!network.isHost) remote = new RemoteMatch(game, playMatchSound, { skipInitialEvents: network.isSpectator });
       ui.setRoom(network.snapshot());
       renderState();
     },

@@ -71,7 +71,8 @@ export class RemoteMatch {
       if (!model.visible) continue;
       const facing = this.draft && unit.id === this.draft.unit ? (Math.cos(this.draft.angle * Math.PI / 180) < 0 ? -1 : 1) : unit.facing;
       this.view.updateUnit(model, { ...unit, facing, y: unit.y - RULES.unitHalfHeight, time: this.playback.stats.clock });
-      if (unit.id === state.active?.id) this.view.setHeldItem(model, state.selectedWeapon);
+      const weapon = unit.id === state.active?.id ? state.selectedWeapon : unit.selectedWeapon;
+      if (weapon) this.view.setHeldItem(model, weapon);
     }
     if (active?.health > 0 && state.phase === 'aiming') {
       const team = state.teams.find(team => team.id === active.teamId);

@@ -7,6 +7,7 @@ const point = value => object(value) && coordinate(value.x) && coordinate(value.
 const pose = value => point(value) && coordinate(value.vx) && coordinate(value.vy);
 const phases = new Set(['menu', 'aiming', 'resolving', 'paused', 'victory']);
 const kinds = new Set(['brick', 'chair', 'firecracker', 'bottle', 'tire']);
+const heldWeapons = new Set([...kinds, 'stick', 'knife', 'pistol', 'drum', 'flag', 'barrier']);
 const lootKinds = new Set(['ammo', 'choripan', 'bag', 'smoke', 'tools', 'armor']);
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -54,6 +55,7 @@ function validFrame(frame) {
     && [-1, 1].includes(unit.facing) && finite(unit.shield) && unit.shield >= 0 && unit.shield <= 100
     && finite(unit.buff) && unit.buff >= 0 && unit.buff <= 1 && [null, 'bag', 'smoke'].includes(unit.effect)
     && typeof unit.walking === 'boolean' && typeof unit.active === 'boolean'
+    && (unit.selectedWeapon === undefined || heldWeapons.has(unit.selectedWeapon))
     && frame.ui.teams.some(team => team.id === unit.teamId))) return false;
   if (frame.projectile !== null && (!object(frame.projectile) || !integer(frame.projectile.id) || !pose(frame.projectile)
     || !finite(frame.projectile.rotation) || !finite(frame.projectile.angvel)
@@ -68,6 +70,7 @@ function validFrame(frame) {
     && (!['impact', 'damage', 'eliminate', 'pickup', 'jump', 'shot', 'consume'].includes(event.type) || point(event))
     && (event.type !== 'impact' || (integer(event.count) && event.count <= 128 && text(event.color, 40)))
     && (event.type !== 'damage' || (finite(event.amount) && event.amount >= 0 && event.amount <= 100))
+    && (event.type !== 'countdown' || (Number.isInteger(event.second) && event.second >= 1 && event.second <= 5 && Number.isInteger(event.teamId) && event.teamId >= 0 && event.teamId < 4))
     && (event.type !== 'eliminate' || text(event.color, 40))
     && (event.type !== 'pickup' || text(event.label, 100)))) return false;
   if (!object(frame.acks) || Object.keys(frame.acks).length > 4 || !Object.entries(frame.acks).every(([id, seq]) => text(id) && integer(seq))) return false;

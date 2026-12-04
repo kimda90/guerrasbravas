@@ -9,6 +9,7 @@ const chimes = {
   ready:     { notes: [523, 784], beat: 0.065, gain: 0.07 },
   start:     { notes: [392, 523, 784], beat: 0.085, gain: 0.09 },
   turn:      { notes: [659, 880], beat: 0.09, gain: 0.075 },
+  countdown: { notes: [1047], beat: 0.08, gain: 0.10 },
   pickup:    { notes: [660, 880, 1100], beat: 0.05, gain: 0.065 },
   consume:   { notes: [440, 660], beat: 0.075, gain: 0.065 },
   eliminate: { notes: [330, 247, 165], beat: 0.09, gain: 0.065 },
@@ -32,7 +33,7 @@ const weapons = {
 
 const cooldowns = {
   menu: 0.07, roomJoin: 0.12, roomLeave: 0.12, ready: 0.15, start: 0.8,
-  turn: 0.5, jump: 0.12, shot: 0.08, impact: 0.06, damage: 0.08,
+  turn: 0.5, countdown: 0.2, jump: 0.12, shot: 0.08, impact: 0.06, damage: 0.08,
   eliminate: 0.12, pickup: 0.12, consume: 0.2, victory: 1,
 };
 

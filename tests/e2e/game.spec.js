@@ -51,6 +51,8 @@ test('consumables change movement and are locked after consuming or moving', asy
   const errors = captureErrors(page);
   await startMatch(page);
   const before = await snapshot(page);
+  expect(before.active.speed).toBe(2.4);
+  expect(before.inventory.find(item => item.id === 'firecracker').ownCount).toBe(20);
   await page.locator('#inventory-toggle').click();
   await expect(page.locator('[data-consume="bag"]')).toBeEnabled();
   await page.locator('[data-consume="bag"]').click();
@@ -95,15 +97,15 @@ test('mouse pullback reverses at the anchor and launches in the final direction'
   const vertical = await snapshot(page);
   const verticalPitch = Math.cos(vertical.angle * Math.PI / 180) < 0 ? 180 - vertical.angle : vertical.angle;
   expect(verticalPitch).toBeLessThan(initialPitch);
-  expect(vertical.power).toBe(0);
+  expect(vertical.power).toBe(30);
   expect(vertical.phase).toBe('aiming');
   expect(vertical.projectile).toBe(false);
 
   await page.mouse.move(700 + direction * 120, 400, { steps: 5 });
   const opposite = await snapshot(page);
   expect(Math.cos(opposite.angle * Math.PI / 180) * direction).toBeLessThan(0);
-  expect(opposite.power).toBeCloseTo(60, 0);
-  await page.mouse.move(700, 400, { steps: 4 });
+  expect(opposite.power).toBe(Math.round(Math.hypot(120, 60) / 2));
+  await page.mouse.move(700, 460, { steps: 4 });
   const unloaded = await snapshot(page);
   expect(unloaded.power).toBe(0);
   expect(unloaded.phase).toBe('aiming');
@@ -114,7 +116,7 @@ test('mouse pullback reverses at the anchor and launches in the final direction'
   const directAngle = Math.atan2(-60, direction * 120) * 180 / Math.PI;
   expect(charged.angle).toBeCloseTo(directAngle < -90 ? directAngle + 360 : directAngle, 5);
   expect(Math.cos(charged.angle * Math.PI / 180) * direction).toBeGreaterThan(0);
-  expect(charged.power).toBeCloseTo(60, 0);
+  expect(charged.power).toBe(Math.round(Math.hypot(120, 60) / 2));
   expect(charged.phase).toBe('aiming');
   expect(charged.projectile).toBe(false);
   await expect.poll(async () => (await snapshot(page)).aimCone.visible).toBe(true);
@@ -124,7 +126,7 @@ test('mouse pullback reverses at the anchor and launches in the final direction'
   expect((await snapshot(page)).power).toBe(100);
   await expect.poll(async () => (await snapshot(page)).aimCone.length).toBeGreaterThan(charged.aimCone.length);
   await page.mouse.move(700 - direction * 120, 550, { steps: 4 });
-  expect((await snapshot(page)).power).toBeCloseTo(60, 0);
+  expect((await snapshot(page)).power).toBe(75);
   await page.mouse.up();
   await expect(page.locator('#attack-gesture')).toBeHidden();
   const fired = await snapshot(page);

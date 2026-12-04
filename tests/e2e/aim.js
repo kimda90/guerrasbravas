@@ -4,8 +4,8 @@ export async function prepareShot(page, angle, power) {
   await expect(page.locator('#inventory-panel')).toBeHidden();
   // The actual pointer gesture controls both components, without hidden sliders.
   const radians = angle * Math.PI / 180;
-  const horizontal = Math.sign(Math.cos(radians)) * power * 2;
-  const vertical = horizontal * Math.tan(radians);
+  const horizontal = Math.cos(radians) * power * 2;
+  const vertical = Math.sin(radians) * power * 2;
   await page.mouse.move(700, 460);
   await page.mouse.down();
   await expect(page.locator('#attack-gesture')).toBeVisible();

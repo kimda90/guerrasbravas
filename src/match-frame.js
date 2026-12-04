@@ -18,7 +18,7 @@ export function makeMatchFrame(game, acks = {}, feedback = {}) {
     terrain: { revision: game.terrain.revision, polygons: game.terrain.polygons },
     units: game.units.map(unit => ({ id: unit.id, teamId: unit.teamId, x: unit.x, y: unit.y,
       vx: unit.body?.linvel().x ?? 0, vy: unit.body?.linvel().y ?? 0,
-      health: unit.health, facing: unit.facing, shield: unit.shield, effect: unit.effect,
+      health: unit.health, facing: unit.facing, shield: unit.shield, effect: unit.effect, selectedWeapon: unit.selectedWeapon,
       name: unit.name,
       neighbors: isAlive(unit) ? formationOf(unit, game.units, game.lineClear).neighbors : 0,
       walking: unit === game.active && game.phase === 'aiming' && game.moveInput !== 0,

@@ -12,7 +12,7 @@ export const RULES = Object.freeze({
   chargePerSecond: 65,
   aimDegreesPerSecond: 70,
   targetDistance: 5,
-  speed: 4.8,
+  speed: 2.4,
   jumpSpeed: 8.6,
   groundAcceleration: 42,
   airAcceleration: 28,
@@ -57,7 +57,7 @@ export const ITEMS = Object.fromEntries([...WEAPONS, ...CONSUMABLES].map(item =>
 
 export function initialInventory(index) {
   return {
-    brick: Infinity, stick: Infinity, chair: 2, firecracker: 1,
+    brick: Infinity, stick: Infinity, chair: 2, firecracker: 20,
     knife: 1, pistol: 1, flag: 1, bottle: index % 2 === 0 ? 1 : 0,
     tire: index % 2 === 1 ? 1 : 0, drum: index === 0 ? 1 : 0,
     barrier: index === 1 ? 1 : 0, choripan: index === 2 ? 1 : 0,
@@ -111,7 +111,8 @@ export function pullbackAim(horizontal, vertical, anchorAngle) {
   // The inverse pointer vector in world coordinates defines the shot direction.
   let angle = horizontal || vertical ? Math.atan2(vertical, horizontal) * 180 / Math.PI : anchorAngle;
   if (angle < -90) angle += 360;
-  return { angle, power: Math.abs(horizontal) >= 4 ? Math.min(100, Math.abs(horizontal) / 2) : 0,
+  const distance = Math.hypot(horizontal, vertical);
+  return { angle, power: distance >= 4 ? Math.min(100, Math.round(distance / 2)) : 0,
     facing: horizontal ? Math.sign(horizontal) : aimFacing(angle) };
 }
 

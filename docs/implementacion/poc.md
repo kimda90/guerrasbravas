@@ -37,8 +37,8 @@ La conexión online usa servicios de señalización de PeerJS. El flujo de sala,
 El ataque usa un gesto continuo sobre el escenario, con el botón izquierdo mantenido:
 
 1. Presionar fija el punto inicial del gesto y empieza una **carga nueva en 0**, independientemente de la potencia anterior.
-2. El lado del arrastre horizontal **elige la dirección del tiro**: arrastrar a la izquierda dispara hacia la derecha y arrastrar a la derecha dispara hacia la izquierda, desde cualquier orientación previa. La distancia horizontal absoluta desde el clic carga la potencia entre **0 y 100**. Volver al punto inicial descarga; cruzarlo invierte el tiro sin soltar el botón ni usar deslizadores o teclado.
-3. Arrastrar hacia arriba baja la trayectoria y hacia abajo la eleva. Este ajuste parte de la elevación inicial y es independiente de la carga horizontal; al invertir el lado del tiro se conserva la elevación ajustada. Ambos ejes se pueden combinar.
+2. La dirección del tiro es opuesta al vector completo del arrastre, desde cualquier orientación previa. La longitud del vector carga la potencia entre **0 y 100**: la misma distancia produce la misma potencia a cualquier ángulo.
+3. Arrastrar hacia arriba baja la trayectoria y hacia abajo la eleva; también es posible apuntar verticalmente. Volver al punto inicial descarga el tiro.
 4. Soltar con carga ejecuta el arma o herramienta **una sola vez**. Soltar en 0 descarta el gesto sin gastar munición ni terminar el turno.
 5. Esc cancela el gesto sin ejecutar la acción ni gastar el objeto.
 
@@ -202,3 +202,7 @@ El HUD de transmisión está arriba a la izquierda, con los nombres de las unida
 - Los consumibles que antes modificaban distancia ahora modifican velocidad: +40% bolsita, −30% cigarrillos. Los demás efectos se conservan. Las salas v4 requieren recargar a todos los participantes.
 
 El reloj usa tiempo transcurrido real en vez de depender de la tasa de cuadros; el anfitrión ejecuta pasos físicos de 1/60 s, con un máximo de 0,25 s de simulación por cuadro para evitar una recuperación descontrolada tras una pausa larga. Durante la resolución de un ataque, el anfitrión conserva y actualiza la intención de movimiento para reanudarla durante la retirada. Una pausa local detiene el reloj y la resolución de un ataque conserva los segundos de retirada.
+
+### Ajustes de jugabilidad
+
+La velocidad base es 2,4 unidades por segundo (la mitad de la anterior); el salto conserva su altura. Cada unidad empieza con 20 petardos y recuerda su arma seleccionada. El contacto entre unidades no transmite impulsos: la unidad que camina puede subir por encima de otra si hay espacio y las unidades que caen pueden apoyarse sobre ella. Los impactos de armas mantienen su empuje. Un bip por segundo avisa al jugador activo durante los últimos cinco segundos de control, incluida la retirada.

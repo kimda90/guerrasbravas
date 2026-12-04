@@ -37,6 +37,7 @@ export class Game {
     this.world?.free();
     this.world = new RAPIER.World({ x: 0, y: RULES.gravity });
     this.world.timestep = RULES.fixedStep;
+    this.unitClearance = new RAPIER.Capsule(0.42, RULES.unitRadius - 0.02);
     this.events = new RAPIER.EventQueue(true);
     this.terrain = new Terrain(this.view.scene, this.world);
     this.teams = Array.isArray(teamCount)
@@ -44,6 +45,7 @@ export class Game {
       : TEAMS.slice(0, clamp(Number(teamCount), 2, 4)).map(team => ({ ...team }));
     this.stats = new Map(this.teams.map(team => [team.id, { kills: 0, damage: 0, eliminatedAt: null, disconnected: false }]));
     this.turnSerial = 1;
+    this.countdownSecond = null;
     this.wind = this.nextWind();
     this.matchElapsed = 0;
     this.endAfterResolve = false;
@@ -82,11 +84,13 @@ export class Game {
         .setTranslation(point.x, point.y + RULES.unitHalfHeight)
         .lockRotations().setLinearDamping(0.25).setCcdEnabled(true));
       const collider = this.world.createCollider(RAPIER.ColliderDesc.capsule(0.42, RULES.unitRadius)
-        .setFriction(0.8).setRestitution(0).setDensity(1).setCollisionGroups(0x0001ffff), body);
+        .setFriction(0.8).setRestitution(0).setDensity(1)
+        // Units never exchange contact impulses. Upper support is handled separately.
+        .setCollisionGroups(0x0001fffe), body);
       const unit = {
         id: i, name: names[index], teamId, index, body, collider,
         x: point.x, y: point.y + RULES.unitHalfHeight, health: 100, shield: 0,
-        inventory: initialInventory(index), facing: point.x > 44 ? -1 : 1,
+        inventory: initialInventory(index), selectedWeapon: 'chair', facing: point.x > 44 ? -1 : 1,
         moved: false, consumed: false, acted: false, effect: null, peak: point.y + RULES.unitHalfHeight,
         grounded: true, jumping: false,
         mesh: this.view.createUnit(this.teams[slot], index),
@@ -175,7 +179,8 @@ export class Game {
     unit.acted = false;
     this.moveInput = 0;
     this.angle = unit.facing < 0 ? 138 : 42;
-    if (!inventoryFor(unit, this.units, this.lineClear, this.selectedWeapon).count) this.selectedWeapon = 'brick';
+    if (!inventoryFor(unit, this.units, this.lineClear, unit.selectedWeapon).count) unit.selectedWeapon = 'brick';
+    this.selectedWeapon = unit.selectedWeapon;
     this.view.setHeldItem?.(unit.mesh, this.selectedWeapon);
     this.dirty = true;
   }
@@ -197,7 +202,7 @@ export class Game {
   selectWeapon(id) {
     if (this.phase !== 'aiming' || this.active.acted || !WEAPONS.some(item => item.id === id)) return;
     if (!inventoryFor(this.active, this.units, this.lineClear, id).count) return;
-    this.selectedWeapon = id;
+    this.active.selectedWeapon = this.selectedWeapon = id;
     this.view.setHeldItem?.(this.active.mesh, id);
     this.dirty = true;
     this.refreshUi();
@@ -484,6 +489,7 @@ export class Game {
   finishTurn() {
     if (this.checkVictory()) return;
     this.turnSerial += 1;
+    this.countdownSecond = null;
     this.wind = this.nextWind();
     this.endAfterResolve = false;
     const previous = this.teamIndex;
@@ -596,6 +602,48 @@ export class Game {
     this.refreshUi();
   }
 
+  // One-way unit support: only the upper/moving body is corrected. Weapon
+  // impulses still act normally; walking cannot transfer force to another unit.
+  resolveUnitSupports(previous) {
+    const living = this.units.filter(candidate => candidate.body && isAlive(candidate));
+    const supported = new Set();
+    const width = RULES.unitRadius * 2, height = RULES.unitHalfHeight * 2;
+    const ordered = [...living].sort((a, b) => previous.get(a).y - previous.get(b).y);
+    for (const candidate of ordered) {
+      const before = previous.get(candidate), position = candidate.body.translation();
+      const velocity = candidate.body.linvel();
+      const walking = candidate === this.active && this.phase === 'aiming' && this.moveInput
+        && candidate.grounded && !candidate.jumping;
+      let support = null;
+      for (const other of living) {
+        if (other === candidate) continue;
+        const lower = other.body.translation(), prior = previous.get(other);
+        const dx = Math.abs(position.x - lower.x);
+        if (dx >= width) continue;
+        const top = lower.y + height;
+        if (position.y > top + 0.02) continue;
+        const fromAbove = before.y >= prior.y + height - 0.12 && velocity.y <= 0.5;
+        const stepUp = walking && before.y >= prior.y - 0.35
+          && dx <= Math.abs(before.x - prior.x) + 0.001;
+        if (!fromAbove && !stepUp) continue;
+        if (!support || top > support.y) support = { x: position.x, y: top, stepUp };
+      }
+      if (!support) continue;
+      // Do not climb through fixed terrain or a platform ceiling.
+      if (this.world.intersectionWithShape(support, 0, this.unitClearance, RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC)) {
+        if (support.stepUp) {
+          candidate.body.setTranslation({ x: before.x, y: position.y }, true);
+          candidate.body.setLinvel({ x: 0, y: velocity.y }, true);
+        }
+        continue;
+      }
+      if (position.y < support.y) candidate.body.setTranslation({ x: support.x, y: support.y }, true);
+      if (velocity.y < 0) candidate.body.setLinvel({ x: velocity.x, y: 0 }, true);
+      supported.add(candidate);
+    }
+    return supported;
+  }
+
   fixedUpdate() {
     const unit = this.active;
     if (this.phase === 'aiming' && isAlive(unit) && unit.body) {
@@ -612,6 +660,8 @@ export class Game {
       const body = this.projectile.body, velocity = body.linvel();
       body.setLinvel({ x: velocity.x + windAcceleration(this.wind, this.projectile.weapon) * RULES.fixedStep, y: velocity.y }, true);
     }
+    const previous = new Map(this.units.filter(candidate => candidate.body && isAlive(candidate))
+      .map(candidate => [candidate, candidate.body.translation()]));
     this.world.step(this.events);
     this.physicsSteps += 1;
     const collisions = [];
@@ -628,6 +678,7 @@ export class Game {
       this.detonate(target);
     }
 
+    const supported = this.resolveUnitSupports(previous);
     for (const candidate of this.units) {
       if (!candidate.body || !isAlive(candidate)) continue;
       const position = candidate.body.translation();
@@ -636,11 +687,11 @@ export class Game {
       const velocity = candidate.body.linvel();
       // Probe under the capsule's center and shoulders. A single vertical ray
       // can miss the uphill contact on a sloped surface.
-      const grounded = velocity.y < 1 && [0, -RULES.unitRadius * 0.65, RULES.unitRadius * 0.65].some(dx => {
+      const grounded = supported.has(candidate) || (velocity.y < 1 && [0, -RULES.unitRadius * 0.65, RULES.unitRadius * 0.65].some(dx => {
         const ray = new RAPIER.Ray({ x: candidate.x + dx, y: candidate.y - 0.42 }, { x: 0, y: -1 });
         const hit = this.world.castRayAndGetNormal(ray, 0.47, true, undefined, 0x0001ffff, candidate.collider, candidate.body);
         return Boolean(hit && hit.normal.y >= 0.45);
-      });
+      }));
       candidate.peak = Math.max(candidate.peak, candidate.y);
       if (grounded && !candidate.grounded) {
         const drop = candidate.peak - candidate.y;
@@ -686,6 +737,11 @@ export class Game {
       }
       if (this.phase === 'aiming') {
         this.timeLeft = Math.max(0, this.timeLeft - elapsed);
+        const second = Math.ceil(this.timeLeft);
+        if (second >= 1 && second <= 5 && second !== this.countdownSecond && isAlive(this.active)) {
+          this.countdownSecond = second;
+          this.emit('countdown', { teamId: this.active.teamId, second });
+        }
         const livingTeams = new Set(this.units.filter(isAlive).map(unit => unit.teamId));
         if (this.timeLeft === 0 || !isAlive(this.active) || livingTeams.size < 2) this.skip();
       } else if (this.phase === 'resolving' && !this.projectile) {
@@ -732,7 +788,7 @@ export class Game {
         x: unit.x, y: unit.y - RULES.unitHalfHeight, health: unit.health,
         facing: unit.facing, walking: unit === this.active && this.phase === 'aiming' && this.moveInput !== 0,
         active: unit === this.active && this.phase === 'aiming', buff: buff.attack,
-        shield: unit.shield, effect: unit.effect, time: this.clock, name: unit.name,
+        shield: unit.shield, effect: unit.effect, time: this.clock, name: unit.name, weapon: unit.selectedWeapon,
         neighbors: buff.neighbors,
       });
     }
@@ -784,7 +840,7 @@ export class Game {
       active: unit ? { id: unit.id, name: unit.name, teamId: unit.teamId, health: unit.health, shield: unit.shield, speed: movementSpeed(unit),
         grounded: unit.grounded, jumping: unit.jumping, buff, consumed: unit.consumed, moved: unit.moved, acted: unit.acted, effect: unit.effect, x: unit.x, y: unit.y } : null,
       units: this.units.map(candidate => ({ id: candidate.id, name: candidate.name, teamId: candidate.teamId, health: candidate.health,
-        x: candidate.x, y: candidate.y, active: candidate === unit,
+        x: candidate.x, y: candidate.y, active: candidate === unit, selectedWeapon: candidate.selectedWeapon,
         selectable: playable && !unit.moved && !unit.consumed && !unit.acted && this.selectable(candidate) })),
       selectedWeapon: this.selectedWeapon,
       inventory: WEAPONS.map(item => { const stock = inventoryFor(unit, this.units, this.lineClear, item.id);
