@@ -115,8 +115,9 @@ function triangle(color, radius = 0.17) {
 
 /** Procedural visuals. Physics and turn state remain in the game module. */
 export class GameView {
-  constructor(container) {
+  constructor(container, { fastRendering = false } = {}) {
     this.container = container;
+    this.fastRendering = fastRendering;
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog('#b4c7cf', 118, 235);
     this.camera = new THREE.OrthographicCamera(-48, 48, 23, -23, 0.1, 280);
@@ -125,12 +126,12 @@ export class GameView {
     this.targetCenter = new THREE.Vector2(44, 12);
     this.targetZoom = 1;
     this.followingUnit = false;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.renderer = new THREE.WebGLRenderer({ antialias: !fastRendering, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(fastRendering ? 0.5 : Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !fastRendering;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.setAttribute('aria-label', 'Campo de juego de Guerras Bravas');
     this.renderer.domElement.style.display = 'block';
@@ -178,7 +179,7 @@ export class GameView {
     const sun = new THREE.DirectionalLight('#fff0cc', 3.2);
     sun.position.set(-15, 65, 65);
     sun.target.position.set(44, 5, 0);
-    sun.castShadow = true;
+    sun.castShadow = !this.fastRendering;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -66, right: 66, top: 48, bottom: -38, near: 1, far: 200 });
     sun.shadow.bias = -0.0015;

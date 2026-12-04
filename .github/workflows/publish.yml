@@ -18,9 +18,52 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Check out source
         uses: actions/checkout@v7.0.1
+      - name: Identify source tree
+        id: source
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+      - name: Check for prior validation of this exact tree
+        id: validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_TREE: ${{ steps.source.outputs.tree }}
+        shell: bash
+        run: |
+          echo "reuse=false" >> "$GITHUB_OUTPUT"
+          # Only reuse same-repository PR validation for a normal merge commit.
+          # Direct pushes, squash/rebase merges, manual runs and API errors run all tests.
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ]]; then
+            exit 0
+          fi
+          # Read the raw commit header because checkout uses shallow history.
+          mapfile -t parents < <(git cat-file commit HEAD | sed -n '/^$/q; s/^parent //p')
+          if [[ "${#parents[@]}" != 2 ]]; then
+            exit 0
+          fi
+          head="${parents[1]}"
+          if ! candidates=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/runs" \
+            -f head_sha="$head" -f event=pull_request -f status=success -f per_page=20 | \
+            jq -r --arg repo "$GITHUB_REPOSITORY" --arg head "$head" \
+              '.workflow_runs[] | select(.head_repository.full_name == $repo and .head_sha == $head and .event == "pull_request" and .status == "completed" and .conclusion == "success") | [.id, .run_attempt] | @tsv'); then
+            echo "Prior validation unavailable; running the full suite."
+            exit 0
+          fi
+          while IFS=$'\t' read -r run attempt; do
+            [[ "$run" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]] || continue
+            if gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" -f per_page=100 | \
+              jq -e --arg name "validated-tree-$SOURCE_TREE-$attempt" \
+                'any(.artifacts[]; .name == $name and .expired == false)' >/dev/null; then
+              echo "Exact source tree validated by PR run $run (attempt $attempt)."
+              echo "reuse=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done <<< "$candidates"
+          echo "No matching validation proof; running the full suite."
       - name: Set up Node.js
         uses: actions/setup-node@v7.2.0
         with:
@@ -33,9 +76,36 @@ jobs:
       - name: Build production assets
         run: npm run build
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Test the playable build
+        if: steps.validation.outputs.reuse != 'true'
         run: npm run test:e2e
+      - name: Smoke test previously validated build
+        if: steps.validation.outputs.reuse == 'true'
+        run: npm run test:e2e -- --grep @production-smoke
+      - name: Record successful PR validation
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          SOURCE_TREE: ${{ steps.source.outputs.tree }}
+        run: printf '%s\n' "$SOURCE_TREE" > "$RUNNER_TEMP/validated-tree.txt"
+      - name: Save successful PR validation proof
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: validated-tree-${{ steps.source.outputs.tree }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/validated-tree.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save browser timing report
+        if: always() && !cancelled()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: browser-test-timings
+          path: test-results/timings.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Save browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v7.0.2

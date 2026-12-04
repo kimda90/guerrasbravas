@@ -4,8 +4,11 @@ async function snapshot(page) {
   return page.evaluate(() => window.__GB_TEST__.snapshot());
 }
 
-async function startMatch(page, teams = 2, ordered = false) {
-  await page.goto(ordered ? '/?test=1&spawns=ordered' : '/?test=1');
+async function startMatch(page, teams = 2, ordered = false, fullQuality = false) {
+  const params = new URLSearchParams({ test: '1' });
+  if (ordered) params.set('spawns', 'ordered');
+  if (!fullQuality) params.set('render', 'fast');
+  await page.goto('/?' + params);
   await expect(page.getByRole('button', { name: 'Jugar', exact: true })).toBeEnabled();
   await page.locator('.team-option').filter({ has: page.locator(`input[value="${teams}"]`) }).click();
   await page.getByRole('button', { name: 'Jugar', exact: true }).click();
@@ -21,9 +24,9 @@ function captureErrors(page) {
   return errors;
 }
 
-test('the production build renders a three-team match with a working HUD and inventory', async ({ page }) => {
+test('the production build renders a three-team match with a working HUD and inventory @production-smoke', async ({ page }) => {
   const errors = captureErrors(page);
-  await startMatch(page, 3);
+  await startMatch(page, 3, false, true);
   await expect(page.locator('.viewport canvas')).toBeVisible();
   await expect(page.locator('.scoreboard [data-team]:visible')).toHaveCount(3);
   await expect.poll(async () => (await snapshot(page)).physicsSteps).toBeGreaterThan(10);
@@ -31,6 +34,7 @@ test('the production build renders a three-team match with a working HUD and inv
   expect(state.units).toHaveLength(12);
   expect(state.units.every(unit => Number.isFinite(unit.x) && Number.isFinite(unit.y))).toBe(true);
   expect(state.terrainArea).toBeGreaterThan(500);
+  expect(await page.locator('.viewport canvas').evaluate(canvas => canvas.width === canvas.clientWidth)).toBe(true);
   const image = await page.locator('.viewport canvas').screenshot();
   expect(image.byteLength).toBeGreaterThan(20_000);
   await expect(page.locator('.broadcast-header #match-elapsed')).toBeVisible();
@@ -50,6 +54,7 @@ test('the production build renders a three-team match with a working HUD and inv
 test('consumables change movement and are locked after consuming or moving', async ({ page }) => {
   const errors = captureErrors(page);
   await startMatch(page);
+  expect(await page.locator('.viewport canvas').evaluate(canvas => canvas.width === Math.floor(canvas.clientWidth * 0.5))).toBe(true);
   const before = await snapshot(page);
   await page.locator('#inventory-toggle').click();
   await expect(page.locator('[data-consume="bag"]')).toBeEnabled();
@@ -279,7 +284,7 @@ test.describe('mobile', () => {
     // Allow the software-rendered browser additional time without changing other test budgets.
     test.setTimeout(120_000);
     const errors = captureErrors(page);
-    await page.goto('/?test=1');
+    await page.goto('/?test=1&render=fast');
     const play = page.getByRole('button', { name: 'Jugar', exact: true });
     await expect(play).toBeEnabled();
     const menuBounds = await play.boundingBox();
