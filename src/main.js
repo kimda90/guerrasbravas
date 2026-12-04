@@ -28,6 +28,20 @@ const save = (key, value) => { try { localStorage.setItem(key, value); } catch {
 const read = key => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
 const online = () => Boolean(network?.roundActive);
 const state = () => remote?.snapshot() || game?.snapshot();
+// Guests follow the interpolated rendered unit, not the latest network packet.
+function cameraUnitPosition(current = state()) {
+  const active = current?.active;
+  if (!(active?.health > 0)) return null;
+  const model = remote && game.units.find(unit => unit.id === active.id)?.mesh;
+  return model?.visible
+    ? { x: model.position.x, y: model.position.y + RULES.unitHalfHeight }
+    : active;
+}
+
+function focusActiveUnit(current = state()) {
+  const position = cameraUnitPosition(current);
+  if (position) view?.focus(position);
+}
 const myTeam = () => matchPlayers.find(player => player.id === network?.id)?.teamId;
 const ownsTurn = current => !online() || (!network.isSpectator && current?.active?.teamId === myTeam());
 const canMove = (current = state()) => current?.phase === 'aiming' && current.active?.health > 0
@@ -184,7 +198,7 @@ const ui = new GameUI({
   onJump: () => dispatch({ type: 'jump' }),
   onZoom: delta => view?.zoom(delta),
   onOverview: () => view?.overview(),
-  onFocus: () => { const active = state()?.active; if (active?.health > 0) view?.focus(active); },
+  onFocus: () => focusActiveUnit(),
   onRestart: () => {
     if (online()) { if (network.isHost) network.endMatch(); return; }
     cancelGesture(); pausedLocally = false; lastTurn = ''; placementPoint = null; game?.reset(game.teams.length, true);
@@ -425,7 +439,7 @@ try {
     }
     if (event.repeat) return;
     if (key === 'Enter' || key === 'w') { event.preventDefault(); dispatch({ type: 'jump' }); }
-    if (key === 'c' && canUseCamera()) { event.preventDefault(); const active = state()?.active; if (active?.health > 0) view.focus(active); }
+    if (key === 'c' && canUseCamera()) { event.preventDefault(); focusActiveUnit(); }
     if (key === 'i' && canUseCamera()) { event.preventDefault(); ui.toggleInventory(); }
     if (key === 'Escape' || key === 'p') { event.preventDefault(); pause(); }
     if ((key === 'q' || key === 'e') && canControl()) {
@@ -486,8 +500,9 @@ try {
       if (lastTurn && !(network?.isSpectator && gesture?.type === 'pan')) { cancelGesture(); held.clear(); localMove = 0; }
       lastTurn = turn;
       placementPoint = null;
-      if (current.active?.health > 0 && !network?.isSpectator) view.focus(current.active);
+      if (!network?.isSpectator) focusActiveUnit(current);
     } else if (!turn && ['menu','victory'].includes(current?.phase)) lastTurn = '';
+    if (turn && !pausedLocally) view.followUnit(cameraUnitPosition(current));
     updateKeyboardAim();
     updateCharge();
     updatePlacement(placementPoint, current);

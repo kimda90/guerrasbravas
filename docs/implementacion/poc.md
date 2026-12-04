@@ -44,7 +44,7 @@ El ataque usa un gesto continuo sobre el escenario, con el botón izquierdo mant
 
 Pausar, perder el foco, cambiar de unidad o terminar el turno también cancela un ataque pendiente. La captura del puntero permite terminar el arrastre aunque el cursor salga del área de la cancha. En online, la ayuda de pausa es local: no detiene la simulación ni el reloj de la sala.
 
-Mantener el **botón central** y arrastrar desplaza la cámara. La **rueda hacia arriba** acerca y **hacia abajo** aleja, tomando como referencia el punto bajo el cursor. El zoom se limita a 0,85–3,2× y el desplazamiento conserva el escenario dentro de límites con margen. El botón de vista general restablece el encuadre.
+Mantener el **botón central** y arrastrar desplaza la cámara. La **rueda hacia arriba** acerca y **hacia abajo** aleja, tomando como referencia el punto bajo el cursor en cámara libre o la unidad activa durante el seguimiento. El zoom se limita a 0,85–3,2× y el desplazamiento conserva el escenario dentro de límites con margen. El botón de vista general restablece el encuadre.
 
 El teclado usa flechas arriba/abajo para la mira, Espacio para cargar y disparar al soltar, y Enter para saltar, además de los controles táctiles. El clic izquierdo de mouse sobre el mapa inicia el ataque; la selección manual de unidades usa el plantel o Q/E.
 
@@ -183,7 +183,7 @@ Vite usa `base: './'`, por lo que los recursos funcionan bajo `/guerrasbravas/` 
 
 ### HUD de partida
 
-En la esquina superior izquierda se muestra el marcador tipo transmisión: logo, ronda, tiempo total transcurrido de la partida, tiempo del turno, viento y salud de los equipos. El reloj del turno no corre durante la resolución de un disparo. Sobre cada personaje se dibujan nombre, vida e indicadores de aguante (uno o dos aliados). El círculo de aguante tiene un trazo visible. El inicio del turno y el cambio manual de unidad enfocan la cámara; C y el botón de enfoque vuelven a centrarla. El inventario está en una caja flotante de 30 posiciones ordenadas por categorías y se abre/cierra con clic derecho, I o un botón; las posiciones vacías quedan reservadas. En pantallas pequeñas empieza cerrado para dejar lugar al juego.
+En la esquina superior izquierda se muestra el marcador tipo transmisión: logo, ronda, tiempo total transcurrido de la partida, tiempo del turno, viento y salud de los equipos. El reloj del turno no corre durante la resolución de un disparo. Sobre cada personaje se dibujan nombre, vida e indicadores de aguante (uno o dos aliados). El círculo de aguante tiene un trazo visible. El inicio del turno y el cambio manual de unidad activan el seguimiento suave de la unidad activa, incluso cuando camina, salta o se retira. En partidas online, los invitados siguen la posición interpolada del modelo. El arrastre con botón central y la vista general suspenden el seguimiento; C, el botón de enfoque o el próximo turno lo reactivan. El zoom conserva el modo de cámara. Los espectadores tienen cámara libre por defecto. El inventario está en una caja flotante de 30 posiciones ordenadas por categorías y se abre/cierra con clic derecho, I o un botón; las posiciones vacías quedan reservadas. En pantallas pequeñas empieza cerrado para dejar lugar al juego.
 
 ### Revisión: turno y HUD compacto
 

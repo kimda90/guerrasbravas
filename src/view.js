@@ -124,6 +124,7 @@ export class GameView {
     this.camera.lookAt(44, 12, 0);
     this.targetCenter = new THREE.Vector2(44, 12);
     this.targetZoom = 1;
+    this.followingUnit = false;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -761,13 +762,21 @@ export class GameView {
   }
 
   overview() {
+    this.followingUnit = false;
     this.targetCenter.set(44, 12);
     this.targetZoom = 1;
   }
 
   focus(position) {
-    this.targetCenter.set(THREE.MathUtils.clamp(position.x, 12, 76), THREE.MathUtils.clamp(position.y + 3, 6, 24));
+    this.followingUnit = true;
     this.targetZoom = 1.8;
+    this.followUnit(position);
+  }
+
+  followUnit(position) {
+    if (!this.followingUnit || !position) return;
+    // Keep the unit in frame, with space above it to aim, without changing zoom.
+    this.targetCenter.set(position.x, position.y + 3);
     this.targetCenter.copy(this.clampCameraCenter(this.targetCenter, this.targetZoom));
   }
 
@@ -796,7 +805,8 @@ export class GameView {
 
   panByPixels(dx, dy) {
     const rect = this.renderer.domElement.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+    if (rect.width <= 0 || rect.height <= 0 || (!dx && !dy)) return;
+    this.followingUnit = false;
     const worldPerPixelX = (this.camera.right - this.camera.left) / (this.camera.zoom * rect.width);
     const worldPerPixelY = (this.camera.top - this.camera.bottom) / (this.camera.zoom * rect.height);
     this.applyManualCamera(new THREE.Vector2(
@@ -807,7 +817,8 @@ export class GameView {
 
   zoom(delta, clientX, clientY) {
     if (!Number.isFinite(delta) || delta === 0) return;
-    const anchored = Number.isFinite(clientX) && Number.isFinite(clientY);
+    // Free camera zoom is cursor-anchored; following keeps the unit as the anchor.
+    const anchored = !this.followingUnit && Number.isFinite(clientX) && Number.isFinite(clientY);
     const before = anchored ? this.screenToWorld(clientX, clientY) : null;
     const center = new THREE.Vector2(this.camera.position.x, this.camera.position.y);
     const zoom = THREE.MathUtils.clamp(this.camera.zoom * (delta > 0 ? 1.2 : 1 / 1.2), 0.85, 3.2);
@@ -829,6 +840,7 @@ export class GameView {
       targetX: this.targetCenter.x,
       targetY: this.targetCenter.y,
       targetZoom: this.targetZoom,
+      followingUnit: this.followingUnit,
     };
   }
 
