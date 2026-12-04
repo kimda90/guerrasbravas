@@ -218,7 +218,11 @@ const ui = new GameUI({
 });
 
 try {
-  view = new GameView(ui.viewport);
+  // Lower rasterization cost only for explicit loopback browser-test sessions.
+  // The production site and full-quality smoke test keep the default renderer.
+  const fastRendering = parameters.has('test') && ['localhost', '127.0.0.1'].includes(location.hostname)
+    && parameters.get('render') === 'fast';
+  view = new GameView(ui.viewport, { fastRendering });
   await RAPIER.init();
   // Scripted browser scenarios may use the original ordered spawn fixture.
   // Never change randomized gameplay on the published site.

@@ -30,7 +30,7 @@ async function participants(browser, testInfo, run, microphone = false, count = 
         url: request.url(), message: request.failure()?.errorText }));
     }
     await Promise.all(pages.map(async page => {
-      await page.goto('/?test=1&peer=local&spawns=ordered');
+      await page.goto('/?test=1&peer=local&spawns=ordered&render=fast');
       await page.waitForFunction(() => Boolean(window.__GB_TEST__), null, { timeout: 30_000 });
       await expect(page.locator('.viewport canvas')).toBeVisible();
     }));

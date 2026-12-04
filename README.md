@@ -15,7 +15,7 @@ POC jugable para navegador construido con **Three.js + Rapier 2D**, junto con el
 - **POC implementado:** partida local para 2–4 equipos y salas online para **2–4 jugadores**, un equipo por jugador y cuatro unidades por equipo. Incluye terreno destructible con colisiones actualizadas, 11 armas/herramientas, tres consumibles, formaciones, préstamo de objetos y entregas durante la partida.
 - **Online, voz y sonido:** salas por código, equipos exclusivos, confirmación de preparación, voz opcional por WebRTC, efectos de sonido y ranking de la partida. El anfitrión ejecuta la simulación y valida las acciones.
 - **Stack solicitado:** Three.js para la presentación 2.5D y Rapier 2D para la simulación física. Vite genera el sitio estático.
-- **Publicación:** cada push a `main` ejecuta las pruebas, compila y despliega en GitHub Pages. Los pull requests ejecutan la validación sin desplegar.
+- **Publicación:** los pull requests ejecutan las pruebas completas sin desplegar. Cada push a `main` compila, ejecuta las pruebas y despliega en GitHub Pages; si el árbol Git coincide exactamente con una validación exitosa de un PR del mismo repositorio, se ejecutan las pruebas unitarias y un smoke test de navegador en lugar de repetir todos los E2E.
 - **Dirección visual aprobada:** low poly 2.5D, cámara lateral y una vista más alejada con muchas unidades.
 - **Alcance actual:** una arena, «La esquina de la cancha», con los modos local y online. Las otras cinco locaciones y la selección de clubes del relevamiento quedan para futuras versiones. El ranking pertenece a cada partida; no hay cuentas ni clasificación global.
 - **Propuestas para probar:** los valores de balance están implementados como hipótesis de juego; todavía necesitan partidas de prueba con jugadores.
@@ -59,6 +59,8 @@ Las pruebas de navegador usan el sitio compilado. Playwright inicia el preview y
 npx playwright install chromium
 npm run test:e2e
 ```
+
+Los E2E funcionales usan una resolución interna al 50 %, sin sombras ni antialiasing, únicamente con `?test=1&render=fast` en localhost. Mantienen la física, la red, el tamaño del viewport y los controles reales. El smoke test `@production-smoke` conserva la calidad gráfica de producción. CI instala solo Chromium headless y guarda un informe JSON de tiempos por test. Si falta la prueba de validación del árbol Git, se produce un error de API o el merge no tiene dos padres, CI vuelve a ejecutar todos los E2E. La ejecución manual del workflow siempre valida la suite completa.
 
 ### Controles
 
