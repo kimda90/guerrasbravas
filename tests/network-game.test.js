@@ -62,6 +62,19 @@ test('nonconsecutive club selections preserve player identities and rotate four 
   assert.equal(game.turnSerial, 11);
 });
 
+test('authoritative multiplayer snapshots retain unit poses across turn and round boundaries', t => {
+  const game = fixture(t);
+  const positions = () => makeMatchFrame(game).units.map(({ id, x, y, vx, vy }) => ({ id, x, y, vx, vy }));
+  const before = positions();
+  game.spawnRandom = () => { throw new Error('unexpected shuffle during turn transition'); };
+  game.finishTurn();
+  assert.equal(game.round, 1);
+  assert.deepEqual(positions(), before);
+  game.finishTurn();
+  assert.equal(game.round, 2);
+  assert.deepEqual(positions(), before);
+});
+
 test('the host rejects foreign, stale and non-movement resolving-turn commands while a valid shot spends ammo once', t => {
   const game = fixture(t);
   const original = commandState(game);
