@@ -210,6 +210,7 @@ const ui = new GameUI({
   onLeaveRoom: () => { releaseControls(); voice?.reset(); network?.leave('Saliste de la sala'); },
   onTeamSelect: id => { sound.play('ui'); network?.selectTeam(id); },
   onReady: ready => { sound.play('ready'); network?.setReady(ready); },
+  onChat: message => network?.sendChat(message) ?? false,
   onStartOnline: () => network?.startMatch(),
   onReturnLobby: () => { if (network?.isHost) network.endMatch(); },
   onNameChange: rememberName,
@@ -239,6 +240,7 @@ try {
     config: { iceServers: [] } } : {};
   network = createMultiplayer({
     status() { ui.setRoom(network.snapshot()); },
+    chat() { ui.setRoom(network.snapshot()); },
     lobby() {
       const members = network.players.map(player => player.id);
       if (members.length > lastMembers.length) sound.play('roomJoin');

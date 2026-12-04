@@ -935,3 +935,18 @@ input[type='range']:disabled { opacity: .35; cursor: default; }
 .match-code .icon { width:12px; height:12px; }
 .is-spectator .touch-pad, .is-spectator .keyboard-hint { display:none !important; }
 .is-spectator .turn-roster-row .roster-button { cursor:default; }
+
+/* Lobby text chat: bounded scroll area with an accessible compose row. */
+.lobby-chat { min-width:0; }
+.lobby-chat .lobby-section-heading { margin-bottom:8px; }
+.lobby-chat-log { height:132px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; border:1px solid #d4d8ca; border-radius:8px; background:#fffaf0; padding:9px 10px; }
+.lobby-chat-empty { margin:0; color:#70816f; font-size:11px; line-height:1.5; }
+.lobby-chat-message { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; padding:6px 8px; margin-bottom:5px; border-radius:6px; background:#eeeee4; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+.lobby-chat-message.is-own { background:#f4eed8; border-left:2px solid #c2ac63; }
+.lobby-chat-message strong { font-size:10px; color:#667a76; }
+.lobby-chat-message span { max-width:100%; white-space:pre-wrap; }
+.lobby-chat-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:8px; }
+.lobby-chat-form input { min-width:0; width:100%; border:1px solid #ccd3c6; border-radius:7px; padding:10px 11px; background:#fffaf0; color:var(--ink); font:inherit; font-size:16px; }
+.lobby-chat-form button { min-height:44px; padding:8px 12px; font-size:12px; }
+#lobby-chat-feedback { margin:5px 0 0; color:#70816f; font-size:10px; }
+#lobby-chat-feedback:empty { display:none; }

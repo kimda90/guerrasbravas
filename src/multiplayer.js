@@ -1,10 +1,13 @@
 import Peer from 'peerjs';
 import { WEAPONS, CONSUMABLES } from './config.js';
 
-const PREFIX = 'guerras-bravas-v5-';
-const CHANNEL = 'guerras-bravas-v5';
+const PREFIX = 'guerras-bravas-v6-';
+const CHANNEL = 'guerras-bravas-v6';
 const MAX_PLAYERS = 4;
 const MAX_SPECTATORS = 4;
+const CHAT_LIMIT = 40;
+const CHAT_LENGTH = 240;
+const CHAT_INTERVAL = 400;
 const CONNECT_TIMEOUT = 15_000;
 const HEARTBEAT = 5_000;
 const STALE_TIMEOUT = 20_000;
@@ -18,6 +21,17 @@ const validVoiceKey = value => typeof value === 'string' && /^[a-zA-Z0-9-]{1,64}
 function nameText(value) {
   if (typeof value !== 'string' || value.length > 24) return null;
   return value.replace(/[\p{Cc}\s\u202a-\u202e\u2066-\u2069]+/gu, ' ').trim();
+}
+
+function chatText(value) {
+  if (typeof value !== 'string' || value.length > CHAT_LENGTH) return null;
+  return value.replace(/[\p{Cc}\s\u202a-\u202e\u2066-\u2069]+/gu, ' ').trim() || null;
+}
+
+function validChatEntry(entry) {
+  return entry && integer(entry.id) && entry.id > 0 && validId(entry.sender)
+    && typeof entry.name === 'string' && Boolean(entry.name) && nameText(entry.name) === entry.name
+    && typeof entry.spectator === 'boolean' && Boolean(chatText(entry.text)) && chatText(entry.text) === entry.text;
 }
 
 function packetFits(packet, limit) {
@@ -63,6 +77,8 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
   const links = new Map(), pending = new Map(), calls = new Map();
   const names = new Map(), teams = new Map(), ready = new Set(), spectators = new Set();
   let matchRoster = [], requestedSpectator = false;
+  let chat = [], chatSerial = 0, chatSynced = false;
+  const lastChatAt = new Map();
   let peer = null, room = '', hosting = false, connecting = false, active = false, ids = [];
   let round = 0, sequence = 0, inputSequence = 0, localName = '', message = 'Sin conexión';
   let timer = null, openedAt = 0, voiceKeys = new Map(), voiceSupported = false, localStream = null, localKey = null;
@@ -145,6 +161,21 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     emit('lobby');
   }
 
+  function acceptChat(sender, value) {
+    const text = chatText(value);
+    if (!hosting || active || !connected() || !ids.includes(sender) || !text) return false;
+    const now = Date.now();
+    if (now - (lastChatAt.get(sender) ?? -Infinity) < CHAT_INTERVAL) return false;
+    lastChatAt.set(sender, now);
+    const member = players().find(player => player.id === sender);
+    const entry = { id: ++chatSerial, sender, name: member.name, spectator: member.spectator, text };
+    chat.push(entry);
+    if (chat.length > CHAT_LIMIT) chat.shift();
+    sendAll({ type: 'chatMessage', entry });
+    emit('chat');
+    return true;
+  }
+
   function voiceState(id, key) {
     if ((voiceKeys.get(id) ?? null) === key) return;
     const next = new Map(voiceKeys);
@@ -185,6 +216,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     room = '';
     ids = [];
     names.clear(); teams.clear(); ready.clear(); spectators.clear();
+    chat = []; chatSerial = 0; chatSynced = false; lastChatAt.clear();
     matchRoster = []; requestedSpectator = false;
     for (const link of pending.keys()) link.close();
     pending.clear(); links.clear();
@@ -247,7 +279,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       links.delete(link.peer);
       if (!hosting) return leave('El anfitrión cerró la sala o perdió la conexión');
       ids = ids.filter(id => id !== link.peer);
-      names.delete(link.peer); teams.delete(link.peer); ready.delete(link.peer);
+      names.delete(link.peer); teams.delete(link.peer); ready.delete(link.peer); lastChatAt.delete(link.peer);
       const wasSpectator = spectators.delete(link.peer);
       if (!wasSpectator) emit('gone', link.peer);
       if (voiceKeys.has(link.peer)) voiceState(link.peer, null); else lobby();
@@ -275,11 +307,14 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       if (spectating) { spectators.add(link.peer); teams.set(link.peer, null); }
       else teams.set(link.peer, [0, 1, 2, 3].find(candidate => ![...teams.values()].includes(candidate)));
       lobby();
+      // Reliable delivery preserves roster-before-history ordering.
+      send(link, { type: 'chatHistory', entries: chat });
     });
     link.on('close', disconnected);
     link.on('error', () => { disconnected(); link.close(); });
     link.on('data', packet => {
-      if (peer !== owner || links.get(link.peer) !== link || !packetFits(packet, packet?.type === 'frame' ? 2_000_000 : 4096)) return;
+      const limit = packet?.type === 'frame' ? 2_000_000 : !hosting && packet?.type === 'chatHistory' ? 96_000 : 4096;
+      if (peer !== owner || links.get(link.peer) !== link || !packetFits(packet, limit)) return;
       link.roomSeen = Date.now();
       if (packet.type === 'ping') { send(link, { type: 'pong' }); return; }
       if (packet.type === 'pong') return;
@@ -292,6 +327,7 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
           if (next !== null) { names.set(link.peer, next); lobby(); }
         } else if (packet.type === 'team') updateTeam(link.peer, packet.teamId);
         else if (packet.type === 'ready') updateReady(link.peer, packet.ready);
+        else if (packet.type === 'chatSend') acceptChat(link.peer, packet.text);
         else if (packet.type === 'input' && active && !spectators.has(link.peer) && packet.round === round && integer(packet.seq) && packet.seq > 0) {
           const command = commandValue(packet.command);
           if (!command) return;
@@ -304,6 +340,26 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       }
       if (packet.type === 'reject') return leave(typeof packet.reason === 'string' ? packet.reason.slice(0, 100) : 'Sala no disponible');
       if (packet.type === 'notice' && typeof packet.message === 'string') { status(packet.message.slice(0, 100)); return; }
+      if (packet.type === 'chatHistory') {
+        const entries = packet.entries;
+        if (!connected() || chatSynced || !Array.isArray(entries) || entries.length > CHAT_LIMIT
+          || !entries.every((entry, index) => validChatEntry(entry) && (!index || entry.id > entries[index - 1].id))) return;
+        chat = entries.map(({ id, sender, name, spectator, text }) => ({ id, sender, name, spectator, text }));
+        chatSerial = chat.at(-1)?.id ?? 0;
+        chatSynced = true;
+        emit('chat');
+        return;
+      }
+      if (packet.type === 'chatMessage') {
+        const entry = packet.entry;
+        if (!connected() || active || !chatSynced || !validChatEntry(entry) || entry.id <= chatSerial) return;
+        const { id, sender, name, spectator, text } = entry;
+        chatSerial = id;
+        chat.push({ id, sender, name, spectator, text });
+        if (chat.length > CHAT_LIMIT) chat.shift();
+        emit('chat');
+        return;
+      }
       if (packet.type === 'lobby' && validLobby(packet, link.peer)
         && ((!ids.length && (!packet.active || requestedSpectator)) || (packet.round === round && packet.active === active))) {
         const previous = ids;
@@ -425,7 +481,8 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
     get voiceSupported() { return voiceSupported; },
     get voiceMembers() { return ids.filter(id => voiceKeys.has(id)); },
     snapshot() { return { id: peer?.id ?? '', isHost: hosting, connected: connected(), connecting, code: room,
-      players: players(), spectator: !!peer && spectators.has(peer.id), active, round, canStart: canStart(), message }; },
+      players: players(), spectator: !!peer && spectators.has(peer.id), active, round, canStart: canStart(), message,
+      chatReady: connected() && !active && (hosting || chatSynced), chat: chat.map(entry => ({ ...entry })) }; },
     host() { return open(crypto.randomUUID().slice(0, 6).toUpperCase(), true); },
     join(code, spectating = false) { return open(String(code).trim().toUpperCase(), false, spectating); },
     leave,
@@ -448,6 +505,17 @@ export function createMultiplayer(events = {}, PeerClient = Peer, peerOptions = 
       if (!connected() || active || spectators.has(peer.id) || typeof value !== 'boolean') return false;
       if (hosting) return updateReady(peer.id, value);
       return send(links.get(ids[0]), { type: 'ready', ready: value });
+    },
+    sendChat(value) {
+      const text = chatText(value);
+      if (!connected() || active || !text) return false;
+      if (hosting) return acceptChat(peer.id, text);
+      if (!chatSynced) return false;
+      const now = Date.now();
+      if (now - (lastChatAt.get(peer.id) ?? -Infinity) < CHAT_INTERVAL) return false;
+      if (!send(links.get(ids[0]), { type: 'chatSend', text })) return false;
+      lastChatAt.set(peer.id, now);
+      return true;
     },
     startMatch() {
       if (!canStart()) return false;

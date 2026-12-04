@@ -186,6 +186,15 @@ export class GameUI {
           <p class="team-release-note">Tocá otra vez tu equipo para liberarlo y cambiar de barra.</p></div>
           <p id="lobby-status" class="lobby-status" role="status" aria-live="polite">Elegí equipo y avisá cuando estés listo.</p>
           <div class="lobby-start-actions"><button id="ready-button" class="ready-button" disabled>${icon('check')}<span>ESTOY LISTO</span></button><button id="start-online-button" class="play-button" disabled><span>EMPEZAR PARTIDA</span>${icon('arrow')}</button><p id="host-start-note" hidden>El anfitrión empieza cuando todos estén listos.</p></div>
+          <section class="lobby-chat" aria-labelledby="lobby-chat-title">
+            <div class="lobby-section-heading"><h3 id="lobby-chat-title">CHAT DE LA SALA</h3><span>Antes de jugar</span></div>
+            <div id="lobby-chat-log" class="lobby-chat-log" role="log" aria-live="polite" aria-label="Mensajes de la sala" tabindex="0"><p class="lobby-chat-empty">Todavía no hay mensajes. Saludá a tu barra.</p></div>
+            <form id="lobby-chat-form" class="lobby-chat-form">
+              <input id="lobby-chat-input" type="text" maxlength="240" autocomplete="off" placeholder="Escribí un mensaje…" aria-label="Mensaje de chat" disabled required>
+              <button id="lobby-chat-send" type="submit" class="join-button" disabled>ENVIAR</button>
+            </form>
+            <p id="lobby-chat-feedback" role="status" aria-live="polite"></p>
+          </section>
           <div class="lobby-footer"><p id="lobby-voice-status">Voz opcional. Activala cuando quieras.</p><button id="leave-room-button" class="text-button">Salir de la sala</button></div>
         </section>
 
@@ -268,6 +277,18 @@ export class GameUI {
     });
     ['leave-room-button', 'pause-leave-room-button', 'result-leave-room-button'].forEach(id => this.elements[id].addEventListener('click', () => c.onLeaveRoom?.()));
     ['pause-menu-button', 'result-menu-button'].forEach(id => this.elements[id].addEventListener('click', () => c.onMainMenu?.()));
+    const chatInput = this.elements['lobby-chat-input'];
+    chatInput.addEventListener('input', () => this.updateChatInput());
+    this.elements['lobby-chat-form'].addEventListener('submit', event => {
+      event.preventDefault();
+      if (this.elements['lobby-chat-send'].disabled) return;
+      if (c.onChat?.(chatInput.value)) {
+        chatInput.value = '';
+        text(this.elements['lobby-chat-feedback'], '');
+        this.updateChatInput();
+      } else text(this.elements['lobby-chat-feedback'], 'Esperá un momento y volvé a intentar.');
+      chatInput.focus();
+    });
     this.elements['ready-button'].addEventListener('click', () => c.onReady?.(!this.getLocalPlayer()?.ready));
     this.elements['start-online-button'].addEventListener('click', () => c.onStartOnline?.());
     this.elements['return-lobby-button'].addEventListener('click', () => c.onReturnLobby?.());
@@ -382,6 +403,53 @@ export class GameUI {
     this.updateRoom();
     this.updateOnlineForm();
     this.updateLayout();
+    this.updateChat();
+  }
+
+  updateChatInput() {
+    const input = this.elements['lobby-chat-input'];
+    const enabled = Boolean(this.room?.chatReady);
+    input.disabled = !enabled;
+    this.elements['lobby-chat-send'].disabled = !enabled || !input.value.trim();
+  }
+
+  updateChat() {
+    const room = this.room, input = this.elements['lobby-chat-input'];
+    const roomKey = room?.connected ? room.code + ':' + room.id : '';
+    if (this.chatRoomKey !== roomKey || (room?.active && !this.chatActive)) {
+      input.value = '';
+      text(this.elements['lobby-chat-feedback'], '');
+    }
+    this.chatActive = Boolean(room?.active);
+    this.updateChatInput();
+    const log = this.elements['lobby-chat-log'];
+    const entries = roomKey ? room.chat || [] : [];
+    const key = JSON.stringify([roomKey, entries.map(entry => entry.id)]);
+    if (this.chatKey === key) return;
+    const nearBottom = log.scrollHeight - log.clientHeight - log.scrollTop < 36;
+    const newRoom = this.chatRoomKey !== roomKey;
+    this.chatRoomKey = roomKey;
+    this.chatKey = key;
+    log.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement('p');
+      empty.className = 'lobby-chat-empty';
+      empty.textContent = 'Todavía no hay mensajes. Saludá a tu barra.';
+      log.append(empty);
+    } else {
+      for (const entry of entries) {
+        const row = document.createElement('div');
+        row.className = 'lobby-chat-message';
+        row.classList.toggle('is-own', entry.sender === room.id);
+        const name = document.createElement('strong');
+        name.textContent = entry.name + (entry.sender === room.id ? ' · Vos' : '') + (entry.spectator ? ' · Tribuna' : '');
+        const body = document.createElement('span');
+        body.textContent = entry.text;
+        row.append(name, body);
+        log.append(row);
+      }
+    }
+    if (nearBottom || newRoom) log.scrollTop = log.scrollHeight;
   }
 
   getLocalPlayer() {
