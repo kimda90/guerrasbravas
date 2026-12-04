@@ -64,7 +64,7 @@ test('jump while moving preserves horizontal travel and air steering in both dir
   game.move(1);
   game.jump();
   advance(game, 12);
-  assert.ok(unit.x > start.x + 0.5);
+  assert.ok(unit.x > start.x + 0.25);
   assert.ok(unit.y > start.y + 0.5);
   game.move(-1);
   advance(game, 18);
@@ -84,16 +84,42 @@ test('movement is limited by the clock, not a distance budget', t => {
   for (const direction of [1, -1, 1, -1]) {
     const x = unit.x;
     game.move(direction);
-    advance(game, 40);
+    advance(game, 80);
     travel += Math.abs(unit.x - x);
   }
   assert.ok(travel > 5.4, 'travel can exceed the old budget');
   assert.equal(game.active, unit);
   assert.equal(game.phase, 'aiming');
-  assert.ok(game.timeLeft > 20);
+  assert.ok(game.timeLeft > 19);
   assert.ok(unit.body && Math.abs(unit.body.linvel().x) > 1);
   assert.ok(Number.isFinite(unit.x));
   assert.equal('movement' in game.snapshot().active, false);
+});
+
+test('walking climbs over another unit without transferring horizontal or vertical impulses', t => {
+  const game = fixture(t), walker = game.active, obstacle = game.units.find(unit => unit.teamId !== walker.teamId);
+  for (const [unit, x] of [[walker, 48.1], [obstacle, 49.6]]) {
+    unit.body.setTranslation({ x, y: 13 + RULES.unitHalfHeight + 0.04 }, true);
+    unit.body.setLinvel({ x: 0, y: 0 }, true);
+    Object.assign(unit, unit.body.translation());
+    unit.peak = unit.y;
+  }
+  advance(game, 30);
+  const before = { x: obstacle.x, y: obstacle.y };
+  const start = walker.x;
+  let peak = walker.y;
+  game.move(1);
+  for (let i = 0; i < 110 && walker.x < before.x + 0.9; i++) {
+    advance(game, 1);
+    peak = Math.max(peak, walker.y);
+    assert.ok(Math.abs(obstacle.x - before.x) < 0.05, 'walking cannot push the lower unit');
+    assert.ok(Math.abs(obstacle.y - before.y) < 0.05);
+  }
+  assert.ok(walker.x > before.x + 0.65, 'walker crosses the other unit');
+  assert.ok(walker.x > start + 1);
+  assert.ok(peak > before.y + 1.3, 'walker uses the top as a platform');
+  assert.equal(obstacle.health, RULES.maxHealth);
+  game.move(0);
 });
 
 test('the final survivor can still fall into the water before victory is decided', t => {

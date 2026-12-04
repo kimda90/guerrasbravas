@@ -606,7 +606,7 @@ export class GameUI {
     this.elements['attack-pullback'].toggleAttribute('hidden', true);
     if (enabled) {
       text(this.elements['pullback-charge'], '0%');
-      text(this.elements['pullback-direction'], '← Arrastrá a izquierda o derecha →');
+      text(this.elements['pullback-direction'], 'Arrastrá en cualquier dirección');
       text(this.elements['pullback-release'], 'Sin carga no hay disparo');
     }
   }
@@ -624,8 +624,10 @@ export class GameUI {
     this.elements['pullback-handle'].setAttribute('cy', y2);
     const charge = Math.round(Math.max(0, Math.min(100, Number(power) || 0)));
     text(this.elements['pullback-charge'], `${charge}%`);
-    const directionLabel = charge > 0 && pullDirection < 0 ? '← Arrastrá: disparo a la derecha'
-      : charge > 0 && pullDirection > 0 ? 'Arrastrá: disparo a la izquierda →' : '← Arrastrá a izquierda o derecha →';
+    const dx = x2 - x1, dy = y2 - y1;
+    const directionLabel = charge === 0 ? 'Arrastrá en cualquier dirección'
+      : Math.abs(dx) < Math.abs(dy) * 0.1 ? (dy > 0 ? 'Disparo hacia arriba' : 'Disparo hacia abajo')
+      : pullDirection < 0 ? 'Disparo hacia la derecha' : 'Disparo hacia la izquierda';
     text(this.elements['pullback-direction'], directionLabel);
     text(this.elements['pullback-release'], charge > 0 ? 'Soltá para lanzar' : 'Sin carga no hay disparo');
     svg.classList.toggle('is-charged', charge > 0);

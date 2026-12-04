@@ -78,7 +78,7 @@ npm run test:e2e
 | Zoom | Rueda arriba / abajo; también botones de cámara |
 | Restablecer cámara | Botón de vista general |
 
-La potencia va de **0 a 100** y depende de la distancia horizontal respecto del clic inicial. La dirección del tiro es exactamente opuesta al vector del arrastre, sin depender del ángulo previo. Volver al punto inicial descarga el ataque. El arrastre vertical modifica la dirección sin sumar potencia. Soltar con carga 0 no gasta munición ni termina el turno.
+La potencia va de **0 a 100** y depende de la longitud completa del arrastre respecto del clic inicial, independientemente del ángulo. La dirección del tiro es exactamente opuesta al vector del arrastre, sin depender del ángulo previo. Volver al punto inicial descarga el ataque. Soltar con carga 0 no gasta munición ni termina el turno. Cada unidad comienza con 20 petardos y conserva su propia arma seleccionada. La velocidad base de desplazamiento es 2,4 unidades por segundo; las unidades pueden caminar por encima de otras sin empujarlas por contacto. Un bip por segundo avisa durante los últimos cinco segundos del turno propio.
 
 Cada equipo empieza sus turnos rotando por sus unidades **1 → 2 → 3 → 4 → 1**, salteando las eliminadas. Si elegís otra unidad manualmente, la rotación siguiente continúa después de la que efectivamente jugó.
 

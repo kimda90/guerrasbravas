@@ -158,7 +158,7 @@ test('supported cues have cooldowns, bounded polyphony and finite lifetimes with
   assert.equal(audio.play(shot), false);
   context.currentTime = 0.2;
   assert.equal(audio.play(shot), true, 'cooldown is temporary, not an event queue');
-  for (const type of ['roomJoin', 'roomLeave', 'ready', 'start', 'turn', 'jump', 'damage', 'eliminate', 'pickup', 'consume', 'victory']) {
+  for (const type of ['roomJoin', 'roomLeave', 'ready', 'start', 'turn', 'countdown', 'jump', 'damage', 'eliminate', 'pickup', 'consume', 'victory']) {
     context.currentTime += 0.2;
     assert.equal(audio.play({ type }), true);
   }

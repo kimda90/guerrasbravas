@@ -188,6 +188,8 @@ test('network frames preserve real crater geometry, projectile identity and infi
   const area = game.terrain.area;
   assert.equal(before.ui.inventory.find(item => item.id === 'brick').count, '∞');
   assert.equal(before.ui.inventory.find(item => item.id === 'stick').ownCount, '∞');
+  assert.ok(game.units.every(unit => unit.inventory.firecracker === 20));
+  assert.equal(before.ui.inventory.find(item => item.id === 'firecracker').ownCount, 20);
   assert.equal(before.loot.length, 1);
   assert.equal(applyPlayerCommand(game, 3, {
     type: 'fire', turn: 1, weapon: 'firecracker', angle: 42, power: 60,
@@ -195,6 +197,7 @@ test('network frames preserve real crater geometry, projectile identity and infi
   const flying = makeMatchFrame(game);
   assert.equal(flying.projectile.id, game.projectile.id);
   assert.equal(flying.projectile.kind, 'firecracker');
+  assert.equal(flying.ui.inventory.find(item => item.id === 'firecracker').ownCount, 19);
   assert.equal(flying.projectile.color, TEAMS.find(team => team.id === 3).accent);
   assert.ok(flying.projectile.vx > 0 && flying.projectile.vy > 0);
   game.projectile.body.setTranslation({ x: 6, y: 10 }, true);
@@ -397,14 +400,21 @@ test('pullback direction depends only on the inverse drag vector in every quadra
     for (const [x, y, angle] of [[100, 100, 45], [100, -100, -45], [-100, 100, 135], [-100, -100, 225], [100, 0, 0], [-100, 0, 180]]) {
       const result = pullbackAim(x, y, anchorAngle);
       assert.ok(Math.abs(result.angle - angle) < 1e-8);
-      assert.equal(result.power, 50);
+      assert.equal(result.power, Math.round(Math.hypot(x, y) / 2));
     }
     assert.equal(pullbackAim(0, 100, anchorAngle).angle, 90);
     assert.equal(pullbackAim(0, -100, anchorAngle).angle, -90);
-    assert.equal(pullbackAim(0, 100, anchorAngle).power, 0);
+    assert.equal(pullbackAim(0, 100, anchorAngle).power, 50);
+    assert.equal(pullbackAim(0, -100, anchorAngle).power, 50);
+    for (const angle of [-90, -45, 0, 45, 89, 90, 135, 180, 225, 269]) {
+      const rad = angle * Math.PI / 180;
+      assert.equal(pullbackAim(Math.cos(rad) * 100, Math.sin(rad) * 100, anchorAngle).power, 50);
+    }
     assert.equal(pullbackAim(0, 0, anchorAngle).angle, anchorAngle);
     assert.equal(pullbackAim(0, 0, anchorAngle).power, 0);
-    assert.equal(pullbackAim(3, 100, anchorAngle).power, 0);
+    assert.equal(pullbackAim(3, 0, anchorAngle).power, 0);
+    assert.equal(pullbackAim(0, 3, anchorAngle).power, 0);
+    assert.equal(pullbackAim(0, 250, anchorAngle).power, 100);
   }
 });
 
@@ -437,6 +447,44 @@ test('flag poles and cloth share physical cover geometry and only accept vertica
   assert.equal(makeMatchFrame(game).barriers[0].tilt, 1);
   game.damageBarrier(flag.colliders[1].handle, 30);
   assert.equal(game.barriers.length, 0);
+});
+
+test('weapon choices belong to individual units and are included in authoritative snapshots', t => {
+  const game = fixture(t), first = game.active;
+  const second = game.units.find(unit => unit.teamId === first.teamId && unit.id !== first.id);
+  game.selectWeapon('firecracker');
+  assert.equal(first.selectedWeapon, 'firecracker');
+  game.selectUnit(second.id);
+  assert.equal(game.selectedWeapon, 'chair');
+  game.selectWeapon('stick');
+  game.selectUnit(first.id);
+  assert.equal(game.selectedWeapon, 'firecracker');
+  game.finishTurn();
+  assert.notEqual(game.active.teamId, first.teamId);
+  assert.equal(game.selectedWeapon, 'chair');
+  game.selectWeapon('brick');
+  game.finishTurn();
+  const frame = makeMatchFrame(game);
+  assert.equal(frame.units.find(unit => unit.id === first.id).selectedWeapon, 'firecracker');
+  assert.equal(frame.units.find(unit => unit.id === second.id).selectedWeapon, 'stick');
+});
+
+test('the last five seconds emit one countdown cue per second only while the clock runs', t => {
+  const game = fixture(t);
+  game.timeLeft = 5.1;
+  const teamId = game.active.teamId;
+  game.update(0, 0.2);
+  game.update(0, 0.1);
+  assert.deepEqual(game.effectEvents.filter(event => event.type === 'countdown').map(event => event.second), [5]);
+  game.togglePause();
+  game.update(0, 1);
+  game.togglePause();
+  for (let i = 0; i < 4; i++) game.update(0, 1);
+  const warnings = game.effectEvents.filter(event => event.type === 'countdown');
+  assert.deepEqual(warnings.map(event => event.second), [5, 4, 3, 2, 1]);
+  assert.ok(warnings.every(event => event.teamId === teamId));
+  game.update(0, 1);
+  assert.equal(game.phase, 'resolving');
 });
 
 test('physics maintains its 60 Hz step count at 10 FPS and bounds catch-up after a stall', t => {
